@@ -1,4 +1,4 @@
-<h1><img src="docs/images/fipu_logo.png" width="40" alt="" align="absmiddle"> FIPU-RS-EML</h1>
+<h1><img src="docs/images/fipu_logo.png" width="80" alt="" align="absmiddle"> FIPU-RS-EML</h1>
 
 FIPU-RS-EML is a distributed systems project that explores how to find mathematical expressions using a single operator, $E(a,b)=\exp(a)-\ln(b)$, the constant $1$, and the variable $x$. For example, the expression $E(x,1)$ represents $e^x$ because $\ln(1)=0$.
 
