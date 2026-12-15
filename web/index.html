@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>EML Search</title>
+</head>
+<body>
+  <main>
+    <h1>EML Search</h1>
+    <p>Sample settings. Search is not available yet.</p>
+
+    <form id="settings">
+      <fieldset>
+        <legend>Search settings</legend>
+        <p>
+          <label for="reference">Reference function</label>
+          <input id="reference" name="reference" type="text" value="exp(x)" required>
+        </p>
+        <p>
+          <label for="from">From</label>
+          <input id="from" name="from" type="number" step="any" value="-1" required>
+          <label for="to">To</label>
+          <input id="to" name="to" type="number" step="any" value="1" required>
+        </p>
+        <p>
+          <label for="points">Sample points</label>
+          <input id="points" name="points" type="number" min="2" value="5" required>
+        </p>
+        <p>
+          <label for="operators">Max. operators</label>
+          <input id="operators" name="operators" type="number" min="0" value="1" required>
+        </p>
+        <p>
+          <label for="tolerance">Tolerance</label>
+          <input id="tolerance" name="tolerance" type="number" step="any" value="1e-6" required>
+        </p>
+        <button type="submit" disabled>Start search</button>
+        <button type="reset">Reset</button>
+      </fieldset>
+    </form>
+  </main>
+</body>
+</html>
