@@ -10,16 +10,16 @@
 }
 
 :root {
-  --ink: #102f3f;
-  --muted: #486473;
+  --ink: #2b2c31;
+  --muted: #60636b;
   /* Logo colors for accents, contrast-adjusted shades for reading. */
   --fipu-blue: #70c9e6;
   --unipu-gold: #b39c1c;
   --blue: #00618c;
-  --blue-dark: #004567;
+  --graphite: #404147;
   --blue-wash: #f1f9fd;
   --gold-light: #f4d978;
-  --line: #c7d7e0;
+  --line: #d6d8dd;
   font-size: clamp(15px, min(1.43vw, 2.14vh), 22px);
 }
 
@@ -101,7 +101,7 @@ input {
   padding: 0 0.8rem;
   font: 1.3rem Consolas, monospace;
   color: var(--ink);
-  border: 1px solid #728b9b;
+  border: 1px solid #83858c;
   border-radius: 0.3rem;
 }
 
@@ -139,7 +139,7 @@ button[type="reset"] {
 
 button[type="reset"]:hover {
   background: var(--blue-wash);
-  color: var(--blue-dark);
+  color: var(--graphite);
 }
 
 button[type="submit"] {
@@ -149,11 +149,11 @@ button[type="submit"] {
   font-size: 1.42rem;
 }
 
-button[type="submit"]:enabled:hover { background: var(--blue-dark); }
+button[type="submit"]:enabled:hover { background: var(--graphite); }
 
 button:disabled {
   color: var(--muted);
-  background: #e7eef2;
+  background: #eeeef0;
   cursor: default;
 }
 
@@ -164,7 +164,7 @@ button:disabled {
 
 /* The example stays fixed while the user edits the form. */
 .formula-panel {
-  background: linear-gradient(110deg, #0d2b40, #123f57);
+  background: var(--ink);
   color: white;
   font-family: Georgia, "Times New Roman", serif;
   border-radius: 0.55rem;
@@ -172,18 +172,17 @@ button:disabled {
 }
 
 #preview {
+  display: flex;
+  align-items: center;
+  height: 6.1rem;
   padding-left: 2.35rem;
-  font-size: 2.7rem;
-  line-height: 6.1rem;
+  font-size: 2.28rem;
 }
-
-#preview i:last-of-type, #preview sup { color: var(--gold-light); }
-#preview sup { font-size: 0.63em; line-height: 0; }
 
 #definition {
   padding: 0.49rem 0 0.49rem 1.9rem;
-  font-size: 2.1rem;
-  background: #1d506a;
+  font-size: 1.77rem;
+  background: var(--graphite);
   border-left: 0.28rem solid var(--fipu-blue);
   border-radius: 0.24rem;
 }
