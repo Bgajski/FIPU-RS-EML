@@ -1,0 +1,98 @@
+[
+  {
+    "id": "worker-loss",
+    "checks": [
+      "SIM-007",
+      "SYS-007"
+    ],
+    "search_case": "exp-basic",
+    "lab_example": "05",
+    "actions": [
+      "Step",
+      "Stop worker 1",
+      "Finish"
+    ],
+    "expected": {
+      "state": "Completed",
+      "ordered_events_for_batch": "B-001",
+      "ordered_events": [
+        [
+          "worker-1",
+          "Claimed"
+        ],
+        [
+          "worker-1",
+          "Stopped before submission"
+        ],
+        [
+          "worker-1",
+          "Assignment expired"
+        ],
+        [
+          "worker-2",
+          "Reassigned"
+        ],
+        [
+          "worker-2",
+          "Completed"
+        ]
+      ],
+      "matches": 1,
+      "completed_batches": 2
+    },
+    "title": "Ispad radnika",
+    "guide": "Klikni Korak, zatim Zaustavi radnika 1 pa Završi. Prati kako radnik 2 preuzima i dovršava paket B-001."
+  },
+  {
+    "id": "duplicate-submission",
+    "checks": [
+      "SIM-008",
+      "SYS-009"
+    ],
+    "search_case": "exp-basic",
+    "lab_example": "12",
+    "actions": [
+      "Finish",
+      "Workers & batches",
+      "Resend matched batch"
+    ],
+    "expected": {
+      "matched_batch": "B-002",
+      "before": {
+        "matches": 1,
+        "completed_batches": 2
+      },
+      "after": {
+        "matches": 1,
+        "completed_batches": 2
+      },
+      "event": "Duplicate ignored"
+    },
+    "title": "Ponovljena predaja",
+    "guide": "Klikni Završi pa Ponovno pošalji paket s nalazom. Prije i poslije slanja očekuju se jedan nalaz i dva dovršena paketa."
+  },
+  {
+    "id": "cancel-and-reset",
+    "checks": [
+      "SIM-010",
+      "SYS-006"
+    ],
+    "search_case": "exp-nested",
+    "lab_example": "13",
+    "actions": [
+      "Step",
+      "Cancel",
+      "Reset"
+    ],
+    "expected": {
+      "state_after_cancel": "Cancelled",
+      "completed_batches_after_cancel": 0,
+      "matches_after_cancel": 0,
+      "state_after_reset": "Ready",
+      "completed_batches_after_reset": 0,
+      "matches_after_reset": 0
+    },
+    "title": "Otkazivanje pretrage",
+    "guide": "Klikni Korak, zatim Otkaži pa Vrati postavke. Pretraga je ponovno spremna, a oba su brojača na nuli."
+  }
+]

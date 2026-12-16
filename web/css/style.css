@@ -40,8 +40,8 @@ body {
 }
 
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 2.62rem; }
-h2 { font-size: 2.12rem; }
+h1 { font-size: 2.01rem; letter-spacing: -0.035em; }
+h2 { font-size: 1.94rem; }
 h3 { font-size: 1.62rem; margin: 1.55rem 0 0.6rem; }
 
 header, .heading {
@@ -61,13 +61,14 @@ header p, .empty, .heading span {
 }
 
 main { padding-top: 1.78rem; }
-.heading { margin-bottom: 1.42rem; }
+.heading { gap: 0.6rem; margin-bottom: 1.42rem; }
+#settings h2 { font-size: 1.79rem; letter-spacing: -0.025em; }
 
-/* The form uses one third of the page. The function panel fills the remaining space. */
+/* The form uses about one third of the page. The function panel fills the remaining space. */
 #search {
   display: grid;
-  grid-template-columns: 33% minmax(0, 1fr);
-  gap: 4.4%;
+  grid-template-columns: 35% minmax(0, 1fr);
+  gap: 3.6%;
   align-items: start;
 }
 
@@ -75,7 +76,7 @@ main { padding-top: 1.78rem; }
 fieldset {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.2rem 1.35rem;
+  gap: .88rem 1.35rem;
   min-width: 0;
   border: 0;
   padding: 0;
@@ -88,7 +89,7 @@ fieldset p { min-width: 0; }
 label {
   display: block;
   margin-bottom: 0.6rem;
-  font-size: 1.19rem;
+  font-size: 1.11rem;
   font-weight: bold;
 }
 
@@ -125,10 +126,11 @@ button {
 }
 
 button[type="reset"] {
-  padding: 0.4rem 0 0.4rem 0.55rem;
+  padding: 0.4rem 0;
+  white-space: nowrap;
   background: transparent;
   color: var(--blue);
-  font-size: 1.15rem;
+  font-size: 1.04rem;
   text-decoration: underline;
   text-underline-offset: 0.15rem;
 }
@@ -140,7 +142,7 @@ button[type="reset"]:hover {
 
 button[type="submit"] {
   width: 100%;
-  margin-top: 2.1rem;
+  margin-top: 1.35rem;
   height: 3.5rem;
   font-size: 1.42rem;
 }
@@ -158,7 +160,7 @@ button:disabled {
   outline-offset: 2px;
 }
 
-/* Both formulas are static examples. */
+/* Render the reference and the fixed EML definition. */
 .formula-panel {
   background: var(--ink);
   color: white;
@@ -206,7 +208,7 @@ button:disabled {
 .sample-points li + li { border-left: 1px solid var(--line); }
 
 .note {
-  margin-top: 1.7rem;
+  margin-top: 1.2rem;
   padding: 0.81rem 0.85rem;
   background: #fcf9ee;
   border-left: 0.25rem solid var(--unipu-gold);
@@ -218,13 +220,13 @@ button:disabled {
 nav, .identity {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
-nav { gap: 2.35rem; }
+nav { gap: 1.55rem; }
 
 nav a {
-  font-size: 1.37rem;
+  font-size: 1.26rem;
   font-weight: bold;
   color: var(--muted);
   text-decoration: none;
@@ -265,3 +267,39 @@ body:has(#benchmarks:target) a[href="#benchmarks"] {
   color: var(--blue);
   border-bottom-color: var(--unipu-gold);
 }
+
+/* Keep the longer localized labels legible on smaller desktop windows. */
+@media (max-width: 1160px) {
+  h1 { font-size: 1.75rem; }
+  nav { gap: 1.15rem; }
+  nav a { font-size: 1.14rem; }
+  .identity { gap: 0.6rem; }
+  .identity p { font-size: 1.04rem; }
+  #settings h2 { font-size: 1.55rem; }
+  button[type="reset"] { font-size: 1rem; }
+}
+
+/* Search feedback and local results */
+[hidden] { display: none !important; }
+#syntax, .help { display: block; color: var(--muted); font-size: .99rem; margin-top: .33rem; }
+.help { text-align: center; margin-top: .6rem; }
+#feedback:not(:empty) { color: #983936; margin-top: 1rem; font-weight: bold; }
+button[type="submit"] { background: var(--blue); color: white; }
+button[type="submit"]:disabled { color: var(--muted); background: #eeeef0; }
+#samples { max-height: 7.6rem; overflow: auto; }
+#samples:empty { display: none; }
+#samples li { min-width: 20%; overflow-wrap: anywhere; }
+#samples li:nth-child(5n+1) { border-left: none; }
+#samples li:nth-child(n+6) { border-top: 1px solid var(--line); }
+#sample-count, #summary { font-size: 1.03rem; font-weight: normal; color: var(--muted); }
+.result-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap;
+  gap: .45rem; margin: 1.35rem 0 .57rem; }
+.result-heading h3 { margin: 0; }
+#matches { color: var(--muted); font-size: 1.1rem; max-height: 17rem; overflow: auto; }
+#matches article { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+  background: #f0f8f6; padding: .6rem .88rem; border-left: .23rem solid #18745d; gap: .14rem .55rem; }
+#matches article + article { margin-top: .4rem; }
+#matches code { color: var(--ink); font: bold 1.22rem Consolas, monospace; overflow-wrap: anywhere; }
+#matches strong { grid-row: 1; grid-column: 2; font-size: 1.03rem; color: var(--ink); }
+#matches article span { grid-column: 1 / -1; color: #155e50; font-size: 1.03rem; }
+progress { display: block; width: 100%; height: .6rem; accent-color: var(--blue); margin-bottom: .6rem; }

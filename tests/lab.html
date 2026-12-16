@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<title>EML laboratorij · Testni slučajevi</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+ --ink:#2b2c31;--muted:#565b65;--blue:#00618c;--ice:#eaf6fb;--sky:#70c9e6;--line:#d5dde2;
+ --gold:#b39c1c;--light:#f4d978;--paper:#fbf8eb;--red:#983936;
+ font:clamp(15px,1.12vw,18px)/1.4 Calibri,"Segoe UI",Arial,sans-serif;color:var(--ink);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto 2rem;width:94%;min-width:976px;max-width:1390px}
+header,nav,.row,.actions,.meta{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{height:5.1rem;border-bottom:1px solid var(--line);margin-bottom:1.35rem}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.9rem;letter-spacing:-.04em}
+h1 span{font-weight:400;color:var(--blue)}
+h2{font-size:1.5rem;line-height:1.2;letter-spacing:-.02em}
+h3{font-size:1.15rem}
+.muted,.help,.meta{color:var(--muted)}
+.help,.meta,small{font-size:.92rem}
+button,input,select{font:inherit;color:inherit;border:1px solid #aebac3;background:white;border-radius:.34rem;padding:.45rem .72rem;min-height:2.35rem}
+button{cursor:pointer;font-weight:600;white-space:nowrap}
+button:enabled:hover{background:var(--ice);color:var(--blue);border-color:var(--blue)}
+button:disabled,fieldset:disabled{opacity:.52;cursor:default}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.primary{background:var(--blue);color:white;border-color:var(--blue)}
+.primary:enabled:hover{background:var(--ink);color:white}
+nav{gap:1.35rem}
+nav button,nav button:enabled:hover{background:none;border:none;border-bottom:3px solid transparent;border-radius:0;padding:.6rem 0;font-size:1.13rem}
+nav button[aria-current],nav button[aria-current]:enabled:hover{border-bottom-color:var(--gold);color:var(--blue)}
+header .meta{gap:.44rem}
+header .meta::before{content:"";height:.55rem;width:.55rem;border-radius:50%;background:var(--gold)}
+.scenarios{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:1.5rem;
+ padding:.8rem 1rem;margin:0 0 1.15rem;background:var(--ice);
+ border-left:.22rem solid var(--blue)
+}
+#check-result{font-size:.92rem;text-align:right}
+.scenarios select{max-width:21rem}
+#guide{line-height:1.4}
+.scenarios select{margin-left:.5rem;font-weight:600}
+.scenarios label{color:var(--muted)}
+#setup{display:grid;grid-template-columns:1.8fr .78fr .78fr .8fr .9fr .95fr .8fr .9fr;gap:.65rem;border:none;margin:0;padding:0 0 1rem}
+#setup label{display:grid;font-size:.92rem;font-weight:600;gap:.27rem;min-width:0}
+#setup input,#setup select{width:100%;min-width:0;font:1rem Consolas,monospace;padding:.45rem .48rem}
+#notice{color:var(--red);margin-bottom:.8rem}
+.runbar{border-block:1px solid var(--line);padding:.8rem 0;gap:1rem;margin-bottom:1.15rem}
+.track{flex:1;min-width:13rem}
+.track .row{font-size:.94rem;margin-bottom:.3rem}
+progress{display:block;width:100%;height:.5rem;accent-color:var(--blue)}
+#totals{text-align:right}
+#totals b{font-size:1.14rem}
+.columns{display:grid;grid-template-columns: minmax(0, .87fr) minmax(0,1.35fr);gap:2rem}
+.heading{margin-bottom:.65rem}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;text-align:left;font-size:.94rem}
+th{font-size:.89rem;color:var(--muted);font-weight:600;background:#f3f6f7}
+th,td{padding:.51rem .58rem;border-bottom:1px solid var(--line)}
+.num td,.num th{text-align:right}
+.selected{background:var(--ice);box-shadow:inset 3px 0 var(--blue)}
+.tiny{padding:.15rem .4rem;min-height:1.65rem;font-size:.91rem}
+td button.pick{border:none;background:none;min-height:0;padding:.07rem .12rem;color:var(--blue);font:1.02rem Consolas,monospace;text-decoration:underline;text-underline-offset:.2rem}
+td button.pick:enabled:hover{color:var(--ink)}
+code,.mono{font-family:Consolas,"Liberation Mono",monospace}
+#queue{max-height:23.3rem;overflow:auto}
+#queue th,#trace th{position:sticky;top:0;z-index:1}
+.status{color:var(--muted)}
+.hit{color:#00634e;font-weight:700}
+.bad{color:var(--red)}
+.live{color:var(--blue);font-weight:600}
+.note{padding:.7rem .82rem;border-left:.23rem solid var(--gold);background:var(--paper);margin-top:.85rem;font-size:.95rem}
+.description{font-size:.94rem;margin:.5rem 0 .85rem;color:var(--muted)}
+.tree{color:white;background:var(--ink);border-radius:.5rem;display:grid;grid-template-columns:1.04fr 1fr;align-items:center;min-height:12.3rem;padding:.65rem 1rem .7rem .6rem;gap:.8rem}
+.tree svg{width:100%;height:11rem;display:block}
+.tree .math{font:1.5rem/1.3 Georgia,serif;color:var(--light);overflow-wrap:anywhere}
+.tree .eyebrow{font-size:.84rem;letter-spacing:.05rem;color:#c5eafb;margin-bottom:.22rem}
+.tree #work{font-size:.96rem;margin-top:.7rem}
+.tree #rule{font:1rem Georgia,serif;margin-top:.65rem;padding-top:.7rem;border-top:1px solid #62656b;color:#e3eaf1}
+#verdict{margin:.65rem 0;font-size:.98rem}
+#pointsWrap{max-height:16.5rem;overflow:auto}
+#pointsWrap th{position:sticky;top:0}
+#pointsWrap button{min-width:3.2rem;font-variant-numeric:tabular-nums}
+#pointsWrap td{padding:.23rem .52rem}
+#pointsWrap .selected button{color:white;background:var(--blue);border-color:var(--blue)}
+#results{margin-top:1.1rem}
+#results p{margin:.45rem 0}
+#results button{margin-right:.45rem}
+#workers .columns{grid-template-columns:1fr 1.13fr;gap:1.5rem}
+#workers h3{margin:1rem 0 .4rem}
+#workers .note{margin-bottom:.9rem}
+#trace{max-height:27rem;overflow:auto}
+#ledger{margin-top:.8rem}
+#ledger td{font-weight:bold;text-align:center}
+#ledger th{text-align:center}
+#growth .columns{grid-template-columns:1.45fr 1fr}
+#growth label{font-weight:600}
+#growth h3{margin-bottom:.45rem}
+#growth select{margin-left:.5rem}
+#growth .actions{gap:1.4rem}
+#growth svg{width:100%;display:block}
+#growth td{padding:.33rem .52rem}
+summary{cursor:pointer;font-weight:bold;color:var(--blue)}
+details{margin-top:.9rem}
+details p{max-width:65rem;margin:.45rem 0}
+#growth .note{margin-bottom:1.25rem}
+#growth .intro{margin:1rem 0}
+#growth h2{margin-bottom:.3rem}
+#growth .calculation{font-size:1.07rem}
+#source{font-size:.88rem;margin-top:1rem;color:var(--muted)}
+#source a{color:var(--blue)}
+
+/* Reserve room for the translated controls on desktop screens. */
+#setup {grid-template-columns:1.55fr .73fr .73fr .85fr .82fr 1.13fr .76fr 1.12fr}
+#setup label {align-content:space-between}
+#setup label:first-child {white-space:nowrap}
+.scenarios {gap:1.12rem}
+.scenarios label {display:flex;align-items:center}
+.scenarios select {min-width:16rem;max-width:22rem}
+#state {color:var(--ink)}
+#totals {font-size:.96rem}
+#trace td:last-child {line-height:1.22}
+#trace td:nth-child(3), #pool td:first-child {white-space:nowrap}
+#workers .columns {grid-template-columns:.94fr 1.22fr}
+#workers .row {gap:.4rem}
+#queue .pick {font-size:.95rem}
+#verdict {line-height:1.45}
+#pointsWrap th {line-height:1.18}
+#tree text {font-family:Calibri,Arial,sans-serif}
+@media (max-width:1170px) {
+  header .meta {font-size:.85rem}
+  .actions {gap:.43rem}
+  .actions button {padding:.42rem .52rem}
+  .scenarios {gap:.76rem}
+  .scenarios select {max-width:17.2rem}
+  .track {min-width:11.5rem}
+  .track .row {gap:.4rem;font-size:.88rem}
+  #totals {font-size:.9rem}
+  #setup label {font-size:.87rem}
+  #setup {grid-template-columns:1.42fr .74fr .74fr .84fr .78fr 1.05fr .77fr 1.17fr}
+  .columns {gap:1.2rem}
+  th,td {padding:.48rem .4rem}
+  #pointsWrap td {padding:.26rem .4rem}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>EML <span>laboratorij</span></h1>
+<nav aria-label="Prikazi laboratorija">
+<button data-view="search" aria-current="page">Pretraga i stablo</button>
+<button data-view="workers">Radnici i paketi</button>
+<button data-view="growth">Rast broja izraza</button>
+</nav>
+<div class="meta">Simulacija u pregledniku</div>
+</header>
+<main>
+<div id="controls">
+<div class="row scenarios">
+<label>Testni slučaj <select id="example"></select></label>
+<p id="guide" class="help"></p>
+<strong role="status" id="check-result">Nije pokrenuto</strong>
+</div>
+<fieldset id="setup" aria-label="Postavke pretrage">
+<label>Referentna funkcija<select id="reference">
+<option>exp(x)</option><option>exp(exp(x))</option><option>x</option><option>1</option><option>ln(x)</option><option value="x^2">x²</option>
+</select></label>
+<label>Od<input id="from" type="text" inputmode="decimal" required></label>
+<label>Do<input id="to" type="text" inputmode="decimal" required></label>
+<label>Broj točaka<input type="number" id="samples" min="2" max="101" required></label>
+<label>Najviše E<select id="limit"><option>0</option><option>1</option><option>2</option></select></label>
+<label>Tolerancija<input id="tolerance" type="text" inputmode="decimal" required></label>
+<label>Radnici<select id="size"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Veličina paketa<input id="batch" type="number" min="1" max="22" required></label>
+</fieldset>
+<p id="notice" role="alert" hidden></p>
+<div class="row runbar">
+<div class="actions">
+<button class="primary" id="play">Pokreni pretragu</button>
+<button id="step">Korak</button>
+<button id="finish">Završi</button>
+<button id="cancel">Otkaži</button>
+<button id="reset">Vrati postavke</button>
+</div>
+<div class="track">
+<div class="row"><b id="state"></b><span id="completed"></span></div>
+<progress id="progress" value="0" max="6" aria-label="Kandidati u dovršenim paketima"></progress>
+</div>
+<div id="totals" aria-live="polite"></div>
+</div>
+</div>
+<section id="search">
+<div class="columns">
+<div>
+<div class="row heading"><h2>Popis kandidata</h2><span class="help" id="howMany"></span></div>
+<p class="description">Odaberi izraz za detalje. Brojači obuhvaćaju samo dovršene pakete.</p>
+<div id="queue"><table><thead><tr><th>Paket</th><th>Izraz</th><th>Stanje</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="results"></div>
+<div class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</div>
+</div>
+<div>
+<div class="row heading"><h2>Stablo izraza</h2><span id="inspection-state" class="help"></span></div>
+<p class="description">Čitaj od listova prema korijenu. Svaki E računa eksponencijalnu funkciju lijevog argumenta i oduzima prirodni logaritam desnog argumenta.</p>
+<div class="tree">
+<svg id="tree" viewBox="0 0 300 202" role="img" aria-label="Odabrani izraz"></svg>
+<div><div class="eyebrow" id="evaluating"></div><div class="math" id="formula"></div><div id="work"></div><div id="rule">E(a, b) = exp(a) − ln(b)</div></div>
+</div>
+<p id="verdict"></p>
+<div id="pointsWrap"><table class="num"><thead><tr><th>Odaberi x</th><th id="targetTitle">Referentna funkcija</th><th>Kandidat</th><th>Apsolutna pogreška</th></tr></thead><tbody id="pointRows"></tbody></table></div>
+<p class="help" style="margin-top:.55rem">Tablica prikazuje sve točke i za kandidate na čekanju. Za provjeru se koriste nezaokružene vrijednosti.</p>
+</div>
+</div>
+</section>
+<section id="workers" hidden>
+<div class="row heading"><h2>Dodjela paketa</h2><span class="help" id="tick"></span></div>
+<div class="note">Laboratorij simulira od 1 do 3 radnika u memoriji preglednika. Jedan korak označava promjenu stanja. Za istodobnu obradu svaki radnik treba zaseban paket. Trajanje i upise u bazu provjeravamo na stvarnom sustavu.</div>
+<div class="columns">
+<div>
+<div class="row"><h3>Simulirani radnici</h3><button class="tiny" id="stop">Zaustavi radnika 1</button></div>
+<table><thead><tr><th>Radnik</th><th>Stanje</th><th>Paket</th><th>Provjereno</th></tr></thead><tbody id="pool"></tbody></table>
+<h3>Simulirana pohrana</h3>
+<p id="storage"></p>
+<p class="description">Dovrši pretragu s barem jednim nalazom pa ponovno pošalji isti paket. Oba brojača trebaju ostati nepromijenjena.</p>
+<button id="replay">Ponovno pošalji paket s nalazom</button>
+<p id="replayText" role="status" style="margin-top:.6rem"></p>
+<table id="ledger" hidden><thead><tr><th>Predaja</th><th>Nalazi</th><th>Dovršeni paketi</th></tr></thead><tbody id="beforeAfter"></tbody></table>
+</div>
+<div><h3>Dnevnik koordinatora</h3>
+<div id="trace"><table><thead><tr><th>Korak</th><th>Paket</th><th>Radnik</th><th>Događaj</th></tr></thead><tbody id="events"></tbody></table></div>
+</div>
+</div>
+<details><summary>Kako će to raditi sa stvarnim radnicima?</summary>
+<p>Svaki radnik traži paket od koordinatora, izračunava vrijednosti izraza i predaje nalaze. Samo koordinator pristupa bazi SQLite. Ako radnik prestane raditi, drugi radnik može preuzeti isti paket nakon isteka dodjele.</p>
+<p>Sučelje će dohvaćati napredak posla od koordinatora. U stvarnom sustavu treba provjeriti oznake radnika, ponovnu dodjelu paketa, cjelovitost transakcije i obradu ponovljene predaje.</p>
+</details>
+</section>
+<section id="growth" hidden>
+<div class="row">
+<div><h2>Koliko je mogućih stabala?</h2><p class="help">Brojimo uređena stabla s listovima x ili 1, bez odbacivanja i pojednostavljivanja izraza.</p></div>
+<div class="actions"><label>Ljestvica <select id="scale"><option value="log">Logaritamska</option><option value="linear">Linearna</option></select></label>
+<label>Broj točaka <select id="m"><option>5</option><option selected>100</option><option>101</option></select></label></div>
+</div>
+<p class="intro">Odaberi redak za procjenu broja provjera. Laboratorij pretražuje izraze s najviše dva operatora E. Za veće granice prikazan je samo teorijski broj izraza.</p>
+<div class="columns">
+<div>
+<h3>Ukupan broj kandidata</h3>
+<svg id="plot" viewBox="0 0 650 365" role="img" aria-label="Ukupan broj kandidata ovisno o najvećem dopuštenom broju operatora"></svg>
+<p id="scaleNote" class="help"></p>
+</div>
+<div>
+<table class="num"><thead><tr><th>Najviše E (k)</th><th>Točno k</th><th>Do k</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="note calculation" id="workload" aria-live="polite"></p>
+</div>
+</div>
+<details><summary>Kako procijeniti broj izraza i količinu rada?</summary>
+<p>Svaki list može biti x ili 1. U stablu s barem jednim operatorom korijen zauzima jedan E. Preostalih k − 1 operatora raspodijeli između lijevog i desnog podstabla na sve moguće načine. Za svaku raspodjelu pomnoži brojeve mogućih podstabala pa zbroji umnoške.</p>
+<p>Za točno k operatora postoji Cₖ × 2<sup>k+1</sup> stabala, gdje je Cₖ k-ti Catalanov broj. Potpuni obilazak takvog stabla obuhvaća 2k + 1 čvorova po točki. Za m točaka i N kandidata s najviše k operatora gornja je granica rada O(m N (2k + 1)) ako svaka aritmetička operacija traje jednako. Provjera može završiti ranije zbog nevaljanog izraza.</p>
+<p id="visits"></p>
+<p id="source">W. Krandick piše o <a href="https://sites.math.rutgers.edu/~zeilberg/akherim/krandick2024.pdf#page=3" target="_blank" rel="noopener">punim binarnim stablima i Catalanovim brojevima</a>, str. 53.</p>
+</details>
+<details><summary>Kako mjeriti stvarni sustav?</summary>
+<p>Na istom računalu pokreni istu pretragu po tri puta s jednim, dvama i trima radnicima, bez namjernih ispada. Zadrži istu funkciju, interval, točke, toleranciju, granicu broja operatora i veličinu paketa. Koordinator monotonim satom mjeri vrijeme od trenutka neposredno prije generiranja prvog kandidata do završetka objedinjavanja i pohrane rezultata. Uključi dodjelu, prijenos, čekanje i računanje.</p>
+<p>Prikaži svih devet trajanja, medijane Tₙ i ubrzanja T₁ / Tₙ. Vrijednost manja od 1 označava usporavanje. Vrijeme animacije u pregledniku izuzeto je iz mjerenja. Ovaj prikaz sadrži samo teorijski izračun.</p>
+</details>
+</section>
+</main>
+<script type="application/json" id="case-data">
+{
+  "searchCases": [
+    {
+      "id": "exp-basic",
+      "checks": [
+        "SIM-001",
+        "SIM-002",
+        "SIM-003",
+        "SYS-002",
+        "SYS-004"
+      ],
+      "title": "Pretraga za exp(x)",
+      "lab_example": "01",
+      "input": {
+        "reference": "exp(x)",
+        "from": -1,
+        "to": 1,
+        "points": 5,
+        "operators": 1,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 2,
+        "batch_size": 3
+      },
+      "expected": {
+        "outcome": "completed",
+        "candidates": 6,
+        "completed_batches": 2,
+        "matches": [
+          {
+            "expression": "E(x,1)",
+            "max_abs_error": 0
+          }
+        ],
+        "sample_x": [
+          -1,
+          -0.5,
+          0,
+          0.5,
+          1
+        ],
+        "invalid_candidates": [
+          "E(x,x)",
+          "E(1,x)"
+        ],
+        "outside_tolerance": [
+          "x",
+          "1",
+          "E(1,1)"
+        ],
+        "full_pass_checks": 30,
+        "checks_if_stopping_at_first_invalid_only": 22,
+        "sample_y": [
+          0.36787944117144233,
+          0.6065306597126334,
+          1,
+          1.6487212707001282,
+          2.718281828459045
+        ]
+      },
+      "guide": "Klikni Završi. Među šest kandidata u dva paketa samo se E(x,1) podudara s referentnom funkcijom u svih pet točaka."
+    },
+    {
+      "id": "exp-nested",
+      "checks": [
+        "SIM-004"
+      ],
+      "title": "Ugniježđena funkcija",
+      "lab_example": "02",
+      "input": {
+        "reference": "exp(exp(x))",
+        "from": -1,
+        "to": 1,
+        "points": 5,
+        "operators": 2,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 2,
+        "batch_size": 3
+      },
+      "expected": {
+        "outcome": "completed",
+        "candidates": 22,
+        "completed_batches": 8,
+        "matches": [
+          {
+            "expression": "E(E(x,1),1)",
+            "max_abs_error": 0
+          }
+        ]
+      },
+      "guide": "Klikni Završi. Od 22 kandidata u osam paketa očekuje se jedan nalaz, E(E(x,1),1)."
+    },
+    {
+      "id": "square-two",
+      "checks": [
+        "SIM-005"
+      ],
+      "title": "Kvadrat u dvije točke",
+      "lab_example": "03",
+      "input": {
+        "reference": "x^2",
+        "from": 0,
+        "to": 1,
+        "points": 2,
+        "operators": 0,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 1,
+        "batch_size": 2
+      },
+      "expected": {
+        "outcome": "completed",
+        "candidates": 2,
+        "completed_batches": 1,
+        "matches": [
+          {
+            "expression": "x",
+            "max_abs_error": 0
+          }
+        ],
+        "sample_x": [
+          0,
+          1
+        ]
+      },
+      "guide": "Klikni Završi. Izraz x podudara se s x² na oba kraja intervala. Usporedi sa slučajem 06."
+    },
+    {
+      "id": "square-three",
+      "checks": [
+        "SIM-005"
+      ],
+      "title": "Kvadrat u tri točke",
+      "lab_example": "06",
+      "input": {
+        "reference": "x^2",
+        "from": 0,
+        "to": 1,
+        "points": 3,
+        "operators": 0,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 1,
+        "batch_size": 2
+      },
+      "expected": {
+        "outcome": "completed",
+        "candidates": 2,
+        "completed_batches": 1,
+        "matches": [],
+        "sample_x": [
+          0,
+          0.5,
+          1
+        ],
+        "witness": {
+          "expression": "x",
+          "x": 0.5,
+          "absolute_error": 0.25
+        }
+      },
+      "guide": "Klikni Završi. Pri x = 0,5 pogreška izraza x iznosi 0,25. Nijedan kandidat ne prolazi."
+    },
+    {
+      "id": "strict-boundary",
+      "checks": [
+        "SIM-006",
+        "SYS-003"
+      ],
+      "title": "Pogreška jednaka pragu",
+      "lab_example": "04",
+      "input": {
+        "reference": "1",
+        "from": 0,
+        "to": 2,
+        "points": 5,
+        "operators": 0,
+        "tolerance": 1
+      },
+      "execution": {
+        "workers": 1,
+        "batch_size": 2
+      },
+      "expected": {
+        "outcome": "completed",
+        "candidates": 2,
+        "completed_batches": 1,
+        "matches": [
+          {
+            "expression": "1",
+            "max_abs_error": 0
+          }
+        ],
+        "outside_tolerance": [
+          "x"
+        ]
+      },
+      "guide": "Klikni Završi. Samo izraz 1 prolazi jer je najveća pogreška izraza x jednaka toleranciji."
+    },
+    {
+      "id": "strict-above",
+      "checks": [
+        "SIM-006",
+        "SYS-003"
+      ],
+      "title": "Iznad granične vrijednosti",
+      "lab_example": "07",
+      "input": {
+        "reference": "1",
+        "from": 0,
+        "to": 2,
+        "points": 5,
+        "operators": 0,
+        "tolerance": 1.00001
+      },
+      "execution": {
+        "workers": 1,
+        "batch_size": 2
+      },
+      "expected": {
+        "outcome": "completed",
+        "candidates": 2,
+        "completed_batches": 1,
+        "matches": [
+          {
+            "expression": "x",
+            "max_abs_error": 1
+          },
+          {
+            "expression": "1",
+            "max_abs_error": 0
+          }
+        ]
+      },
+      "guide": "Klikni Završi. Kad se tolerancija poveća na 1,00001, prolaze i x i 1."
+    },
+    {
+      "id": "equal-bounds",
+      "checks": [
+        "SIM-009",
+        "SYS-001"
+      ],
+      "title": "Jednake granice",
+      "lab_example": "08",
+      "input": {
+        "reference": "exp(x)",
+        "from": 1,
+        "to": 1,
+        "points": 5,
+        "operators": 1,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 2,
+        "batch_size": 3
+      },
+      "expected": {
+        "outcome": "invalid_settings",
+        "reason": "from_must_be_less_than_to",
+        "job_created": false
+      },
+      "guide": "Provjeri odbija li obrazac interval s jednakim granicama. Pretraga se ne smije pokrenuti."
+    },
+    {
+      "id": "invalid-log",
+      "checks": [
+        "SIM-009",
+        "SYS-001"
+      ],
+      "title": "Domena logaritma",
+      "lab_example": "09",
+      "input": {
+        "reference": "ln(x)",
+        "from": -1,
+        "to": 1,
+        "points": 5,
+        "operators": 1,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 2,
+        "batch_size": 3
+      },
+      "expected": {
+        "outcome": "invalid_settings",
+        "reason": "undefined_reference",
+        "job_created": false
+      },
+      "guide": "Referentna funkcija ln(x) nije definirana pri x = −1. Pretraga se ne smije pokrenuti."
+    },
+    {
+      "id": "reference-overflow",
+      "checks": [
+        "SYS-001"
+      ],
+      "title": "Prevelika vrijednost funkcije",
+      "lab_example": "10",
+      "input": {
+        "reference": "exp(x)",
+        "from": 709,
+        "to": 710,
+        "points": 2,
+        "operators": 1,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 2,
+        "batch_size": 3
+      },
+      "expected": {
+        "outcome": "invalid_settings",
+        "reason": "non_finite_reference",
+        "job_created": false
+      },
+      "guide": "Vrijednost exp(710) prelazi raspon brojeva koji se mogu prikazati. Pretraga se ne smije pokrenuti."
+    },
+    {
+      "id": "candidate-overflow",
+      "checks": [
+        "SYS-004"
+      ],
+      "title": "Prevelika vrijednost izraza",
+      "lab_example": "11",
+      "input": {
+        "reference": "x",
+        "from": 709,
+        "to": 710,
+        "points": 2,
+        "operators": 1,
+        "tolerance": 1e-06
+      },
+      "execution": {
+        "workers": 2,
+        "batch_size": 3
+      },
+      "expected": {
+        "outcome": "completed",
+        "candidates": 6,
+        "completed_batches": 2,
+        "matches": [
+          {
+            "expression": "x",
+            "max_abs_error": 0
+          }
+        ],
+        "invalid_candidates": [
+          "E(x,x)",
+          "E(x,1)"
+        ]
+      },
+      "guide": "Klikni Završi. Pri x = 710 izrazi E(x,x) i E(x,1) daju prevelike vrijednosti. Očekuje se samo x."
+    }
+  ],
+  "workerCases": [
+    {
+      "id": "worker-loss",
+      "checks": [
+        "SIM-007",
+        "SYS-007"
+      ],
+      "search_case": "exp-basic",
+      "lab_example": "05",
+      "actions": [
+        "Step",
+        "Stop worker 1",
+        "Finish"
+      ],
+      "expected": {
+        "state": "Completed",
+        "ordered_events_for_batch": "B-001",
+        "ordered_events": [
+          [
+            "worker-1",
+            "Claimed"
+          ],
+          [
+            "worker-1",
+            "Stopped before submission"
+          ],
+          [
+            "worker-1",
+            "Assignment expired"
+          ],
+          [
+            "worker-2",
+            "Reassigned"
+          ],
+          [
+            "worker-2",
+            "Completed"
+          ]
+        ],
+        "matches": 1,
+        "completed_batches": 2
+      },
+      "title": "Ispad radnika",
+      "guide": "Klikni Korak, zatim Zaustavi radnika 1 pa Završi. Prati kako radnik 2 preuzima i dovršava paket B-001."
+    },
+    {
+      "id": "duplicate-submission",
+      "checks": [
+        "SIM-008",
+        "SYS-009"
+      ],
+      "search_case": "exp-basic",
+      "lab_example": "12",
+      "actions": [
+        "Finish",
+        "Workers & batches",
+        "Resend matched batch"
+      ],
+      "expected": {
+        "matched_batch": "B-002",
+        "before": {
+          "matches": 1,
+          "completed_batches": 2
+        },
+        "after": {
+          "matches": 1,
+          "completed_batches": 2
+        },
+        "event": "Duplicate ignored"
+      },
+      "title": "Ponovljena predaja",
+      "guide": "Klikni Završi pa Ponovno pošalji paket s nalazom. Prije i poslije slanja očekuju se jedan nalaz i dva dovršena paketa."
+    },
+    {
+      "id": "cancel-and-reset",
+      "checks": [
+        "SIM-010",
+        "SYS-006"
+      ],
+      "search_case": "exp-nested",
+      "lab_example": "13",
+      "actions": [
+        "Step",
+        "Cancel",
+        "Reset"
+      ],
+      "expected": {
+        "state_after_cancel": "Cancelled",
+        "completed_batches_after_cancel": 0,
+        "matches_after_cancel": 0,
+        "state_after_reset": "Ready",
+        "completed_batches_after_reset": 0,
+        "matches_after_reset": 0
+      },
+      "title": "Otkazivanje pretrage",
+      "guide": "Klikni Korak, zatim Otkaži pa Vrati postavke. Pretraga je ponovno spremna, a oba su brojača na nuli."
+    }
+  ]
+}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// Keep labels separate from the English status values and worker IDs.
+const labels = {
+  Ready: "Spremno", Running: "U tijeku", Completed: "Dovršeno",
+  Cancelled: "Otkazano", Checked: "Provjereno", Queued: "Na čekanju",
+  "Awaiting expiry": "Čeka istek dodjele", Claimed: "Paket preuzet",
+  Reassigned: "Paket ponovno dodijeljen", "Assignment expired": "Dodjela istekla",
+  "Stopped before submission": "Radnik zaustavljen prije predaje",
+  "Duplicate ignored": "Ponovljena predaja zanemarena",
+  Match: "Podudaranje", Undefined: "Nema konačne vrijednosti",
+  "Outside tolerance": "Izvan tolerancije",
+  before: "Prije", after: "Poslije"
+};
+function workerName(id) {
+  return "Radnik " + id.split("-")[1];
+}
+function statusLabel(status) {
+  return status.startsWith("worker-") ? workerName(status) : labels[status];
+}
+const countFormat = new Intl.NumberFormat("hr-HR");
+const fmt = n => countFormat.format(n);
+const num = (n, precision = 6) => {
+  if (!Number.isFinite(n)) return "nedefinirano";
+  return String(Number(n.toPrecision(precision))).replace(".", ",").replace(/^-/, "−");
+};
+const inputText = n => String(n).replace(".", ",");
+function readDecimal(id) {
+  const text = $(id).value.trim().replace("−", "-").replace(",", ".");
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(text)) return NaN;
+  return Number(text);
+}
+let validationError = "";
+
+const references = new Map([
+ ["exp(x)",Math.exp], ["exp(exp(x))",x=>Math.exp(Math.exp(x))], ["ln(x)",Math.log],
+ ["x",x=>x], ["1",()=>1], ["x^2",x=>x*x]
+]);
+// Test expectations are kept separate from the evaluator and the worker model.
+const {searchCases, workerCases} = JSON.parse($("case-data").textContent);
+const examples = [...searchCases, ...workerCases].sort((a,b) => a.lab_example.localeCompare(b.lab_example));
+for (const example of examples) {
+  $("example").add(new Option(example.lab_example + " · " + example.title, example.id));
+}
+$("example").add(new Option("Vlastite postavke", "custom"));
+$("example").lastElementChild.disabled = true;
+
+function selectedCase() {
+  return examples.find(item => item.id === $("example").value);
+}
+
+function loadExample() {
+  const example = selectedCase();
+  const search = example.search_case ? searchCases.find(c => c.id === example.search_case) : example;
+  const input = search.input;
+  const {workers, batch_size} = search.execution;
+  $("reference").value = input.reference;
+  $("from").value = inputText(input.from);
+  $("to").value = inputText(input.to);
+  $("samples").value = input.points;
+  $("limit").value = input.operators;
+  $("tolerance").value = inputText(input.tolerance);
+  $("size").value = workers;
+  $("batch").value = batch_size;
+  $("guide").textContent = example.guide;
+  setup();
+  showPage(["worker-loss","duplicate-submission"].includes(example.id) ? "workers" : "search");
+}
+
+function checkSearch(expected) {
+  if (job.items.length !== expected.candidates || job.submitted !== expected.completed_batches) return false;
+  const matches = job.matches;
+  if (matches.length !== expected.matches.length) return false;
+  for (const match of expected.matches) {
+    const actual = matches.find(item => item.tree.name === match.expression);
+    if (!actual || actual.outcome.max !== match.max_abs_error) return false;
+  }
+  for (const [label, names] of [["Undefined",expected.invalid_candidates],["Outside tolerance",expected.outside_tolerance]]) {
+    if (!names) continue;
+    const actual = job.items.filter(i => i.outcome.label === label).map(i => i.tree.name);
+    if (names.length !== actual.length || !names.every(name => actual.includes(name))) return false;
+  }
+  if (expected.sample_x) {
+    if (expected.sample_x.length !== job.points.length) return false;
+    if (!expected.sample_x.every((x,i) => x === job.points[i].x)) return false;
+  }
+  if (expected.sample_y) {
+    if (expected.sample_y.length !== job.points.length) return false;
+    // Allow small differences between math libraries in independent reference values.
+    if (!expected.sample_y.every((y,i) => Math.abs(y - job.points[i].f) <= 1e-14)) return false;
+  }
+  if (expected.witness) {
+    const w = expected.witness;
+    const item = job.items.find(i => i.tree.name === w.expression);
+    if (!item || item.outcome.rows.find(row => row.x === w.x)?.error !== w.absolute_error) return false;
+  }
+  return true;
+}
+
+function checkWorkerLoss(expected) {
+  const events = job.log.filter(row => row[1] === expected.ordered_events_for_batch);
+  return job.state === expected.state && job.matches.length === expected.matches && job.submitted === expected.completed_batches &&
+    expected.ordered_events.length === events.length &&
+    expected.ordered_events.every(([worker, action],i) => events[i][2] === worker && events[i][3] === action);
+}
+
+function checkDuplicate(expected) {
+  const result = job.replay;
+  const same = (values, target) => values[0] === target.matches && values[1] === target.completed_batches;
+  return result.id === expected.matched_batch && !result.written &&
+    same(result.before,expected.before) && same(result.after,expected.after) &&
+    job.log.some(row => row[1] === expected.matched_batch && row[3] === expected.event);
+}
+
+function updateCheck() {
+  const example = selectedCase();
+  const label = $("check-result");
+  label.className = "";
+  label.textContent = "Nije pokrenuto";
+  if (!example) {
+    label.textContent = "Vlastiti unos";
+    return;
+  }
+  const expected = example.expected;
+  let ok;
+  if (expected.outcome === "invalid_settings") {
+    ok = !job && validationError === expected.reason;
+  } else if (!job) {
+    ok = false;
+  } else if (job.state === "Ready" || job.state === "Running") {
+    label.textContent = job.state === "Ready" ? "Nije pokrenuto" : "Provjera u tijeku";
+    return;
+  } else if (example.id === "cancel-and-reset") {
+    ok = job.state === expected.state_after_cancel && job.matches.length === expected.matches_after_cancel &&
+         job.submitted === expected.completed_batches_after_cancel;
+    if (ok) {
+      label.textContent = "Otkazano · klikni Vrati postavke";
+      label.className = "status";
+      return;
+    }
+  } else if (job.state !== "Completed") {
+    label.textContent = "Provjera nije dovršena";
+    return;
+  } else if (example.id === "worker-loss") {
+    ok = checkWorkerLoss(expected);
+  } else if (example.id === "duplicate-submission") {
+    if (!job.replay) {
+      label.textContent = "Čeka se ponovna predaja";
+      return;
+    }
+    ok = checkDuplicate(expected);
+  } else {
+    ok = checkSearch(expected);
+  }
+  setCheckResult(ok);
+}
+
+function setCheckResult(ok) {
+  $("check-result").textContent = ok ? "Provjera uspjela" : "Provjera nije uspjela";
+  $("check-result").className = ok ? "hit" : "bad";
+}
+
+// Each expression is an ordered tree. x and 1 are distinct leaves.
+function generate(limit){
+ const levels=[[{name:"x"},{name:"1"}]];
+ for(let k=1;k<=limit;k++){
+   const group=[];
+   for(let i=0;i<k;i++){
+     for(const left of levels[i]) for(const right of levels[k-1-i]){
+       group.push({left,right,name:"E("+left.name+","+right.name+")"});
+     }
+   }
+   levels.push(group);
+ }
+ return levels.flat();
+}
+function value(tree,x){
+ if(!tree.left) return tree.name==="x"?x:1;
+ const a=value(tree.left,x), b=value(tree.right,x);
+ if(!Number.isFinite(a)||!Number.isFinite(b)||b<=0) return NaN;
+ const result=Math.exp(a)-Math.log(b);
+ return Number.isFinite(result)?result:NaN;
+}
+let job=null, timer=null, selected=0, point=0;
+function evaluate(tree){
+ const rows=job.points.map(({x,f})=>{
+  const y=value(tree,x);
+  return {x,f,y,error:Math.abs(f-y)};
+ });
+ const invalid=rows.find(r=>!Number.isFinite(r.y));
+ const max=Math.max(...rows.map(r=>r.error));
+ const label=invalid?"Undefined":max<job.tolerance?"Match":"Outside tolerance";
+ return {rows,invalid,max,label};
+}
+function pause(){
+ clearInterval(timer);timer=null;
+}
+function setup(){
+ pause();
+ const a=readDecimal("from"), b=readDecimal("to");
+ const m=$("samples").valueAsNumber, limit=Number($("limit").value);
+ const tol=readDecimal("tolerance"), batch=$("batch").valueAsNumber;
+ const fn=references.get($("reference").value);
+ const points=[];
+ validationError = "";
+ let error="";
+ if(!fn) error="Odaberi referentnu funkciju s popisa.";
+ else if(!Number.isFinite(a)||!Number.isFinite(b)) error="Unesi dvije konačne granice intervala.";
+ else if(b<=a) {
+   validationError="from_must_be_less_than_to";
+   error="Donja granica mora biti manja od gornje.";
+ }
+ else if(!Number.isInteger(m)||m<2||m>101) error="Unesi cijeli broj od 2 do 101 za broj točaka.";
+ else if(!Number.isFinite(tol)||tol<=0) error="Tolerancija mora biti pozitivan konačan broj.";
+ else if(!Number.isInteger(batch)||batch<1||batch>22) error="Veličina paketa mora biti cijeli broj od 1 do 22.";
+ else if(![0,1,2].includes(limit)) error="Odaberi od 0 do 2 operatora.";
+ else for(let i=0;i<m;i++){
+   const x=i===0?a:i===m-1?b:a+i*((b-a)/(m-1));
+   if(!Number.isFinite(x)||(i>0&&x<=points[i-1].x)){
+     error="Promijeni interval ili smanji broj točaka kako bi sve točke bile različite.";
+     break;
+   }
+   const f=fn(x);
+   if(!Number.isFinite(f)){
+     validationError = $("reference").value === "ln(x)" && x <= 0 ? "undefined_reference" : "non_finite_reference";
+     error = validationError === "undefined_reference"
+       ? "Logaritam nije definiran pri x = " + num(x) + ". Odaberi interval s pozitivnom donjom granicom."
+       : "Referentna funkcija nema konačnu vrijednost pri x = " + num(x) + ". Promijeni interval.";
+     break;
+   }
+   points.push({x,f});
+ }
+ $("notice").textContent=error;
+ $("notice").hidden=!error;
+ if(error){job=null;draw();return}
+ const items=generate(limit).map((tree,index)=>({tree,index}));
+ const batches=[];
+ for(let i=0;i<items.length;i+=batch){
+   const id="B-"+String(batches.length+1).padStart(3,"0");
+   const entries=items.slice(i,i+batch);
+   for(const e of entries)e.batch=id;
+   batches.push({id,entries,status:"Queued",attempt:0});
+ }
+ const workers=Array.from({length:Number($("size").value)},(_,i)=>({id:"worker-"+(i+1),online:true,batch:null}));
+ job={points,items,batches,workers,tolerance:tol,state:"Ready",time:0,log:[],matches:[],submitted:0,checked:0,replay:null};
+ const focus=limit===2?"E(E(x,1),1)":"E(x,1)";
+ selected=Math.max(0,items.findIndex(i=>i.tree.name===focus));
+ point=0;
+ $("queue").scrollTop=0;
+ draw();scrollToSelection();
+}
+function log(batch,worker,message){
+ job.log.push([job.time,batch.id,worker.id,message]);
+}
+function assign(worker,b){
+ worker.batch=b;
+ b.worker=worker;
+ b.attempt++;
+ b.status="Assigned";
+ b.results=[];
+ log(b,worker,b.attempt===1?"Claimed":"Reassigned");
+}
+// This is an in-memory model, not an actual transaction.
+function submit(b,worker,attempt){
+ if(b.status==="Completed"){log(b,worker,"Duplicate ignored");return false}
+ if(job.state!=="Running"||b.status!=="Assigned"||b.worker!==worker||!worker.online||attempt!==b.attempt||b.entries.length!==b.results.length)return false;
+ b.entries.forEach((entry,i)=>{
+   entry.outcome=b.results[i];
+   if(entry.outcome.label==="Match")job.matches.push(entry);
+ });
+ b.status="Completed";
+ job.checked+=b.entries.length;
+ job.submitted++;
+ worker.batch=null;
+ log(b,worker,"Completed");
+ return true;
+}
+function step(){
+ if(!job||!["Ready","Running"].includes(job.state))return;
+ job.state="Running";job.time++;
+ for(const b of job.batches){
+   if(b.status==="Waiting"&&job.time>=b.expires){
+     log(b,b.worker,"Assignment expired");
+     b.worker.batch=null;
+     b.status="Queued";b.results=[];
+   }
+ }
+ for(const w of job.workers){
+   if(!w.online)continue;
+   const b=w.batch;
+   if(!b){
+     const queued=job.batches.find(t=>t.status==="Queued");
+     if(queued)assign(w,queued);
+   }else if(b.results.length<b.entries.length){
+     const item=b.entries[b.results.length];
+     b.results.push(evaluate(item.tree));
+     selected=item.index;point=0;
+   }else submit(b,w,b.attempt);
+ }
+ if(job.submitted===job.batches.length){
+   job.state="Completed";pause();
+   selected=job.matches[0]?.index??0;
+   const outcome=job.items[selected].outcome;
+   point=Math.max(0,outcome.rows.findIndex(row=>row===outcome.invalid||row.error===outcome.max));
+ }
+}
+function tick(){
+ step();draw();scrollToSelection();
+}
+function stopFirst(){
+ if($("stop").disabled)return;
+ pause();
+ const w=job.workers[0], b=w.batch;
+ w.online=false;b.status="Waiting";b.expires=job.time+2;
+ log(b,w,"Stopped before submission");draw();
+}
+function replay(){
+ const b=job.batches.find(b=>b.results.some(r=>r.label==="Match"));
+ const before=[job.matches.length,job.submitted];
+ const written=submit(b,b.worker,b.attempt);
+ job.replay={before,after:[job.matches.length,job.submitted],id:b.id,written};
+ draw();
+}
+function showPage(id){
+ for(const el of document.querySelectorAll("main > section"))el.hidden=el.id!==id;
+ for(const el of document.querySelectorAll("nav button")){
+   if(el.dataset.view===id)el.setAttribute("aria-current","page");
+   else el.removeAttribute("aria-current");
+ }
+ $("controls").hidden=id==="growth";
+ if(id==="growth"){pause();draw();drawGrowth()}
+ if(id==="search")scrollToSelection();
+}
+function scrollToSelection(){
+ const box=$("queue"),row=box.querySelector(".selected");
+ if(!row||!box.clientHeight)return;
+ const d=row.getBoundingClientRect().top-box.getBoundingClientRect().top;
+ if(d<34||d+row.offsetHeight>box.clientHeight)box.scrollTop+=d-box.clientHeight/2;
+}
+function inspect(index){
+ selected=index;point=0;pause();draw();scrollToSelection();
+}
+function renderTree(tree,x){
+ const svg=$("tree");
+ const depth=t=>t.left?1+Math.max(depth(t.left),depth(t.right)):0;
+ const levels=depth(tree);
+ const lines=[],nodes=[];
+ function node(t,lo,hi,d){
+   const cx=(lo+hi)/2,cy=levels===0?91:levels===1?52+87*d:22+68*d;
+   const y=value(t,x);
+   if(t.left){
+     for(const child of [node(t.left,lo,cx,d+1),node(t.right,cx,hi,d+1)]){
+       lines.push('<line x1="'+cx+'" y1="'+cy+'" x2="'+child[0]+'" y2="'+child[1]+'" stroke="#9eacb4" stroke-width="1.7"/>');
+     }
+   }
+   const text = !Number.isFinite(y) ? "—" : num(y,4);
+   const label=t.left?"E":t.name;
+   const fill=!Number.isFinite(y)?"#f8b5a9":t.left?"#f4d978":"#c7ebf7";
+   nodes.push('<g transform="translate('+cx+' '+cy+')"><circle r="18" fill="'+fill+'"/><text y="6" font-size="18" font-weight="bold" fill="#22252a">'+label+'</text><rect x="-36" y="19" width="72" height="18" rx="4" fill="#2b2c31"/><text y="32" fill="#fff" font-size="12.5">'+text+'</text></g>');
+   return [cx,cy];
+ }
+ node(tree,0,300,0);
+ svg.innerHTML='<g text-anchor="middle">'+lines.join("")+nodes.join("")+'</g>';
+ svg.setAttribute("aria-label",tree.name+" za x = "+num(x)+" daje "+num(value(tree,x)));
+}
+function drawInspection(){
+ const item = job.items[selected], t = item.tree, test = item.outcome || evaluate(t);
+ const r = test.rows[point];
+ $("inspection-state").textContent = item.outcome ? "Predani rezultat" : "Lokalni izračun";
+ $("evaluating").textContent = "ZA x = " + num(r.x);
+ $("formula").textContent = t.name;
+ $("targetTitle").textContent = $("reference").selectedOptions[0].text;
+ renderTree(t, r.x);
+ let work = "Vrijednost lista je " + num(r.y) + ".";
+ if(t.left){
+   const a = value(t.left,r.x), b = value(t.right,r.x);
+   if(!Number.isFinite(a) || !Number.isFinite(b)) work = "Podstablo nema konačnu vrijednost.";
+   else if(b <= 0) work = "ln(" + num(b) + ") nije definiran u skupu realnih brojeva.";
+   else if(!Number.isFinite(r.y)) work = "Vrijednost izraza prelazi raspon konačnih brojeva.";
+   else work = "exp(" + num(a) + ") − ln(" + num(b) + ") ≈ " + num(r.y);
+ }
+ $("work").textContent = work;
+ const verdict = $("verdict");
+ verdict.className = test.invalid ? "bad" : test.label === "Match" ? "hit" : "";
+ const maxError = inputText(test.max).replace(/^-/, "−");
+ const tolerance = inputText(job.tolerance);
+ if(test.invalid){
+   verdict.textContent = "Izraz je odbačen jer nema konačnu vrijednost pri x = " + num(test.invalid.x) + ".";
+ } else if(test.label === "Match"){
+   verdict.textContent = "Numeričko podudaranje na uzorkovanim točkama. Najveća pogreška " + maxError + " < " + tolerance + ".";
+ } else {
+   verdict.textContent = "Izraz je odbačen. Najveća pogreška " + maxError + " ≥ " + tolerance + ".";
+ }
+ verdict.title = test.invalid ? "Nevaljana vrijednost" : "Najveća apsolutna pogreška iznosi " + maxError + ".";
+ $("pointRows").innerHTML = test.rows.map((row,i) =>
+   '<tr class="'+(i===point?"selected":"")+'"><td><button class="tiny" aria-pressed="'+(i===point)+'" data-point="'+i+'">'+num(row.x)+'</button></td><td>'+num(row.f)+'</td><td class="'+(Number.isFinite(row.y)?"":"bad")+'">'+num(row.y)+'</td><td>'+(!Number.isFinite(row.y)?"—":num(row.error))+'</td></tr>'
+ ).join("");
+}
+
+function draw(){
+ updateCheck();
+ const valid = !!job, active = job?.state === "Running", done = job?.state === "Completed", playing = timer !== null;
+ $("setup").disabled = active;
+ $("example").disabled = active;
+ $("cancel").disabled = !active;
+ $("state").textContent = valid ? (active && !playing ? "Pauzirano" : labels[job.state]) : "Neispravne postavke";
+ $("play").textContent = playing ? "Pauziraj" : active ? "Nastavi" : "Pokreni pretragu";
+ for(const id of ["play","finish","step"]) $(id).disabled = !valid || done || job.state === "Cancelled";
+ for(const id of ["search","workers"]) for(const child of $(id).children) child.hidden = !valid;
+ $("completed").textContent = valid ? "Kandidati " + job.checked + " / " + job.items.length : "";
+ $("progress").max = job?.items.length || 1;
+ $("progress").value = job?.checked || 0;
+ $("totals").innerHTML = valid ? 'Nalazi <b>'+job.matches.length+'</b> · Paketi <b>'+job.submitted+' / '+job.batches.length+'</b>' : "";
+ if (!valid) return;
+ $("howMany").textContent = "Ukupno " + job.items.length;
+ $("rows").innerHTML = job.items.map(item => {
+   const b = job.batches.find(b=>b.id===item.batch);
+   let label = "Queued";
+   if (item.outcome) label = item.outcome.label;
+   else if (job.state === "Cancelled") label = "Cancelled";
+   else if (b.status === "Waiting") label = "Awaiting expiry";
+   else if (b.status === "Assigned") label = b.entries.indexOf(item) < b.results.length ? "Checked" : b.worker.id;
+   const color = {Match:"hit",Undefined:"bad"}[label] || (!item.outcome && b.status === "Assigned" && active ? "live" : "status");
+   return '<tr class="'+(selected===item.index?"selected":"")+'"><td>'+item.batch+'</td><td><button class="pick" data-item="'+item.index+'">'+item.tree.name+'</button></td><td class="'+color+'">'+statusLabel(label)+'</td></tr>';
+ }).join("");
+ const message = done ? "Nijedan kandidat nije zadovoljio uvjet tolerancije." :
+   job.state === "Cancelled" ? "Pretraga je otkazana. Prikazani su samo dovršeni paketi." : "Još nema predanih nalaza.";
+ $("results").innerHTML = '<h3>Predani nalazi</h3>' + (job.matches.length ?
+   job.matches.map(item=>'<p><button class="tiny" data-item="'+item.index+'">'+item.tree.name+'</button>Numeričko podudaranje na uzorkovanim točkama</p>').join("") :
+   '<p class="muted">'+message+'</p>');
+ drawInspection();
+ $("tick").textContent = "Korak simulacije " + job.time;
+ $("stop").disabled = !active || !job.workers[0].online || !job.workers[0].batch || job.workers.length === 1;
+ $("pool").innerHTML = job.workers.map(w=>
+   '<tr><td>'+workerName(w.id)+'</td><td>'+(!w.online?"Zaustavljen":w.batch?"Obrađuje paket":"Slobodan")+'</td><td>'+(w.batch?.id||"—")+'</td><td>'+(w.batch?w.batch.results.length+" / "+w.batch.entries.length:"—")+'</td></tr>'
+ ).join("");
+ $("storage").textContent = "Broj nalaza " + job.matches.length + " · Dovršeni paketi " + job.submitted;
+ $("replay").disabled = !done || !job.matches.length;
+ $("events").innerHTML = job.log.length ?
+   job.log.map(([tick,batch,worker,event])=>"<tr><td>"+tick+"</td><td>"+batch+"</td><td>"+workerName(worker)+"</td><td>"+labels[event]+"</td></tr>").join("") :
+   '<tr><td colspan="4">Za dodjelu prvih paketa klikni Korak.</td></tr>';
+ $("trace").scrollTop = $("trace").scrollHeight;
+ const replay = job.replay;
+ $("ledger").hidden = !replay;
+ $("replayText").textContent = replay ?
+   "Paket " + replay.id + (replay.written ? " ponovno je spremljen." : " već je dovršen. Ponovljena predaja je zanemarena.") : "";
+ if(replay) $("beforeAfter").innerHTML = ["before","after"].map(key=>"<tr><td>"+labels[key]+"</td><td>"+replay[key][0]+"</td><td>"+replay[key][1]+"</td></tr>").join("");
+}
+
+$("play").onclick=()=>{
+ if(timer)pause();
+ else {step();if(job.state==="Running")timer=setInterval(tick,1050)}
+ draw();scrollToSelection();
+};
+$("step").onclick=()=>{pause();tick()};
+$("finish").onclick=()=>{
+ pause();
+ while(job.state==="Ready"||job.state==="Running")step();
+ draw();scrollToSelection();
+};
+$("reset").onclick=()=>{
+ const example = selectedCase();
+ const expected = example?.expected;
+ const checkReset = example?.id === "cancel-and-reset" &&
+   job?.state === expected.state_after_cancel && job.matches.length === expected.matches_after_cancel &&
+   job.submitted === expected.completed_batches_after_cancel;
+ if (!example) setup();
+ else loadExample();
+ if (checkReset) setCheckResult(job.state === expected.state_after_reset &&
+   job.matches.length === expected.matches_after_reset && job.submitted === expected.completed_batches_after_reset);
+};
+$("cancel").onclick=()=>{
+ pause();job.state="Cancelled";
+ for(const w of job.workers)if(w.batch){log(w.batch,w,"Cancelled");w.batch=null}
+ draw();
+};
+$("example").onchange=loadExample;
+$("setup").oninput=()=>{
+ $("example").value="custom";
+ $("guide").textContent="Promjenom postavki brišu se rezultati. Za automatsku provjeru ponovno odaberi testni slučaj.";
+ setup();
+};
+$("stop").onclick=stopFirst;$("replay").onclick=replay;
+document.querySelectorAll("nav button").forEach(button=>button.onclick=()=>showPage(button.dataset.view));
+$("search").addEventListener("click",event=>{
+ const d=event.target.dataset;
+ if(d.item!==undefined){
+   const origin=event.target.closest("#results")?"results":"queue";
+   inspect(+d.item);
+   $(origin).querySelector('[data-item="'+selected+'"]')?.focus({preventScroll:true});
+ }
+ if(d.point!==undefined){
+   pause();point=+d.point;draw();
+   $("pointRows").querySelector('[data-point="'+point+'"]').focus({preventScroll:true});
+ }
+});
+// Count shapes and leaf labels without allocating the large trees.
+const exact=[2], cumulative=[2];
+for(let k=1;k<=8;k++){
+ let count=0;
+ for(let i=0;i<k;i++) count+=exact[i]*exact[k-1-i];
+ exact.push(count); cumulative.push(cumulative[k-1]+count);
+}
+let current=7;
+function drawGrowth(){
+ const m=+$("m").value,logScale=$("scale").value==="log";
+ $("counts").innerHTML=exact.map((n,k)=>'<tr class="'+(k===current?"selected":"")+'"><td><button class="tiny" aria-pressed="'+(k===current)+'" data-k="'+k+'">'+k+'</button></td><td>'+fmt(n)+'</td><td>'+fmt(cumulative[k])+'</td></tr>').join("");
+ $("workload").innerHTML = "<b>" + fmt(cumulative[current]) + " × " + m + " = " + fmt(m*cumulative[current]) + "</b><br>Najveći broj provjera u jednom prolazu za odabrani broj kandidata i točaka.";
+ const total=exact.slice(0,current+1).reduce((sum,n,k)=>sum+n*(2*k+1)*m,0);
+ $("visits").textContent="Ukupan broj posjeta čvorovima pri potpunom obilasku svih stabala u svakoj točki iznosi " + fmt(total) + ".";
+ const x=k=>99+64*k;
+ const y=n=>310-(logScale?Math.log10(n)/6:n/1000000)*260;
+ const ticks=logScale?[1,10,100,1000,10000,100000,1000000]:[0,200000,400000,600000,800000,1000000];
+ const lines=ticks.map(n=>'<line x1="86" y1="'+y(n)+'" x2="625" y2="'+y(n)+'" stroke="#d6d8dd"/><text x="78" y="'+(y(n)+5)+'" text-anchor="end">'+fmt(n)+'</text>').join("");
+ const path=cumulative.map((n,k)=>x(k)+","+y(n)).join(" ");
+ const dots=cumulative.map((n,k)=>'<text x="'+x(k)+'" y="331" text-anchor="middle">'+k+'</text><circle cx="'+x(k)+'" cy="'+y(n)+'" r="'+(k===current?7:4.7)+'" fill="'+(k===current?"#987e0b":"#00618c")+'" stroke="white" stroke-width="1.5"><title>'+k+' operatora E · Ukupno kandidata '+fmt(n)+'</title></circle>').join("");
+ const tx=x(current),ty=y(cumulative[current]),ny=ty<86?ty+30:ty-16;
+ $("plot").innerHTML='<g fill="#41444a" font-size="14"><text x="86" y="21">Broj kandidata ('+(logScale?"logaritamska ljestvica":"linearna ljestvica")+')</text>'+lines+'<polyline fill="none" stroke="#00618c" stroke-width="2.7" points="'+path+'"/>'+dots+'<text x="356" y="359" text-anchor="middle">Najveći broj operatora E</text><text text-anchor="middle" fill="#745f07" x="'+tx+'" y="'+ny+'" font-weight="bold" stroke="white" paint-order="stroke" stroke-width="4">'+fmt(cumulative[current])+'</text></g>';
+ $("scaleNote").textContent=(logScale?"Svaki korak na okomitoj osi označava deset puta više kandidata.":"Na linearnoj ljestvici osobito se vidi rast pri posljednjim dvjema granicama.")+" Graf prikazuje broj kandidata. Trajanje pretrage ovdje se ne mjeri.";
+}
+$("counts").onclick=event=>{if(event.target.dataset.k!==undefined){current=+event.target.dataset.k;drawGrowth();$("counts").querySelector('[data-k="'+current+'"]').focus({preventScroll:true})}};
+$("m").onchange=drawGrowth;$("scale").onchange=drawGrowth;
+drawGrowth();loadExample();
+</script>
+</body>
+</html>

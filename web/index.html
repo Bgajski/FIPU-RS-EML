@@ -1,108 +1,111 @@
 <!doctype html>
-<html lang="en">
+<html lang="hr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EML Search</title>
+  <title>Pretraga EML izraza</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="lib/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <script defer src="lib/katex/katex.min.js"></script>
+  <script defer src="js/search-input.js"></script>
+  <script defer src="js/services/local-client.js"></script>
+  <script defer src="js/services/http-client.js"></script>
   <script defer src="js/search-form.js"></script>
+  <script defer src="js/app.js"></script>
 </head>
 <body>
   <header>
-    <h1>EML Search</h1>
-    <nav aria-label="Main">
-      <a href="#search">Search &amp; Results</a>
-      <a href="#system">System</a>
-      <a href="#benchmarks">Benchmarks</a>
+    <h1>Pretraga EML izraza</h1>
+    <nav aria-label="Glavna navigacija">
+      <a href="#search">Pretraga i rezultati</a>
+      <a href="#system">Sustav</a>
+      <a href="#benchmarks">Mjerenja</a>
     </nav>
     <div class="identity">
-      <p>Offline mode</p>
+      <p id="mode">Lokalni izračun</p>
       <div class="logos">
-        <img src="assets/unipu-fipu.png" alt="Juraj Dobrila University of Pula and FIPU">
+        <img src="assets/unipu-fipu.png" alt="Sveučilište Jurja Dobrile u Puli i Fakultet informatike u Puli">
       </div>
     </div>
   </header>
 
   <main>
-    <section id="search" aria-label="Search and results">
-      <form id="settings">
+    <section id="search" aria-label="Pretraga i rezultati">
+      <form id="settings" novalidate>
         <div class="heading">
-          <h2>Search settings</h2>
-          <button type="reset">Reset</button>
+          <h2>Postavke pretrage</h2>
+          <button type="reset">Vrati postavke</button>
         </div>
-
-        <fieldset aria-label="Search parameters">
+        <fieldset aria-label="Parametri pretrage">
           <p class="wide">
-            <label for="reference">Reference function</label>
-            <input id="reference" name="reference" type="text" value="exp(x)" required>
+            <label for="reference">Referentna funkcija</label>
+            <input id="reference" name="reference" type="text" value="exp(x)" required
+                   spellcheck="false" autocomplete="off" aria-describedby="syntax">
+            <small id="syntax">x, 1, exp(x), exp(exp(x)), ln(x) ili x^2</small>
           </p>
           <p>
-            <label for="from">From</label>
-            <input id="from" name="from" type="number" step="any" value="-1" required>
+            <label for="from">Od</label>
+            <input id="from" name="from" type="text" inputmode="decimal" value="-1" required>
           </p>
           <p>
-            <label for="to">To</label>
-            <input id="to" name="to" type="number" step="any" value="1" required>
+            <label for="to">Do</label>
+            <input id="to" name="to" type="text" inputmode="decimal" value="1" required>
           </p>
           <p>
-            <label for="points">Sample points</label>
+            <label for="points">Broj točaka</label>
             <input id="points" name="points" type="number" min="2" value="5" required>
           </p>
           <p>
-            <label for="operators">Max. operators</label>
+            <label for="operators">Najviše operatora</label>
             <input id="operators" name="operators" type="number" min="0" value="1" required>
           </p>
           <p class="wide">
-            <label for="tolerance">Tolerance</label>
-            <input id="tolerance" name="tolerance" type="number" step="any" value="1e-6" required>
+            <label for="tolerance">Tolerancija</label>
+            <input id="tolerance" name="tolerance" type="text" inputmode="decimal" value="0,000001" required>
           </p>
         </fieldset>
-        <button type="submit" disabled>Start search</button>
+        <p id="feedback" role="alert"></p>
+        <button type="submit" disabled>Pokreni pretragu</button>
+        <p class="help" id="limits"></p>
+        <noscript>Za pokretanje pretrage uključi JavaScript.</noscript>
       </form>
 
       <section aria-labelledby="function-title">
         <div class="heading">
-          <h2 id="function-title">Function details</h2>
-          <span>Static example</span>
+          <h2 id="function-title">Prikaz funkcije</h2>
+          <span id="status" role="status">Spremno</span>
         </div>
-
         <div class="formula-panel">
           <p id="reference-formula">f(x) = exp(x)</p>
           <p id="definition">E(a, b) = exp(a) − ln(b)</p>
         </div>
-
-        <h3>Sample points</h3>
-        <ol class="sample-points">
-          <li>−1</li>
-          <li>−0.5</li>
-          <li>0</li>
-          <li>0.5</li>
-          <li>1</li>
-        </ol>
-
-        <h3>Accepted expressions</h3>
-        <p class="empty">Search is not available yet.</p>
-        <p class="note">Zero error on the sample does not prove identity over the interval.</p>
+        <h3>Točke uzorka <span id="sample-count"></span></h3>
+        <ol class="sample-points" id="samples"></ol>
+        <section id="results" aria-labelledby="results-title">
+          <div class="result-heading">
+            <h3 id="results-title">Prihvaćeni izrazi</h3>
+            <span id="summary"></span>
+          </div>
+          <progress id="progress" max="1" value="0" hidden aria-label="Udio obrađenih kandidata"></progress>
+          <div id="matches" aria-live="polite"></div>
+        </section>
+        <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
       </section>
     </section>
-
     <section id="system" aria-labelledby="system-title">
-      <h2 id="system-title">System</h2>
-      <p class="note">The coordinator is not connected yet.</p>
-      <h3>Jobs and workers</h3>
-      <p class="empty">Job progress, worker status and cancellation controls will appear here.</p>
-      <h3>Error log</h3>
-      <p class="empty">No events to display.</p>
+      <h2 id="system-title">Sustav</h2>
+      <p class="note" id="system-mode">Pretraga se izvodi u pregledniku. Koordinator još nije povezan.</p>
+      <h3>Poslovi i radnici</h3>
+      <p class="empty">Nadzor poslova i radnika te otkazivanje pretrage planirani su u drugoj fazi.</p>
+      <h3>Dnevnik pogrešaka</h3>
+      <p class="empty">Dnevnik koordinatora još nije dostupan.</p>
     </section>
-
     <section id="benchmarks" aria-labelledby="benchmark-title">
-      <h2 id="benchmark-title">Benchmarks</h2>
-      <p class="note">No measurements yet.</p>
-      <h3>Planned comparison</h3>
-      <p class="empty">The same search will run three times each with one, two and three workers.</p>
+      <h2 id="benchmark-title">Mjerenja</h2>
+      <p class="note">Još nema mjerenja.</p>
+      <h3>Plan usporedbe</h3>
+      <p class="empty">Istu pretragu pokrenut ćemo po tri puta s jednim, dvama i trima radnicima.</p>
     </section>
   </main>
 </body>

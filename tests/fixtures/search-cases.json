@@ -1,0 +1,357 @@
+[
+  {
+    "id": "exp-basic",
+    "checks": [
+      "SIM-001",
+      "SIM-002",
+      "SIM-003",
+      "SYS-002",
+      "SYS-004"
+    ],
+    "title": "Pretraga za exp(x)",
+    "lab_example": "01",
+    "input": {
+      "reference": "exp(x)",
+      "from": -1,
+      "to": 1,
+      "points": 5,
+      "operators": 1,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 2,
+      "batch_size": 3
+    },
+    "expected": {
+      "outcome": "completed",
+      "candidates": 6,
+      "completed_batches": 2,
+      "matches": [
+        {
+          "expression": "E(x,1)",
+          "max_abs_error": 0
+        }
+      ],
+      "sample_x": [
+        -1,
+        -0.5,
+        0,
+        0.5,
+        1
+      ],
+      "invalid_candidates": [
+        "E(x,x)",
+        "E(1,x)"
+      ],
+      "outside_tolerance": [
+        "x",
+        "1",
+        "E(1,1)"
+      ],
+      "full_pass_checks": 30,
+      "checks_if_stopping_at_first_invalid_only": 22,
+      "sample_y": [
+        0.36787944117144233,
+        0.6065306597126334,
+        1,
+        1.6487212707001282,
+        2.718281828459045
+      ]
+    },
+    "guide": "Klikni Završi. Među šest kandidata u dva paketa samo se E(x,1) podudara s referentnom funkcijom u svih pet točaka."
+  },
+  {
+    "id": "exp-nested",
+    "checks": [
+      "SIM-004"
+    ],
+    "title": "Ugniježđena funkcija",
+    "lab_example": "02",
+    "input": {
+      "reference": "exp(exp(x))",
+      "from": -1,
+      "to": 1,
+      "points": 5,
+      "operators": 2,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 2,
+      "batch_size": 3
+    },
+    "expected": {
+      "outcome": "completed",
+      "candidates": 22,
+      "completed_batches": 8,
+      "matches": [
+        {
+          "expression": "E(E(x,1),1)",
+          "max_abs_error": 0
+        }
+      ]
+    },
+    "guide": "Klikni Završi. Od 22 kandidata u osam paketa očekuje se jedan nalaz, E(E(x,1),1)."
+  },
+  {
+    "id": "square-two",
+    "checks": [
+      "SIM-005"
+    ],
+    "title": "Kvadrat u dvije točke",
+    "lab_example": "03",
+    "input": {
+      "reference": "x^2",
+      "from": 0,
+      "to": 1,
+      "points": 2,
+      "operators": 0,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 1,
+      "batch_size": 2
+    },
+    "expected": {
+      "outcome": "completed",
+      "candidates": 2,
+      "completed_batches": 1,
+      "matches": [
+        {
+          "expression": "x",
+          "max_abs_error": 0
+        }
+      ],
+      "sample_x": [
+        0,
+        1
+      ]
+    },
+    "guide": "Klikni Završi. Izraz x podudara se s x² na oba kraja intervala. Usporedi sa slučajem 06."
+  },
+  {
+    "id": "square-three",
+    "checks": [
+      "SIM-005"
+    ],
+    "title": "Kvadrat u tri točke",
+    "lab_example": "06",
+    "input": {
+      "reference": "x^2",
+      "from": 0,
+      "to": 1,
+      "points": 3,
+      "operators": 0,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 1,
+      "batch_size": 2
+    },
+    "expected": {
+      "outcome": "completed",
+      "candidates": 2,
+      "completed_batches": 1,
+      "matches": [],
+      "sample_x": [
+        0,
+        0.5,
+        1
+      ],
+      "witness": {
+        "expression": "x",
+        "x": 0.5,
+        "absolute_error": 0.25
+      }
+    },
+    "guide": "Klikni Završi. Pri x = 0,5 pogreška izraza x iznosi 0,25. Nijedan kandidat ne prolazi."
+  },
+  {
+    "id": "strict-boundary",
+    "checks": [
+      "SIM-006",
+      "SYS-003"
+    ],
+    "title": "Pogreška jednaka pragu",
+    "lab_example": "04",
+    "input": {
+      "reference": "1",
+      "from": 0,
+      "to": 2,
+      "points": 5,
+      "operators": 0,
+      "tolerance": 1
+    },
+    "execution": {
+      "workers": 1,
+      "batch_size": 2
+    },
+    "expected": {
+      "outcome": "completed",
+      "candidates": 2,
+      "completed_batches": 1,
+      "matches": [
+        {
+          "expression": "1",
+          "max_abs_error": 0
+        }
+      ],
+      "outside_tolerance": [
+        "x"
+      ]
+    },
+    "guide": "Klikni Završi. Samo izraz 1 prolazi jer je najveća pogreška izraza x jednaka toleranciji."
+  },
+  {
+    "id": "strict-above",
+    "checks": [
+      "SIM-006",
+      "SYS-003"
+    ],
+    "title": "Iznad granične vrijednosti",
+    "lab_example": "07",
+    "input": {
+      "reference": "1",
+      "from": 0,
+      "to": 2,
+      "points": 5,
+      "operators": 0,
+      "tolerance": 1.00001
+    },
+    "execution": {
+      "workers": 1,
+      "batch_size": 2
+    },
+    "expected": {
+      "outcome": "completed",
+      "candidates": 2,
+      "completed_batches": 1,
+      "matches": [
+        {
+          "expression": "x",
+          "max_abs_error": 1
+        },
+        {
+          "expression": "1",
+          "max_abs_error": 0
+        }
+      ]
+    },
+    "guide": "Klikni Završi. Kad se tolerancija poveća na 1,00001, prolaze i x i 1."
+  },
+  {
+    "id": "equal-bounds",
+    "checks": [
+      "SIM-009",
+      "SYS-001"
+    ],
+    "title": "Jednake granice",
+    "lab_example": "08",
+    "input": {
+      "reference": "exp(x)",
+      "from": 1,
+      "to": 1,
+      "points": 5,
+      "operators": 1,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 2,
+      "batch_size": 3
+    },
+    "expected": {
+      "outcome": "invalid_settings",
+      "reason": "from_must_be_less_than_to",
+      "job_created": false
+    },
+    "guide": "Provjeri odbija li obrazac interval s jednakim granicama. Pretraga se ne smije pokrenuti."
+  },
+  {
+    "id": "invalid-log",
+    "checks": [
+      "SIM-009",
+      "SYS-001"
+    ],
+    "title": "Domena logaritma",
+    "lab_example": "09",
+    "input": {
+      "reference": "ln(x)",
+      "from": -1,
+      "to": 1,
+      "points": 5,
+      "operators": 1,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 2,
+      "batch_size": 3
+    },
+    "expected": {
+      "outcome": "invalid_settings",
+      "reason": "undefined_reference",
+      "job_created": false
+    },
+    "guide": "Referentna funkcija ln(x) nije definirana pri x = −1. Pretraga se ne smije pokrenuti."
+  },
+  {
+    "id": "reference-overflow",
+    "checks": [
+      "SYS-001"
+    ],
+    "title": "Prevelika vrijednost funkcije",
+    "lab_example": "10",
+    "input": {
+      "reference": "exp(x)",
+      "from": 709,
+      "to": 710,
+      "points": 2,
+      "operators": 1,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 2,
+      "batch_size": 3
+    },
+    "expected": {
+      "outcome": "invalid_settings",
+      "reason": "non_finite_reference",
+      "job_created": false
+    },
+    "guide": "Vrijednost exp(710) prelazi raspon brojeva koji se mogu prikazati. Pretraga se ne smije pokrenuti."
+  },
+  {
+    "id": "candidate-overflow",
+    "checks": [
+      "SYS-004"
+    ],
+    "title": "Prevelika vrijednost izraza",
+    "lab_example": "11",
+    "input": {
+      "reference": "x",
+      "from": 709,
+      "to": 710,
+      "points": 2,
+      "operators": 1,
+      "tolerance": 1e-06
+    },
+    "execution": {
+      "workers": 2,
+      "batch_size": 3
+    },
+    "expected": {
+      "outcome": "completed",
+      "candidates": 6,
+      "completed_batches": 2,
+      "matches": [
+        {
+          "expression": "x",
+          "max_abs_error": 0
+        }
+      ],
+      "invalid_candidates": [
+        "E(x,x)",
+        "E(x,1)"
+      ]
+    },
+    "guide": "Klikni Završi. Pri x = 710 izrazi E(x,x) i E(x,1) daju prevelike vrijednosti. Očekuje se samo x."
+  }
+]
