@@ -7,10 +7,13 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="lib/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/analysis.css">
   <script defer src="lib/katex/katex.min.js"></script>
   <script defer src="js/search-input.js"></script>
+  <script defer src="js/local-engine.js"></script>
   <script defer src="js/services/local-client.js"></script>
   <script defer src="js/services/http-client.js"></script>
+  <script defer src="js/analysis/candidates.js"></script>
   <script defer src="js/search-form.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -90,7 +93,29 @@
           <progress id="progress" max="1" value="0" hidden aria-label="Udio obrađenih kandidata"></progress>
           <div id="matches" aria-live="polite"></div>
         </section>
+        <button id="open-analysis" type="button" class="link-button" hidden>Svi kandidati ↓</button>
         <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
+      </section>
+      <section id="analysis" class="wide" hidden aria-labelledby="analysis-title">
+        <div class="analysis-title">
+          <h2 id="analysis-title" tabindex="-1">Analiza kandidata</h2>
+          <button type="button" class="link-button" id="back-to-form">Povratak na postavke ↑</button>
+        </div>
+        <div class="analysis-grid">
+          <section aria-labelledby="candidate-heading">
+            <h3 id="candidate-heading">Svi kandidati <span id="candidate-count"></span></h3>
+            <div class="scroll-table" id="candidate-list">
+              <table>
+                <thead><tr><th>Paket</th><th>Izraz</th><th>Ishod</th></tr></thead>
+                <tbody id="candidate-rows"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="candidate-detail" aria-labelledby="selected-expression">
+            <div class="candidate-title"><h3 id="selected-expression"></h3></div>
+            <p id="verdict" aria-live="polite"></p>
+          </section>
+        </div>
       </section>
     </section>
     <section id="system" aria-labelledby="system-title">

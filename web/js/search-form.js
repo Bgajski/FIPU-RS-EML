@@ -18,6 +18,7 @@ function mountSearchForm(client) {
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const remote = client.mode === "http";
   let busy = false;
+  const analysis = createAnalysis();
 
   if (remote) {
     byId("mode").textContent = "Mrežni način";
@@ -79,6 +80,7 @@ function mountSearchForm(client) {
   }
 
   function updateForm() {
+    analysis.clear();
     const input = readInput();
     const result = checkInput(input, limits);
     drawFormula(input.reference);
@@ -115,7 +117,10 @@ function mountSearchForm(client) {
     progress.max = job.total_candidates || 1;
     progress.value = job.completed_candidates;
     progress.hidden = !["queued", "running"].includes(job.status);
-    if (job.status === "completed") drawMatches(job.matches);
+    if (job.status === "completed") {
+      drawMatches(job.matches);
+      if (client.getAnalysis) analysis.show(client.getAnalysis(job.job_id));
+    }
     if (job.status === "cancelled") matches.textContent = "Pretraga je otkazana.";
     if (job.status === "failed") matches.textContent = "Pretraga nije uspjela.";
   }

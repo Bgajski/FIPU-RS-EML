@@ -1,0 +1,30 @@
+
+/* The analysis belongs to the existing search view. */
+#search { row-gap: 1.8rem; }
+.link-button { display: inline-block; padding: 0; color: var(--blue); background: transparent; }
+.link-button:hover { text-decoration: underline; text-underline-offset: .21em; }
+#open-analysis { margin-top: .6rem; font-size: 1.11rem; }
+#analysis { border-top: 1px solid var(--line); padding-top: 1.2rem; scroll-margin-top: .5rem; }
+.analysis-title, .candidate-title { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+#analysis-title:focus { outline: none; }
+.analysis-grid { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.2fr);
+  column-gap: 1.65rem; row-gap: 1.15rem; }
+.analysis-grid h3 { font-size: 1.34rem; margin: 0; }
+.analysis-grid section > h3, .candidate-title { display: flex; align-items: center; gap: .5rem; min-height: 3.2rem; }
+#candidate-count { font-size: 1rem; color: var(--muted); font-weight: normal; }
+#selected-expression { font: bold 1.16rem Consolas, monospace; overflow-wrap: anywhere; }
+.scroll-table { position: relative; overflow: auto; max-height: 16.3rem; scrollbar-color: #b4c6cf #f2f6f7; }
+#analysis table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left;
+  font-variant-numeric: tabular-nums; font-size: 1rem; }
+#analysis th, #analysis td { padding: .51rem .53rem; border-bottom: 1px solid var(--line); }
+#analysis th { position: sticky; top: 0; background: #f0f3f5; color: #475460; font-size: .94rem; z-index: 1; }
+#analysis tbody tr:has([aria-pressed="true"]) { background: #e4f4fb; }
+#analysis tbody tr:has([aria-pressed="true"]) td:first-child { box-shadow: inset 3px 0 var(--blue); }
+#analysis td button { background: transparent; color: var(--blue); padding: 0; text-align: left;
+  font: .95rem Consolas, monospace; text-decoration: underline; text-underline-offset: .18rem; }
+#analysis td button:disabled { text-decoration: none; color: var(--muted); }
+#analysis td button[aria-pressed="true"] { font-weight: bold; text-decoration: none; }
+#analysis tbody tr:has(button:enabled):hover { background: var(--blue-wash); }
+#verdict { line-height: 1.32; margin: .62rem 0 0; font-size: 1.04rem; overflow-wrap: anywhere; }
+[data-status="match"] { color: #00614b; font-weight: bold; }
+[data-status="domain"], [data-status="overflow"], [data-status="error_range"] { color: #983936; }
