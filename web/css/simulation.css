@@ -93,3 +93,15 @@
 #job-history button { font-size: .97rem; }
 #job-history tr:first-child { background: var(--blue-wash); }
 #job-history tr:first-child td:first-child { font-weight: bold; }
+
+#benchmark-status { margin-top: 1.1rem; color: var(--muted); font-size: 1.15rem; }
+#benchmark-settings:not(:empty) { margin-top: .5rem; }
+#benchmark-plan { margin-top: 1.6rem; }
+#benchmark-plan table { font-size: 1.1rem; text-align: center; }
+#benchmark-plan tbody th { position: static; background: white; }
+#benchmark-plan th, #benchmark-plan td { padding: .8rem .35rem; font-size: 1.03rem; }
+#benchmark-plan td:last-child { background: var(--blue-wash); }
+.benchmark-notes { margin-top: 1.1rem; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.benchmark-notes h3 { font-size: 1.31rem; margin-bottom: .45rem; }
+.benchmark-notes p { line-height: 1.45; }
+#benchmarks a { color: var(--blue); }

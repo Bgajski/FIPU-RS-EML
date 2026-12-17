@@ -6,3 +6,6 @@ const simulationClient = createSimulationClient();
 mountSystem(simulationClient);
 mountSearchForm(searchClient, simulationClient);
 mountGrowth();
+
+// Only real coordinator runs belong in this view.
+mountBenchmarks();

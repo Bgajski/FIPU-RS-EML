@@ -120,3 +120,24 @@ test("completing a partial batch gives the same result as an automatic search", 
   }
   assert.fail("Automatic search did not finish");
 });
+
+test("the search page loads the analysis scripts and contains their display elements", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const web = path.join(__dirname, "..", "web");
+  const html = fs.readFileSync(path.join(web, "index.html"), "utf8");
+  const sources = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)]
+    .map(match => match[1]);
+
+  for (const file of ["candidates.js", "svg.js", "tree.js", "sample-table.js"]) {
+    const src = "js/analysis/" + file;
+    assert.ok(fs.existsSync(path.join(web, src)), "Missing file: " + src);
+    assert.equal(sources.filter(item => item === src).length, 1, "Load once: " + src);
+  }
+
+  const ids = [...html.matchAll(/\sid=["']([^"']+)["']/gi)].map(match => match[1]);
+  for (const id of ["candidate-rows", "point-picker", "expression-tree", "calculation",
+                    "verdict", "sample-list", "point-rows"]) {
+    assert.equal(ids.filter(value => value === id).length, 1, "Expected one #" + id);
+  }
+});

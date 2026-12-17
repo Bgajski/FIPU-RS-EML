@@ -26,6 +26,7 @@
   <script defer src="js/simulation/panel.js"></script>
   <script defer src="js/simulation/system.js"></script>
   <script defer src="js/search-form.js"></script>
+  <script defer src="js/benchmarks.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -260,10 +261,35 @@
       <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
     </section>
     <section id="benchmarks" aria-labelledby="benchmark-title">
-      <h2 id="benchmark-title">Mjerenja</h2>
-      <p class="note">Još nema mjerenja.</p>
-      <h3>Plan usporedbe</h3>
-      <p class="empty">Istu pretragu pokrenut ćemo po tri puta s jednim, dvama i trima radnicima.</p>
+      <div class="sim-heading">
+        <h2 id="benchmark-title">Mjerenja</h2>
+        <span class="sim-tag">Samo stvarna pokretanja</span>
+      </div>
+      <p id="benchmark-status" role="status">Još nema mjerenja.</p>
+      <p id="benchmark-settings"></p>
+      <section class="sim-view" id="benchmark-plan">
+        <h3>Trajanje pretrage u milisekundama</h3>
+        <table aria-label="Tri ponavljanja za svaki broj radnika">
+          <thead><tr><th>Radnici</th><th>1. pokretanje</th><th>2. pokretanje</th><th>3. pokretanje</th>
+            <th>Medijan T<sub>n</sub></th><th>Ubrzanje S<sub>n</sub></th></tr></thead>
+          <tbody id="benchmark-rows"></tbody>
+        </table>
+      </section>
+      <p class="sim-hint">Crtica označava da mjerenje još nije dostupno. Koraci simulacije ne ulaze u tablicu.</p>
+      <div class="sim-grid benchmark-notes">
+        <section>
+          <h3>Što ostaje jednako?</h3>
+          <p>Na istom računalu bez namjernih ispada zadrži funkciju, interval, točke, toleranciju,
+            najveći broj operatora i veličinu paketa. Mijenja se samo broj radnika.</p>
+        </section>
+        <section>
+          <h3>Što mjeri koordinator?</h3>
+          <p>Monotoni sat pokreće se neposredno prije generiranja prvog kandidata i zaustavlja nakon
+            objedinjavanja i pohrane rezultata. Uključeni su dodjela, prijenos, čekanje i računanje.</p>
+        </section>
+      </div>
+      <p class="note">Ubrzanje S<sub>n</sub> = T<sub>1</sub> / T<sub>n</sub>. Vrijednost ispod 1 znači usporavanje.</p>
+      <p class="sim-hint">Teorijski broj kandidata prikazan je zasebno na kartici <a href="#growth">Rast izraza</a>.</p>
     </section>
   </main>
 </body>
