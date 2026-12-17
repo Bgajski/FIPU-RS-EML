@@ -82,6 +82,7 @@ function showTimes(panel, rows, input) {
   if (!rows.length) return;
   plots.append(document.getElementById("plot-template").content.cloneNode(true));
   drawDurations(plots.querySelector(".duration-chart"), rows);
+  mountSpeedup(plots, rows, input);
 }
 
 function mountBenchmarks(runs = []) {

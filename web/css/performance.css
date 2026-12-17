@@ -63,3 +63,15 @@
 .result-plots { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: .95rem; }
 .duration-guide p { color: #455867; line-height: 1.45; margin-bottom: .8rem; }
 #study-demo .study-alert { margin-top: 0; }
+
+.model-section { border-top: 1px solid var(--line); padding-top: .8rem; }
+.model-tools { display: flex; align-items: center; justify-content: space-between; }
+.model-tools h3, .model-tools label { margin: 0; }
+.model-tools label { display: flex; align-items: center; gap: .75rem; font-size: 1rem; }
+.serial-share { width: 10.5rem; height: 1.3rem; padding: 0; accent-color: var(--blue); cursor: pointer; }
+.share-label { width: 3.2rem; text-align: right; color: #814411; font-weight: bold; }
+.series-size, .third-worker { margin: .5rem 0; color: #415565; }
+.model-section table { text-align: right; table-layout: fixed; }
+.model-section :is(th,td):first-child { text-align: left; }
+.model-rows td:nth-child(4) { font-weight: bold; color: var(--blue); }
+.model-rows td.slowdown:nth-child(4) { color: #913023; background: #fff3ec; }

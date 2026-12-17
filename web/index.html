@@ -39,6 +39,7 @@
   <script defer src="js/performance/workers.js"></script>
   <script defer src="js/performance/duration.js"></script>
   <script defer src="js/performance/series.js"></script>
+  <script defer src="js/performance/speedup.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -487,12 +488,39 @@
             <svg class="duration-chart" role="img" viewBox="0 0 510 300"></svg>
             <div class="study-key"><span class="dot">Pokretanja 1, 2 i 3</span><span>Medijan</span></div>
           </section>
-          <section class="duration-guide">
-            <h3>Kako čitati graf?</h3>
-            <p>Tri točke slijeva nadesno prikazuju pokretanja iste pretrage. Crta označava srednju vrijednost nakon poretka po trajanju.</p>
-            <p>Podijeli milisekunde iz tablice s 1.000 kako bi dobio sekunde. Niži medijan znači kraće trajanje.</p>
+          <section>
+            <h3>Ubrzanje prema jednom radniku</h3>
+            <svg class="speedup-chart" role="img" viewBox="0 0 510 300"></svg>
+            <div class="study-key">
+              <span>Omjer T₁ / Tₙ</span>
+              <span class="dashed" style="--color:#687b89">Idealno</span>
+              <span class="dotted" style="--color:#995315">Amdahl</span>
+            </div>
           </section>
         </div>
+        <section class="model-section">
+          <div class="model-tools">
+            <h3>Usporedba s modelom</h3>
+            <label>Pretpostavljeni serijski udio
+              <input class="serial-share" type="range" min="0" max="100" step="1" value="20" aria-label="Serijski udio u postocima">
+              <output class="share-label"></output>
+            </label>
+          </div>
+          <p class="series-size"></p>
+          <table aria-label="Teorijsko ubrzanje, omjer medijana i propusnost">
+            <thead><tr><th>Radnici</th><th>Idealno</th><th>Amdahl</th><th>Omjer medijana</th><th>Kandidati/s</th></tr></thead>
+            <tbody class="model-rows"></tbody>
+          </table>
+          <p class="third-worker"></p>
+          <details class="count-rule">
+            <summary>Što klizač mijenja?</summary>
+            <p>Ako se udio s izvodi serijski, preostali dio ravnomjerno dijelimo na n radnika. Model daje
+              1 / (s + (1 − s) / n). Klizač mijenja samo tu pretpostavku. Uz idealnu podjelu vrijedi Sₙ = n.</p>
+            <p>Tri točke slijeva nadesno prikazuju pokretanja iste pretrage u sekundama. Medijan je srednje od tri
+              poredana trajanja. Propusnost dobivamo dijeljenjem teorijskog broja kandidata s medijanom u sekundama.
+              Vrijedi za potpunu pretragu. Rano odbacivanje smanjuje broj provjera pojedinih točaka.</p>
+          </details>
+        </section>
       </template>
       <section id="study-simulation" class="sim-view" hidden aria-labelledby="trial-title">
         <div class="study-tools" id="trial-settings">
