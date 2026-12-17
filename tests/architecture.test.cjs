@@ -69,3 +69,32 @@ test("a stopped worker loses its link even before the lease expires", () => {
   assert.equal(architectureNodes(job)[3].tone, "offline");
   assert.equal(architectureNodes(job)[3].batch, "");
 });
+
+const {batchTrace} = require("../web/js/architecture/trace.js");
+
+test("a trace keeps the right batch and a pending batch starts with no events", () => {
+  const run = simulate("T-1", input, 1);
+  const start = run.step();
+  assert.deepEqual(batchTrace(start, "B-002").events, []);
+  assert.throws(() => batchTrace(start, "B-003"), RangeError);
+  const trace = batchTrace(run.finish(), "B-002");
+  assert.deepEqual(trace.events.map(e => e.type), ["claimed", "completed"]);
+  assert.ok(trace.events.every(e => e.batch_id === "B-002"));
+});
+
+test("cancel applies only to unfinished batches", () => {
+  const run = simulate("T-2", input, 1);
+  for (let i = 0; i < 6; i++) run.step();
+  const job = run.cancel();
+  assert.equal(batchTrace(job, "B-001").events.at(-1).type, "completed");
+  assert.equal(batchTrace(job, "B-002").events.at(-1).type, "cancelled");
+});
+
+test("equal batch IDs from two jobs never share a trace", () => {
+  const run = simulate("T-3", input);
+  run.step();
+  run.stopFirst();
+  const next = simulate("T-4", input);
+  assert.equal(batchTrace(run.finish(), "B-001").events.length, 5);
+  assert.equal(batchTrace(next.step(), "B-001").events.length, 1);
+});

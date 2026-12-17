@@ -29,6 +29,7 @@
   <script defer src="js/search-form.js"></script>
   <script defer src="js/benchmarks.js"></script>
   <script defer src="js/architecture/map.js"></script>
+  <script defer src="js/architecture/trace.js"></script>
   <script defer src="js/architecture/view.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -289,6 +290,20 @@
             <dt>Koordinator</dt>
             <dd>Generira kandidate i dodjeljuje pakete. Jedini pristupa bazi SQLite.</dd>
           </dl>
+        </section>
+        <section id="arch-track" hidden aria-labelledby="track-title">
+          <div class="arch-track-head">
+            <h3 id="track-title">Put paketa</h3>
+            <label for="arch-batch">Paket</label>
+            <select id="arch-batch"></select>
+          </div>
+          <p id="arch-batch-state"></p>
+          <div class="arch-scroll">
+            <table aria-label="Događaji odabranog paketa">
+              <thead><tr><th>Korak</th><th>Radnik</th><th>Pokušaj</th><th>Događaj</th></tr></thead>
+              <tbody id="arch-path"></tbody>
+            </table>
+          </div>
         </section>
       </div>
       <p class="arch-foot">U planiranom sustavu preglednik i radnici šalju HTTP zahtjeve koordinatoru.

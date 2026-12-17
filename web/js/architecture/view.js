@@ -34,6 +34,9 @@ function architectureNodes(job) {
 
 function mountArchitecture(client) {
   const byId = id => document.getElementById("arch-" + id);
+  const picker = byId("batch");
+  let latest;
+
   function drawPlan() {
     drawArchitectureMap(architecturePlan(client.settings().workers));
   }
@@ -44,9 +47,27 @@ function mountArchitecture(client) {
       " · Potvrđeni kandidati " + job.completed_candidates + " / " + job.total_candidates +
       " · Nalazi " + job.matches.length;
     byId("legend").textContent = "Plava crta vodi do radnika s aktivnim paketom. Potvrde su u memoriji preglednika.";
-    drawArchitectureMap(architectureNodes(job));
+    byId("roles").hidden = true;
+    byId("track").hidden = false;
+    if (job.job_id !== latest?.job_id) {
+      picker.replaceChildren();
+      for (const batch of job.batches) picker.add(new Option(batch.batch_id, batch.batch_id));
+    }
+    latest = job;
+    drawTrace(job);
   }
 
+  function drawTrace(job) {
+    const trace = batchTrace(job, picker.value);
+    const nodes = architectureNodes(job);
+    for (const worker of nodes.slice(3)) {
+      if (worker.batch === picker.value) worker.tone = "active selected";
+    }
+    drawArchitectureMap(nodes);
+    drawBatchTrace(trace);
+  }
+
+  picker.addEventListener("change", () => drawTrace(latest));
   byId("summary").setAttribute("role", "status");
   document.getElementById("sim-options").addEventListener("change", () => {
     if (!client.current()) drawPlan();

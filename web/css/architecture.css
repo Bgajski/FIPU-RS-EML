@@ -51,3 +51,25 @@ header .identity p { font-size: 1rem; white-space: nowrap; }
 .arch-node.offline rect { fill: #fff3ef; stroke: #bf6d52; }
 .arch-node.offline path, .arch-wire.offline path { stroke: var(--arch-rust); }
 #arch-map .arch-node.offline text { fill: var(--arch-rust); }
+
+.arch-wire.selected path { stroke-width: 4; }
+.arch-node.selected rect { stroke-width: 2.6; fill: #e0f3fc; }
+.arch-track-head { display: flex; align-items: baseline; gap: .55rem; }
+.arch-track-head label { margin: 0 0 0 auto; font-size: .97rem; }
+#arch-batch {
+  padding: .31rem .52rem;
+  font: inherit;
+  color: var(--ink);
+  border: 1px solid #8797a0;
+  background: white;
+  border-radius: .24rem;
+}
+#arch-batch-state { color: var(--blue); background: var(--blue-wash); font-weight: bold; padding: .5rem; margin: .55rem 0; }
+#arch-batch-state[data-state=completed] { color: #075548; background: #e9f7f1; }
+#arch-batch-state:is([data-state=waiting], [data-state=cancelled]) { color: var(--arch-rust); background: #fff3ef; }
+.arch-scroll { max-height: 14rem; overflow: auto; }
+#architecture table { width: 100%; text-align: left; border-collapse: separate; border-spacing: 0; }
+#architecture :is(th,td) { padding: .39rem .45rem; border-bottom: 1px solid var(--line); font-size: .95rem; }
+#architecture th { position: sticky; top: 0; background: #eef2f5; color: #405564; font-size: .89rem; }
+#architecture tr.warning { color: var(--arch-rust); background: #fff6ec; }
+#arch-path tr:last-child { font-weight: bold; }
