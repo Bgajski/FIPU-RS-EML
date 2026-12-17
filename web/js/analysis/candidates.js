@@ -16,6 +16,19 @@ function createAnalysis() {
   };
   let data;
   let selected;
+  let point;
+  let rows;
+  const picker = byId("point-picker");
+
+  function selectPoint(index) {
+    point = index;
+    picker.value = String(index);
+    const item = data.entries[selected];
+    drawExpressionTree(item.tree, data.samples[point].x);
+    markSample(point);
+  }
+
+  picker.addEventListener("change", () => selectPoint(Number(picker.value)));
 
   function explain(item) {
     const x = formatNumber(data.samples[item.focus].x);
@@ -39,10 +52,18 @@ function createAnalysis() {
     const verdict = byId("verdict");
     verdict.textContent = explain(item);
     verdict.dataset.status = item.status;
+    rows = sampleValues(item.tree, data.samples);
+    drawSampleTable(rows, selectPoint);
+    const origin = data.samples.findIndex(sample => sample.x === 0);
+    selectPoint(item.maximum === 0 && origin >= 0 ? origin : item.focus);
   }
 
   function show(snapshot, current) {
     data = snapshot;
+    picker.replaceChildren();
+    data.samples.forEach((sample, index) => {
+      picker.add(new Option(String(sample.x).replace(".", ",").replace(/^-/, "−"), String(index)));
+    });
     panel.hidden = open.hidden = false;
     byId("candidate-count").textContent = "(" + data.entries.length + ")";
     table.replaceChildren();

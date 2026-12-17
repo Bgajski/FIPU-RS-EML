@@ -14,6 +14,9 @@
   <script defer src="js/services/local-client.js"></script>
   <script defer src="js/services/http-client.js"></script>
   <script defer src="js/analysis/candidates.js"></script>
+  <script defer src="js/analysis/svg.js"></script>
+  <script defer src="js/analysis/tree.js"></script>
+  <script defer src="js/analysis/sample-table.js"></script>
   <script defer src="js/search-form.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -112,8 +115,25 @@
             </div>
           </section>
           <section class="candidate-detail" aria-labelledby="selected-expression">
-            <div class="candidate-title"><h3 id="selected-expression"></h3></div>
+            <div class="candidate-title">
+              <h3 id="selected-expression"></h3>
+              <label for="point-picker">Točka x <select id="point-picker"></select></label>
+            </div>
+            <figure class="tree">
+              <svg id="expression-tree" viewBox="0 0 520 200" role="img"></svg>
+              <figcaption id="calculation"></figcaption>
+            </figure>
             <p id="verdict" aria-live="polite"></p>
+          </section>
+          <section id="values" aria-labelledby="sample-title">
+            <h3 id="sample-title">Vrijednosti po točkama</h3>
+            <div class="scroll-table" id="sample-list">
+              <table>
+                <thead><tr><th>Točka x</th><th>Referenca</th><th>Kandidat</th><th title="Apsolutna pogreška">Aps. pogreška</th></tr></thead>
+                <tbody id="point-rows"></tbody>
+              </table>
+            </div>
+            <p class="analysis-hint">Odaberi x za prikaz stabla u toj točki. Crtica označava da nema konačne vrijednosti.</p>
           </section>
         </div>
       </section>
