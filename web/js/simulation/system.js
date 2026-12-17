@@ -18,8 +18,14 @@ function mountSystem(client) {
   const reset = byId("sim-defaults");
   const labels = {running:"U tijeku", completed:"Dovršeno", cancelled:"Otkazano"};
   for (let i = 1; i <= 22; i++) size.add(new Option(String(i), String(i)));
-  pool.value = String(client.settings().workers);
-  size.value = String(client.settings().batch_size);
+  const defaults = client.settings();
+
+  function setWorkerSettings({workers, batch_size} = defaults) {
+    pool.value = String(workers);
+    size.value = String(batch_size);
+    configure();
+  }
+  setWorkerSettings();
 
   function configure() {
     client.configure({workers: Number(pool.value), batch_size: Number(size.value)});
@@ -28,9 +34,8 @@ function mountSystem(client) {
   // Update the model before the change event reaches the search form listener.
   pool.onchange = size.onchange = configure;
   reset.onclick = () => {
-    pool.value = "2";
-    size.value = "3";
-    size.dispatchEvent(new Event("change", {bubbles:true}));
+    setWorkerSettings();
+    byId("sim-options").dispatchEvent(new Event("change"));
   };
 
   function drawHistory() {
@@ -62,4 +67,5 @@ function mountSystem(client) {
     panel.draw(job);
     drawHistory();
   });
+  return setWorkerSettings;
 }

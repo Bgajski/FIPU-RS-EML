@@ -1,0 +1,94 @@
+[
+  {
+    "id": "identity", "syntax": "x", "category": "basic", "tex": "x", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 0, "tolerance": 1e-06}
+  },
+  {
+    "id": "negate", "syntax": "-x", "category": "basic", "tex": "-x", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "double", "syntax": "2x", "category": "basic", "tex": "2x", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "successor", "syntax": "x+1", "category": "basic", "tex": "x+1", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "square", "syntax": "x^2", "category": "powers", "tex": "x^2", "domain": "real",
+    "preset": {"from": 0, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "cube", "syntax": "x^3", "category": "powers", "tex": "x^3", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "root", "syntax": "sqrt(x)", "category": "powers", "tex": "\\sqrt{x}", "domain": "nonnegative",
+    "preset": {"from": 0, "to": 4, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "reciprocal", "syntax": "1/x", "category": "powers", "tex": "\\frac{1}{x}", "domain": "nonzero",
+    "preset": {"from": 0.5, "to": 2, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "exponential", "syntax": "exp(x)", "category": "exponential", "tex": "e^x", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 1, "tolerance": 1e-06}
+  },
+  {
+    "id": "decay", "syntax": "exp(-x)", "category": "exponential", "tex": "e^{-x}", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "nested", "syntax": "exp(exp(x))", "category": "exponential", "tex": "e^{e^x}", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "logarithm", "syntax": "ln(x)", "category": "logarithmic", "tex": "\\ln(x)", "domain": "positive",
+    "preset": {"from": 0.5, "to": 2, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "log1p", "syntax": "ln(1+x)", "category": "logarithmic", "tex": "\\ln(1+x)", "domain": "aboveMinusOne",
+    "preset": {"from": -0.01, "to": 0.01, "points": 5, "operators": 2, "tolerance": 0.0001}
+  },
+  {
+    "id": "sine", "syntax": "sin(x)", "category": "trigonometric", "tex": "\\sin(x)", "domain": "real",
+    "preset": {"from": -0.1, "to": 0.1, "points": 5, "operators": 2, "tolerance": 0.001}
+  },
+  {
+    "id": "cosine", "syntax": "cos(x)", "category": "trigonometric", "tex": "\\cos(x)", "domain": "real",
+    "preset": {"from": -0.1, "to": 0.1, "points": 5, "operators": 2, "tolerance": 0.01}
+  },
+  {
+    "id": "tangent", "syntax": "tan(x)", "category": "trigonometric", "tex": "\\tan(x)", "domain": "tangent",
+    "preset": {"from": -0.1, "to": 0.1, "points": 5, "operators": 2, "tolerance": 0.001}
+  },
+  {
+    "id": "expMinusLog", "syntax": "exp(x)-ln(x)", "category": "composite", "tex": "e^x-\\ln(x)", "domain": "positive",
+    "preset": {"from": 0.5, "to": 2, "points": 5, "operators": 1, "tolerance": 1e-06}
+  },
+  {
+    "id": "eMinusLog", "syntax": "e-ln(x)", "category": "composite", "tex": "e-\\ln(x)", "domain": "positive",
+    "preset": {"from": 0.5, "to": 2, "points": 5, "operators": 1, "tolerance": 1e-06}
+  },
+  {
+    "id": "expSquare", "syntax": "exp(x^2)", "category": "composite", "tex": "e^{x^2}", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "zero", "syntax": "0", "category": "constants", "tex": "0", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  },
+  {
+    "id": "one", "syntax": "1", "category": "constants", "tex": "1", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 0, "tolerance": 1e-06}
+  },
+  {
+    "id": "euler", "syntax": "e", "category": "constants", "tex": "e", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 1, "tolerance": 1e-06}
+  },
+  {
+    "id": "pi", "syntax": "pi", "category": "constants", "tex": "\\pi", "domain": "real",
+    "preset": {"from": -1, "to": 1, "points": 5, "operators": 2, "tolerance": 1e-06}
+  }
+]

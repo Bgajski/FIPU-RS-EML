@@ -22,8 +22,14 @@ test("all nine points are in seconds, grouped by repetition, with the original m
   assert.equal(records.at(-1).elapsed_ms, 10000);
 });
 
+test("all nine runs may use a supported trigonometric reference", () => {
+  const records = fixture();
+  for (const run of records) run.input.reference = "sin(x)";
+  assert.equal(summarize(records).length, 3);
+});
+
 test("identical but invalid settings do not form a comparable search", () => {
-  for (const bad of [{from: 2}, {points: 1}, {reference: "sin(x)"}, {operators: 11},
+  for (const bad of [{from: 2}, {points: 1}, {reference: "sin(x)+1"}, {operators: 11},
     {tolerance: 0}, {batch_size: -1}, {batch_size: "500"}, {points: 1e9}]) {
     const records = fixture();
     for (const run of records) Object.assign(run.input, bad);

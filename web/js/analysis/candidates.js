@@ -97,7 +97,8 @@ function createAnalysis() {
 
   open.addEventListener("click", reveal);
   byId("back-to-form").addEventListener("click", () => {
-    byId("reference").focus({preventScroll: true});
+    const field = byId("reference");
+    (field.hidden ? byId("reference-choice") : field).focus({preventScroll: true});
     window.scrollTo(0, 0);
   });
 

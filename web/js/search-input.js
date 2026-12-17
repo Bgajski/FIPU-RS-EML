@@ -1,14 +1,46 @@
 "use strict";
 
-// Only these exact input strings can select a function and a formula.
-const referenceFunctions = new Map([
-  ["x",           { tex: "x",         value: x => x }],
-  ["1",           { tex: "1",         value: () => 1 }],
-  ["exp(x)",      { tex: "e^x",       value: Math.exp }],
-  ["exp(exp(x))", { tex: "e^{e^x}",   value: x => Math.exp(Math.exp(x)) }],
-  ["ln(x)",       { tex: "\\ln(x)",   value: Math.log }],
-  ["x^2",         { tex: "x^2",       value: x => x * x }]
-]);
+// Map trusted identifiers to implementations. User input only selects an exact syntax.
+const referenceCatalog = typeof module === "undefined" ? offlineReferences : require("../data/references.json");
+const referenceValues = {
+  identity: x => x,
+  negate: x => -x,
+  double: x => 2 * x,
+  successor: x => x + 1,
+  square: x => x * x,
+  cube: x => x * x * x,
+  root: Math.sqrt,
+  reciprocal: x => 1 / x,
+  exponential: Math.exp,
+  decay: x => Math.exp(-x),
+  nested: x => Math.exp(Math.exp(x)),
+  logarithm: Math.log,
+  log1p: Math.log1p,
+  sine: Math.sin,
+  cosine: Math.cos,
+  tangent: Math.tan,
+  expMinusLog: x => Math.exp(x) - Math.log(x),
+  eMinusLog: x => Math.E - Math.log(x),
+  expSquare: x => Math.exp(x * x),
+  zero: () => 0,
+  one: () => 1,
+  euler: () => Math.E,
+  pi: () => Math.PI
+};
+
+const referenceDomains = {
+  real: () => true,
+  positive: x => x > 0,
+  nonnegative: x => x >= 0,
+  nonzero: x => x !== 0,
+  aboveMinusOne: x => x > -1,
+  // Floating-point cos(pi/2) is close to zero but seldom exactly zero.
+  tangent: x => Math.abs(Math.cos(x)) > 1e-12
+};
+
+const referenceFunctions = new Map(referenceCatalog.map(entry => [
+  entry.syntax, {...entry, value: referenceValues[entry.id], accepts: referenceDomains[entry.domain]}
+]));
 
 function parseDecimal(raw) {
   const text = raw.trim().replace("−", "-").replace(",", ".");
@@ -38,10 +70,9 @@ function checkInput(input, limits) {
     if (!Number.isFinite(x) || (i > 0 && x <= samples[i - 1].x)) {
       return {error: "indistinct_points"};
     }
+    if (!fn.accepts(x)) return {error: "undefined_reference", x, domain: fn.domain};
     const y = fn.value(x);
-    if (!Number.isFinite(y)) {
-      return {error: reference === "ln(x)" && x <= 0 ? "undefined_reference" : "non_finite_reference", x};
-    }
+    if (!Number.isFinite(y)) return {error: "non_finite_reference", x};
     samples.push({x, y});
   }
   return {samples};

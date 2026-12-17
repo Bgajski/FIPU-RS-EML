@@ -1,6 +1,6 @@
 "use strict";
 
-function mountSearchForm(client, simulation = null) {
+function mountSearchForm(client, simulation = null, {setWorkerSettings, showWorkEstimate} = {}) {
   const byId = id => document.getElementById(id);
   const form = byId("settings");
   const fields = form.elements;
@@ -49,14 +49,14 @@ function mountSearchForm(client, simulation = null) {
 
   function explain(result) {
     const errors = {
-      unsupported_reference: "Odaberi jedan od zapisa navedenih ispod polja za funkciju.",
+      unsupported_reference: "Odaberi funkciju iz kataloga ili upiši njezin točan zapis.",
       invalid_bounds: "Unesi dvije konačne granice intervala.",
       from_must_be_less_than_to: "Donja granica mora biti manja od gornje.",
       invalid_points: "Broj točaka mora biti cijeli broj od 2 do " + limits.points + ".",
       invalid_operators: "Broj operatora mora biti cijeli broj od 0 do " + limits.operators + ".",
       invalid_tolerance: "Tolerancija mora biti pozitivan konačan broj.",
       indistinct_points: "Promijeni interval ili smanji broj točaka kako bi sve točke bile različite.",
-      undefined_reference: "Logaritam nije definiran pri x = " + decimal(result.x) + ".",
+      undefined_reference: "Neispravna točka x = " + decimal(result.x) + ". " + domainMessages[result.domain],
       non_finite_reference: "Referentna funkcija nema konačnu vrijednost pri x = " + decimal(result.x) + "."
     };
     return errors[result.error] || "";
@@ -99,6 +99,7 @@ function mountSearchForm(client, simulation = null) {
     stepStart.textContent = simulated ? "Prvi korak" : "Korak po korak";
     stepResult.hidden = stepControls.hidden = true;
     const input = readInput();
+    picker.describe(input);
     const result = checkInput(input, limits);
     drawFormula(input.reference);
     drawSamples(result.samples || []);
@@ -172,6 +173,7 @@ function mountSearchForm(client, simulation = null) {
   function lockForm(locked) {
     busy = locked;
     stepStart.disabled = submit.disabled = reset.disabled = form.querySelector("fieldset").disabled = locked;
+    byId("scenario-controls").disabled = locked;
     form.setAttribute("aria-busy", String(locked));
   }
 
@@ -283,11 +285,29 @@ function mountSearchForm(client, simulation = null) {
     }
   });
 
+  const picker = mountReferencePicker(form, updateForm);
+  const supportsScenarios = simulation && !remote && setWorkerSettings;
+  function loadSearch({input, execution: settings}) {
+    picker.load(input);
+    execution.value = "simulation";
+    setWorkerSettings(settings);
+    updateForm();
+  }
+  const scenarios = mountScenarios(supportsScenarios ? loadSearch : null, showWorkEstimate);
   byId("sim-options").addEventListener("change", () => {
+    scenarios.clear();
     if (useSimulation() && !busy) updateForm();
   });
-  form.addEventListener("input", updateForm);
-  form.addEventListener("reset", () => requestAnimationFrame(updateForm));
+  form.addEventListener("input", () => {
+    scenarios.clear();
+    updateForm();
+  });
+  form.addEventListener("reset", () => requestAnimationFrame(() => {
+    picker.reset();
+    scenarios.clear();
+    if (supportsScenarios) setWorkerSettings();
+    updateForm();
+  }));
   if (window.katex) katex.render("E(a,b) = \\exp(a) - \\ln(b)", byId("definition"));
   updateForm();
 }

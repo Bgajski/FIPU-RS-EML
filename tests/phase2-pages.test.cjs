@@ -14,10 +14,12 @@ for (const name of ["web/index.html", "tests/simulation.html"]) {
     assert.equal(new Set(scripts).size, scripts.length);
     assert.equal(new Set(ids).size, ids.length);
     for (const src of scripts) assert.ok(fs.existsSync(path.resolve(path.dirname(file), src)),src);
-    const modules = ["search-input.js","local-engine.js","simulation/coordinator.js","simulation/run.js","simulation/panel.js"];
+    const modules = ["catalog/data.js", "search-input.js", "local-engine.js",
+      "simulation/coordinator.js", "simulation/run.js", "simulation/panel.js"];
     if (name.startsWith("web/")) {
-      modules.push("simulation/system.js", "benchmarks.js", "app.js");
-      for (const id of ["system-panel","job-rows","benchmark-rows","execution","sim-size"]) assert.ok(ids.includes(id));
+      modules.push("simulation/system.js", "catalog/picker.js", "catalog/scenarios.js", "search-form.js", "benchmarks.js", "app.js");
+      for (const id of ["system-panel","job-rows","benchmark-rows","execution","sim-size",
+        "reference-category","reference-choice","reference","apply-preset","scenario","load-scenario"]) assert.ok(ids.includes(id));
     }
     const indexes = modules.map(suffix => scripts.findIndex(src => src.endsWith("/" + suffix)));
     assert.ok(indexes.every(i => i >= 0));

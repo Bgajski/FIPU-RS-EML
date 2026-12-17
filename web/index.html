@@ -11,7 +11,9 @@
   <link rel="stylesheet" href="css/simulation.css">
   <link rel="stylesheet" href="css/architecture.css">
   <link rel="stylesheet" href="css/performance.css">
+  <link rel="stylesheet" href="css/catalog.css">
   <script defer src="lib/katex/katex.min.js"></script>
+  <script defer src="js/catalog/data.js"></script>
   <script defer src="js/search-input.js"></script>
   <script defer src="js/local-engine.js"></script>
   <script defer src="js/services/local-client.js"></script>
@@ -29,6 +31,8 @@
   <script defer src="js/services/simulation-client.js"></script>
   <script defer src="js/simulation/panel.js"></script>
   <script defer src="js/simulation/system.js"></script>
+  <script defer src="js/catalog/picker.js"></script>
+  <script defer src="js/catalog/scenarios.js"></script>
   <script defer src="js/search-form.js"></script>
   <script defer src="js/benchmarks.js"></script>
   <script defer src="js/architecture/map.js"></script>
@@ -69,12 +73,29 @@
           <button type="reset">Vrati postavke</button>
         </div>
         <fieldset aria-label="Parametri pretrage">
-          <p class="wide">
-            <label for="reference">Referentna funkcija</label>
-            <input id="reference" name="reference" type="text" value="exp(x)" required
-                   spellcheck="false" autocomplete="off" aria-describedby="syntax">
-            <small id="syntax">x, 1, exp(x), exp(exp(x)), ln(x) ili x^2</small>
-          </p>
+          <div class="wide" id="reference-picker">
+            <label for="reference-category">Kategorija
+              <select id="reference-category">
+                <option value="">Sve funkcije</option>
+              </select>
+            </label>
+            <div>
+              <label id="reference-label" for="reference-choice">Referentna funkcija</label>
+              <select id="reference-choice" aria-describedby="syntax"></select>
+              <input id="reference" name="reference" type="text" value="exp(x)" required hidden
+                     list="reference-suggestions" spellcheck="false" autocomplete="off" aria-describedby="syntax">
+              <datalist id="reference-suggestions"></datalist>
+            </div>
+            <div class="wide reference-line">
+              <small id="syntax"></small>
+              <button type="button" class="link-button" id="toggle-reference">Ručni unos</button>
+            </div>
+            <div class="wide reference-line">
+              <span id="preset-state"></span>
+              <button type="button" class="link-button" id="apply-preset">Učitaj preporučene postavke</button>
+              <button type="button" class="link-button" id="edit-preset">Prilagodi parametre</button>
+            </div>
+          </div>
           <p>
             <label for="from">Od</label>
             <input id="from" name="from" type="text" inputmode="decimal" value="-1" required>
@@ -123,6 +144,15 @@
         </div>
         <h3>Točke uzorka <span id="sample-count"></span></h3>
         <ol class="sample-points" id="samples"></ol>
+        <fieldset id="scenario-controls" aria-labelledby="scenario-label">
+          <div class="wide scenario-heading">
+            <label for="scenario" id="scenario-label">Demonstracijski primjeri</label>
+            <span id="scenario-state" role="status"></span>
+          </div>
+          <select id="scenario" aria-describedby="scenario-guide"></select>
+          <button type="button" id="load-scenario">Učitaj primjer</button>
+          <p id="scenario-guide" class="wide" aria-live="polite"></p>
+        </fieldset>
         <section id="results" aria-labelledby="results-title">
           <div class="result-heading">
             <h3 id="results-title">Prihvaćeni izrazi</h3>

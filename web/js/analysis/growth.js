@@ -124,6 +124,16 @@ function mountGrowth() {
   byId("growth-options").addEventListener("change", () => select(selected));
   byId("scale").addEventListener("change", () => select(selected));
   select(selected);
+
+  // Open the theoretical example without generating candidates or changing a search.
+  return function showWorkEstimate(example) {
+    points.value = String(example.points);
+    size.value = String(example.batch_size);
+    byId("growth-view").value = "work";
+    byId("scale").value = "log";
+    select(example.operators);
+    window.location.hash = "growth";
+  };
 }
 
 if (typeof module !== "undefined") module.exports = countTrees;
