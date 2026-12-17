@@ -34,13 +34,15 @@ function drawArchitectureMap(items) {
     if (text) addSvg(group, "text", {x, y}, text);
   }
 
-  link(nodes[0], "M150 110 H224", "HTTP", 187, 100);
-  link(nodes[2], "M310 151 V210", "lokalno", 347, 185);
+  const planned = items[0].planned;
+  link(nodes[0], "M150 110 H224", planned ? "HTTP" : "stanje", 187, 100);
+  link(nodes[2], "M310 151 V210", planned ? "lokalno" : "potvrde", 347, 185);
   for (const [i, node] of nodes.entries()) {
     if (i < 3) continue;
     const start = center.y + (node.y - center.y) * 0.19;
     const path = "M396 " + start + " C438 " + start + " 443 " + node.y + " 487 " + node.y;
-    link(node, path, "HTTP", 441, (start + node.y) / 2 - 12);
+    const item = items[i];
+    link(node, path, planned ? "HTTP" : item.batch, 441, (start + node.y) / 2 - 12, item.tone);
   }
 
   nodes.forEach((node, i) => {

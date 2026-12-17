@@ -36,3 +36,36 @@ test("one to three workers fit the diagram beside the coordinator and planned st
   }
   for (const count of [0, 4, 1.5]) assert.throws(() => layout(count), RangeError);
 });
+
+const {architectureNodes} = require("../web/js/architecture/view.js");
+const simulate = require("../web/js/simulation/run.js");
+const input = {reference: "exp(x)", from: -1, to: 1, points: 5, operators: 1, tolerance: 1e-6, batch_size: 3};
+
+test("a snapshot gives exactly one node per worker and only busy links have a batch", () => {
+  for (const n of [1, 2, 3]) {
+    const job = simulate("S-001", input, n).step();
+    const nodes = architectureNodes(job);
+    assert.equal(nodes.length, 3 + n);
+    assert.deepEqual(nodes.slice(3).map(w => w.batch), ["B-001", "B-002", ""].slice(0, n));
+    assert.equal(nodes[2].detail, "Paketi 0 / 2");
+    assert.equal(nodes[0].detail, "S-001");
+  }
+});
+
+test("drawing nodes leaves the current job untouched, including a partial batch", () => {
+  const run = simulate("S-002", {...input, batch_size: 4});
+  run.step();
+  const job = run.step();
+  assert.equal(architectureNodes(job)[4].detail, "Provjereno 1 / 2");
+  assert.deepEqual(job, run.snapshot());
+  assert.equal(architectureNodes(run.finish())[2].detail, "Paketi 2 / 2");
+});
+
+test("a stopped worker loses its link even before the lease expires", () => {
+  const run = simulate("S-003", input);
+  run.step();
+  const job = run.stopFirst();
+  assert.equal(job.batches[0].status, "assigned");
+  assert.equal(architectureNodes(job)[3].tone, "offline");
+  assert.equal(architectureNodes(job)[3].batch, "");
+});
