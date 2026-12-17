@@ -272,6 +272,13 @@
       </div>
       <p class="arch-summary" id="arch-summary">Za praćenje paketa u pretrazi odaberi Simulacija radnika i klikni Prvi korak.</p>
       <div class="arch-toolbar">
+        <div class="sim-buttons" id="arch-controls" hidden>
+          <button type="button" id="arch-step">Korak</button>
+          <button type="button" id="arch-toggle" class="secondary">Nastavi automatski</button>
+          <button type="button" id="arch-finish" class="secondary">Završi</button>
+          <button type="button" id="arch-stop" class="danger">Zaustavi radnika 1</button>
+          <button type="button" id="arch-cancel" class="danger">Otkaži</button>
+        </div>
         <a href="#search">Otvori pretragu</a>
         <a href="#system">Otvori sustav</a>
       </div>
@@ -306,6 +313,7 @@
           </div>
         </section>
       </div>
+      <p id="arch-explain" hidden></p>
       <p class="arch-foot">U planiranom sustavu preglednik i radnici šalju HTTP zahtjeve koordinatoru.
         Podatke razmjenjuju u formatu JSON. Koordinator lokalno pristupa bazi.</p>
     </section>

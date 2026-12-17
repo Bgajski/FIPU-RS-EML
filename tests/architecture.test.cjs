@@ -98,3 +98,48 @@ test("equal batch IDs from two jobs never share a trace", () => {
   assert.equal(batchTrace(run.finish(), "B-001").events.length, 5);
   assert.equal(batchTrace(next.step(), "B-001").events.length, 1);
 });
+
+const {explainAssignment} = require("../web/js/architecture/trace.js");
+
+test("the selected batch waits for expiry and stays queued until the other worker is free", () => {
+  const run = simulate("R-1", input);
+  run.step();
+  const stopped = batchTrace(run.stopFirst(), "B-001");
+  assert.ok(stopped.waiting);
+  assert.match(explainAssignment(stopped), /koraka 3/);
+  run.step();
+  const expired = batchTrace(run.step(), "B-001");
+  assert.equal(expired.batch.status, "queued");
+  assert.equal(expired.waiting, false);
+  assert.match(explainAssignment(expired), /istekla/);
+  run.step();
+  run.step();
+  const next = batchTrace(run.step(), "B-001");
+  assert.equal(next.batch.worker_id, "worker-2");
+  assert.match(explainAssignment(next), /R2 obrađuje/);
+  const end = batchTrace(run.finish(), "B-001");
+  assert.equal(end.batch.attempt, 2);
+  assert.deepEqual(end.events.map(e => e.tick), [1, 1, 3, 6, 10]);
+  assert.match(explainAssignment(end), /R2 je dovršio/);
+});
+
+test("expiry follows the last heartbeat and the attempt can move to worker 3", () => {
+  const run = simulate("R-2", input, 3);
+  run.step();
+  run.step();
+  const lost = run.stopFirst();
+  assert.match(explainAssignment(batchTrace(lost, "B-001")), /koraka 4/);
+  const done = run.finish();
+  assert.match(explainAssignment(batchTrace(done, "B-001")), /R3 je dovršio/);
+  assert.equal(done.completed_candidates, 6);
+});
+
+test("cancelling while waiting ends the recovery path", () => {
+  const run = simulate("R-3", input);
+  run.step();
+  run.stopFirst();
+  const trace = batchTrace(run.cancel(), "B-001");
+  assert.equal(trace.waiting, false);
+  assert.equal(trace.events.at(-1).type, "cancelled");
+  assert.match(explainAssignment(trace), /otkazan/);
+});

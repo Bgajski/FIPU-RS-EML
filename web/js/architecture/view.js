@@ -36,6 +36,15 @@ function mountArchitecture(client) {
   const byId = id => document.getElementById("arch-" + id);
   const picker = byId("batch");
   let latest;
+  // The two views share the same actions. Only the client advances the simulation.
+  byId("step").onclick = client.actions.step;
+  byId("toggle").onclick = client.actions.toggle;
+  byId("finish").onclick = client.actions.finish;
+  byId("cancel").onclick = client.actions.cancel;
+  byId("stop").onclick = () => {
+    picker.value = latest.workers[0].batch_id;
+    client.actions.stopFirst();
+  };
 
   function drawPlan() {
     drawArchitectureMap(architecturePlan(client.settings().workers));
@@ -53,6 +62,9 @@ function mountArchitecture(client) {
       picker.replaceChildren();
       for (const batch of job.batches) picker.add(new Option(batch.batch_id, batch.batch_id));
     }
+    byId("controls").hidden = job.status !== "running";
+    byId("toggle").textContent = job.paused ? "Nastavi automatski" : "Pauziraj";
+    byId("stop").disabled = job.workers.length < 2 || !job.workers[0].batch_id;
     latest = job;
     drawTrace(job);
   }
@@ -65,6 +77,9 @@ function mountArchitecture(client) {
     }
     drawArchitectureMap(nodes);
     drawBatchTrace(trace);
+    byId("explain").hidden = false;
+    byId("explain").dataset.state = trace.waiting ? "waiting" : trace.batch.status;
+    byId("explain").textContent = explainAssignment(trace);
   }
 
   picker.addEventListener("change", () => drawTrace(latest));

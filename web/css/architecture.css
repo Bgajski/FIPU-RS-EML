@@ -73,3 +73,14 @@ header .identity p { font-size: 1rem; white-space: nowrap; }
 #architecture th { position: sticky; top: 0; background: #eef2f5; color: #405564; font-size: .89rem; }
 #architecture tr.warning { color: var(--arch-rust); background: #fff6ec; }
 #arch-path tr:last-child { font-weight: bold; }
+
+.arch-toolbar .sim-buttons { margin-right: auto; }
+.arch-toolbar button { font-size: .99rem; }
+#arch-explain {
+  margin-top: .9rem; padding: .67rem .9rem;
+  color: #18415a; border-left: .22rem solid var(--blue); background: var(--blue-wash);
+}
+#arch-explain[data-state=completed] { color: #075548; border-color: var(--arch-green); background: #e9f7f1; }
+#arch-explain:is([data-state=cancelled], [data-state=waiting]) {
+  color: var(--arch-rust); border-color: var(--arch-rust); background: #fff3ef;
+}
