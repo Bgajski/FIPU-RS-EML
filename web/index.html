@@ -37,6 +37,8 @@
   <script defer src="js/architecture/storage.js"></script>
   <script defer src="js/architecture/view.js"></script>
   <script defer src="js/performance/workers.js"></script>
+  <script defer src="js/performance/duration.js"></script>
+  <script defer src="js/performance/series.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -422,11 +424,17 @@
       <div class="plot-switch" id="study-tabs" role="group" aria-label="Prikaz mjerenja">
         <button type="button" aria-pressed="true" data-panel="study-real" data-tag="Samo stvarna pokretanja">Stvarna mjerenja</button>
         <button type="button" aria-pressed="false" data-panel="study-simulation" data-tag="Simulacija u pregledniku">Usporedba radnika</button>
+        <button type="button" aria-pressed="false" data-panel="study-demo" data-tag="Izmišljena trajanja za vježbu">Računski primjer</button>
       </div>
       <div id="study-real">
+        <div class="sim-buttons series-actions">
+          <input type="file" id="series-file" accept=".json,application/json" hidden aria-label="Datoteka s devet mjerenja">
+          <button type="button" id="series-open">Učitaj JSON koordinatora</button>
+          <button type="button" id="series-clear" class="secondary">Očisti prikaz</button>
+        </div>
         <p id="benchmark-status" role="status">Još nema mjerenja.</p>
-        <p id="benchmark-settings"></p>
-        <section class="sim-view" id="benchmark-plan">
+        <p class="series-settings" id="benchmark-settings"></p>
+        <section class="sim-view measurement-table" id="benchmark-plan">
           <h3>Trajanje pretrage u milisekundama</h3>
           <table aria-label="Tri ponavljanja za svaki broj radnika">
             <thead><tr><th>Radnici</th><th>1. pokretanje</th><th>2. pokretanje</th><th>3. pokretanje</th>
@@ -434,7 +442,16 @@
             <tbody id="benchmark-rows"></tbody>
           </table>
         </section>
-        <p class="sim-hint">Crtica označava da mjerenje još nije dostupno. Koraci simulacije ne ulaze u tablicu.</p>
+        <div class="series-plots sim-view"></div>
+        <p class="sim-hint">Učitaj jedan JSON niz s devet zapisa do 1 MiB. Osvježavanje briše prikaz. Provjeri podrijetlo datoteke i nalaze u dnevniku koordinatora.</p>
+        <details class="count-rule">
+          <summary>Koji oblik podataka očekuje preglednik?</summary>
+          <p>Za svaku kombinaciju workers (1–3) i repetition (1–3) unesi jedan zapis. Obavezna polja su
+            elapsed_ms, machine_id, source = "coordinator", simulated = false, failure_injected = false,
+            status = "completed" i input. Ako postoji job_id, mora biti jedinstven u svih devet zapisa.</p>
+          <p>Objekt input sadrži reference, from, to, points, operators, tolerance i batch_size.
+            Ovaj prikaz prihvaća do 10 operatora i između 2 i 10.001 točke. JSON iz kartice Sustav pripada simulaciji.</p>
+        </details>
         <div class="sim-grid benchmark-notes">
           <section>
             <h3>Što ostaje jednako?</h3>
@@ -450,6 +467,33 @@
         <p class="note">Ubrzanje S<sub>n</sub> = T<sub>1</sub> / T<sub>n</sub>. Vrijednost ispod 1 znači usporavanje.</p>
         <p class="sim-hint">Teorijski broj kandidata prikazan je zasebno na kartici <a href="#growth">Rast izraza</a>.</p>
       </div>
+      <section id="study-demo" hidden aria-label="Računski primjer">
+        <p class="study-alert">Izmišljeni podaci za provjeru izračuna. Ova vremena ne opisuju performanse projekta.</p>
+        <p class="series-settings"></p>
+        <section class="sim-view measurement-table" id="example-plan">
+          <h3>Računski primjer u milisekundama</h3>
+          <table aria-label="Tri ponavljanja za svaki broj radnika">
+            <thead><tr><th>Radnici</th><th>1. pokretanje</th><th>2. pokretanje</th><th>3. pokretanje</th>
+              <th>Medijan T<sub>n</sub></th><th>Ubrzanje S<sub>n</sub></th></tr></thead>
+            <tbody id="example-rows"></tbody>
+          </table>
+        </section>
+        <div class="series-plots sim-view"></div>
+      </section>
+      <template id="plot-template">
+        <div class="study-pair result-plots">
+          <section>
+            <h3>Trajanje pretrage</h3>
+            <svg class="duration-chart" role="img" viewBox="0 0 510 300"></svg>
+            <div class="study-key"><span class="dot">Pokretanja 1, 2 i 3</span><span>Medijan</span></div>
+          </section>
+          <section class="duration-guide">
+            <h3>Kako čitati graf?</h3>
+            <p>Tri točke slijeva nadesno prikazuju pokretanja iste pretrage. Crta označava srednju vrijednost nakon poretka po trajanju.</p>
+            <p>Podijeli milisekunde iz tablice s 1.000 kako bi dobio sekunde. Niži medijan znači kraće trajanje.</p>
+          </section>
+        </div>
+      </template>
       <section id="study-simulation" class="sim-view" hidden aria-labelledby="trial-title">
         <div class="study-tools" id="trial-settings">
           <label>Primjer

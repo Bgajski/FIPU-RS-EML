@@ -11,3 +11,4 @@ mountGrowth();
 // Only real coordinator runs belong in this view.
 mountBenchmarks();
 mountWorkerComparison();
+setupBenchmarkSeries();

@@ -48,3 +48,18 @@
 #trial-match { color: #09624d; }
 .study-alert { margin-top: 1.15rem; padding: .64rem .87rem; background: #fcf9ee; color: #6b4c07;
   border-left: .22rem solid var(--unipu-gold); font-weight: bold; }
+
+#benchmark-status[data-state="invalid"] { color: #983936; font-weight: bold; }
+.series-settings { margin-top: .55rem; color: #475460; overflow-wrap: anywhere; }
+#benchmarks .measurement-table { margin-top: .7rem; }
+#benchmarks .measurement-table h3 { margin-top: .55rem; }
+#benchmarks .measurement-table table { text-align: center; table-layout: fixed; }
+#benchmarks .measurement-table :is(td,th) { padding: .4rem .3rem; font-size: .99rem; overflow-wrap: anywhere; }
+#benchmarks .measurement-table tbody th { background: white; position: static; }
+#benchmarks .measurement-table :is(th,td):last-child { width: 22%; }
+#benchmarks .measurement-table td:last-child { background: var(--blue-wash); }
+#benchmarks .measurement-table td:nth-child(5) { color: #005d85; font-weight: bold; }
+.study-key .dot::before { width: .56rem; height: .56rem; border-radius: 50%; background: #a95415; }
+.result-plots { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: .95rem; }
+.duration-guide p { color: #455867; line-height: 1.45; margin-bottom: .8rem; }
+#study-demo .study-alert { margin-top: 0; }

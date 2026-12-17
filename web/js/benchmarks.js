@@ -1,49 +1,66 @@
 "use strict";
 
-// A draft adapter for one controlled series. The simulator never calls this with data.
+// Arithmetic is shared. Only validated coordinator records can enter the real table.
+function benchmarkRows(times) {
+  const medians = times.map(row => [...row].sort((a, b) => a - b)[1]);
+  return times.map((row, i) => ({
+    workers: i + 1, elapsed_ms: row, median_ms: medians[i], speedup: medians[0] / medians[i]
+  }));
+}
+
 function summarizeBenchmarks(runs) {
   if (!Array.isArray(runs)) throw new Error("invalid_series");
   if (runs.length === 0) return [];
   if (runs.length !== 9) throw new Error("incomplete_series");
 
   const first = runs[0];
+  const input = first?.input;
+  const validate = typeof module === "undefined" ? checkInput : require("./search-input.js").checkInput;
+  if (!input || !Number.isSafeInteger(input.batch_size) || input.batch_size < 1 ||
+      validate(input, {operators: 10, points: 10001}).error) throw new Error("invalid_input");
+
   const parameters = ["reference", "from", "to", "points", "operators", "tolerance", "batch_size"];
-  const sameSearch = run => parameters.every(key => run.input?.[key] != null &&
-    run.input[key] === first.input?.[key]);
+  const sameSearch = run => parameters.every(key => run.input?.[key] === input[key]);
   const times = [[], [], []];
+  const ids = new Set();
+  const hasIds = runs.some(run => run?.job_id !== undefined);
   for (const run of runs) {
-    if (run.source !== "coordinator" || run.simulated !== false || run.failure_injected !== false ||
-        run.status !== "completed" || !run.machine_id || run.machine_id !== first.machine_id ||
-        !sameSearch(run)) throw new Error("incomparable_run");
+    if (run?.source !== "coordinator" || run.simulated !== false || run.failure_injected !== false ||
+        run.status !== "completed" || typeof run.machine_id !== "string" ||
+        !run.machine_id.trim() || run.machine_id !== first.machine_id || !sameSearch(run)) {
+      throw new Error("incomparable_run");
+    }
+    if (hasIds) {
+      if (typeof run.job_id !== "string" || !run.job_id.trim() || ids.has(run.job_id.trim())) {
+        throw new Error("invalid_job_id");
+      }
+      ids.add(run.job_id.trim());
+    }
     if (![1,2,3].includes(run.workers) || ![1,2,3].includes(run.repetition) ||
-        !Number.isFinite(run.elapsed_ms) || run.elapsed_ms <= 0) throw new Error("invalid_run");
+        !Number.isFinite(run.elapsed_ms) || run.elapsed_ms < 1e-6 ||
+        run.elapsed_ms > Number.MAX_SAFE_INTEGER) throw new Error("invalid_run");
     const row = times[run.workers - 1];
     if (row[run.repetition - 1] !== undefined) throw new Error("duplicate_run");
     row[run.repetition - 1] = run.elapsed_ms;
   }
-  const medians = times.map(row => [...row].sort((a,b) => a - b)[1]);
-  return times.map((row, i) => ({
-    workers: i + 1, elapsed_ms: row, median_ms: medians[i], speedup: medians[0] / medians[i]
-  }));
+  return benchmarkRows(times);
 }
 
-function mountBenchmarks(runs = []) {
-  const body = document.getElementById("benchmark-rows");
-  const description = document.getElementById("benchmark-status");
-  const settings = document.getElementById("benchmark-settings");
+function formatSpeedup(value) {
+  const rounded = value.toFixed(3);
+  if (value !== 1 && rounded === "1.000") return value < 1 ? "< 1 ×" : "> 1 ×";
+  if (rounded === "0.000") return "< 0,001 ×";
+  return rounded.replace(".", ",") + " ×";
+}
+
+function showTimes(panel, rows, input) {
+  const body = panel.querySelector(".measurement-table tbody");
   body.replaceChildren();
-  settings.textContent = "";
-  let rows;
-  try {
-    rows = summarizeBenchmarks(runs);
-  } catch {
-    description.textContent = "Provjeri potpunost serije i jesu li uvjeti svih pokretanja jednaki.";
-    return;
-  }
   const number = value => String(value).replace(".", ",");
-  description.textContent = rows.length ? "Devet mjerenja koordinatora na istom računalu." : "Još nema mjerenja.";
+  const settings = panel.querySelector(".series-settings");
+  settings.textContent = "";
   if (rows.length) {
-    const {reference, from, to, points, operators, tolerance, batch_size} = runs[0].input;
+    const {reference, from, to, points, operators, tolerance, batch_size} = input;
     settings.textContent = reference + " na [" + number(from) + ", " + number(to) + "] · Točke " +
       points + " · Najviše E " + operators + " · Tolerancija " + number(tolerance) +
       " · Veličina paketa " + batch_size;
@@ -56,10 +73,38 @@ function mountBenchmarks(runs = []) {
     label.textContent = count;
     row.append(label);
     const values = result ? [...result.elapsed_ms.map(number), number(result.median_ms),
-      number(result.speedup.toFixed(3)) + " ×"] : Array(5).fill("—");
+      formatSpeedup(result.speedup)] : Array(5).fill("—");
     for (const text of values) row.insertCell().textContent = text;
     if (result && result.speedup < 1) row.lastElementChild.textContent += " · usporavanje";
   }
+  const plots = panel.querySelector(".series-plots");
+  plots.replaceChildren();
+  if (!rows.length) return;
+  plots.append(document.getElementById("plot-template").content.cloneNode(true));
+  drawDurations(plots.querySelector(".duration-chart"), rows);
 }
 
-if (typeof module !== "undefined") module.exports = summarizeBenchmarks;
+function mountBenchmarks(runs = []) {
+  const panel = document.getElementById("study-real");
+  const description = document.getElementById("benchmark-status");
+  let rows;
+  try {
+    rows = summarizeBenchmarks(runs);
+  } catch {
+    panel.querySelector("#benchmark-rows").replaceChildren();
+    panel.querySelector(".series-settings").textContent = "";
+    panel.querySelector(".series-plots").replaceChildren();
+    description.textContent = "Provjeri JSON. Potrebno je devet usporedivih pokretanja koordinatora bez simulacije i namjernih ispada.";
+    description.dataset.state = "invalid";
+    return;
+  }
+  description.dataset.state = rows.length ? "loaded" : "empty";
+  description.textContent = rows.length ? "Učitano je devet mjerenja s istog računala." : "Još nema mjerenja.";
+  showTimes(panel, rows, runs[0]?.input);
+}
+
+if (typeof module !== "undefined") {
+  module.exports = summarizeBenchmarks;
+  module.exports.rows = benchmarkRows;
+  module.exports.formatSpeedup = formatSpeedup;
+}
