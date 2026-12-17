@@ -90,6 +90,16 @@ function createCoordinator(id, settings, workerIds) {
 
   function submit(message) {
     const batch = batches.find(b => b.batch_id === message.batch_id);
+    if (batch?.receipt && message.job_id === id) {
+      const first = batch.receipt;
+      if (first.worker_id !== message.worker_id || first.attempt !== message.attempt) return "stale";
+      const identical = Array.isArray(message.results) && first.results.length === message.results.length &&
+        first.results.every((row, i) => row.status === message.results[i]?.status &&
+          row.focus === message.results[i].focus && row.maximum === message.results[i].maximum);
+      if (!identical) return "conflict";
+      record("duplicate", batch);
+      return "duplicate";
+    }
     if (!owns(batch, message)) return "stale";
     if (!Array.isArray(message.results) || message.results.length !== batch.trees.length ||
         !batch.trees.every((_, i) => validResult(message.results[i]))) return "invalid";
@@ -101,6 +111,18 @@ function createCoordinator(id, settings, workerIds) {
     record("completed", batch);
     if (batches.every(b => b.receipt)) status = "completed";
     return "accepted";
+  }
+
+  function cancel() {
+    if (!["queued", "running"].includes(status)) return;
+    status = "cancelled";
+    for (const batch of batches) {
+      if (batch.receipt) continue;
+      batch.status = "cancelled";
+      batch.expires = null;
+      batch.worker_id = null;
+    }
+    record("cancelled");
   }
 
   function snapshot() {
@@ -129,7 +151,7 @@ function createCoordinator(id, settings, workerIds) {
     return structuredClone({entries, samples, tolerance: input.tolerance, reference: input.reference});
   }
 
-  return {nextTick, pull, heartbeat, stop, submit, snapshot, analysis};
+  return {nextTick, pull, heartbeat, stop, submit, cancel, snapshot, analysis};
 }
 
 if (typeof module !== "undefined") module.exports = createCoordinator;

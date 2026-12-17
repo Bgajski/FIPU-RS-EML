@@ -118,3 +118,68 @@ test("a partly checked batch is discarded and its replacement starts fresh", () 
   assert.deepEqual(job.matches, start().finish().matches);
   assert.equal(job.events.filter(e => e.type === "expired").length, 1);
 });
+
+const scenarios = require("./fixtures/worker-cases.json");
+const replayCase = scenarios.find(s => s.id === "duplicate-submission").expected;
+
+test("case 12 resends the matched B-002 without changing either stored count", () => {
+  for (const withFailure of [false, true]) {
+    const run = start();
+    run.step();
+    if (withFailure) run.stopFirst();
+    run.finish();
+    for (let i = 0; i < 3; i++) {
+      const result = run.replay();
+      assert.equal(result.replay.outcome, "duplicate");
+      assert.equal(result.replay.batch_id, replayCase.matched_batch);
+      assert.deepEqual(result.replay.before, replayCase.before);
+      assert.deepEqual(result.replay.after, replayCase.after);
+      assert.equal(result.events.at(-1).type, "duplicate");
+      assert.equal(result.completed_candidates, 6);
+    }
+  }
+});
+
+test("case 13 cancels active work and a new session starts empty", () => {
+  const run = start(2, {operators:2, reference:"exp(exp(x))"});
+  run.step();
+  const job = run.cancel();
+  assert.equal(job.status, "cancelled");
+  assert.ok(job.workers.every(w => !w.batch_id));
+  assert.deepEqual(run.finish(), job);
+  assert.deepEqual(run.step(), job);
+  assert.deepEqual([job.completed_batches, job.matches.length], [0,0]);
+  assert.equal(start().snapshot().events.length, 0);
+});
+
+test("a late report after cancellation cannot change an incomplete batch", () => {
+  const c = createCoordinator("A",base,["worker-1"]);
+  c.nextTick();
+  const task = c.pull("worker-1");
+  c.cancel();
+  assert.equal(c.submit(task), "stale");
+  assert.equal(c.pull("worker-1"), null);
+  assert.equal(c.snapshot().completed_batches, 0);
+});
+
+test("a duplicate, a conflicting response and an old attempt are different", () => {
+  const c = createCoordinator("A", {...base, reference:"x", batch_size:1}, ["worker-1"]);
+  c.nextTick();
+  const {job_id,batch_id,worker_id,attempt} = c.pull("worker-1");
+  const request = {job_id,batch_id,worker_id,attempt,results:[{status:"match", focus:0, maximum:0}]};
+  assert.equal(c.submit(request), "accepted");
+  assert.equal(c.submit(request), "duplicate");
+  assert.equal(c.submit({...request,attempt:7}), "stale");
+  request.results[0].maximum = 0.0000001;
+  assert.equal(c.submit(request), "conflict");
+  assert.deepEqual(c.snapshot().matches,[{expression:"x",max_abs_error:0}]);
+});
+
+test("partial cancellation preserves committed batches and replay needs a match", () => {
+  const run = start(1);
+  for (let i = 0; i < 6; i++) run.step();
+  assert.equal(run.cancel().completed_candidates, 3);
+  assert.equal(run.snapshot().completed_batches, 1);
+  const none = start(2, {reference:"x^2", from:0, to:1, points:3, operators:0});
+  assert.deepEqual(none.finish(), none.replay());
+});

@@ -62,3 +62,9 @@
 .sim-preset select { font: inherit; border: 1px solid #8494a2; color: var(--ink);
   padding: .35rem; font-weight: normal; border-radius: .2rem; background: white; }
 .sim-preset button { margin-left: auto; }
+
+#sim-proof { margin: .9rem 0; border-top: 1px solid var(--line); }
+#sim-proof h3 { font-size: 1.08rem; color: #075548; }
+.sim-guide { margin: 1rem 0; line-height: 1.5; }
+.sim-guide summary { cursor: pointer; color: var(--blue); font-weight: bold; }
+.sim-guide p { margin-top: .5rem; }

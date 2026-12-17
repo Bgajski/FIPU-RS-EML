@@ -8,11 +8,14 @@ function mountExperiment() {
   const panel = mountSimulationPanel(byId("experiment"), {
     step: () => draw(run.step()),
     finish: () => draw(run.finish()),
-    stopFirst: () => draw(run.stopFirst())
+    stopFirst: () => draw(run.stopFirst()),
+    cancel: () => draw(run.cancel()),
+    replay: () => draw(run.replay())
   });
 
   function draw(job) {
     for (const field of settings) field.disabled = job.status === "running";
+    byId("restart").disabled = job.status === "running";
     panel.draw(job);
   }
 

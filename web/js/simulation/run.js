@@ -12,6 +12,9 @@ function createSimulation(id, input, workerCount = 2) {
   }));
   const coordinator = create(id, input, workers.map(w => w.worker_id));
 
+  let matchedRequest = null;
+  let replayResult = null;
+
   function work(worker) {
     if (!worker.online) return;
     const {task, results, worker_id} = worker;
@@ -26,8 +29,12 @@ function createSimulation(id, input, workerCount = 2) {
       return;
     }
     const {job_id, batch_id, attempt} = task;
-    const result = coordinator.submit({job_id, batch_id, worker_id, attempt, results});
+    const request = {job_id, batch_id, worker_id, attempt, results};
+    const result = coordinator.submit(request);
     if (result !== "accepted") throw new Error("worker_submission_" + result);
+    if (!matchedRequest && results.some(r => r.status === "match")) {
+      matchedRequest = structuredClone(request);
+    }
     worker.task = null;
     worker.results = [];
   }
@@ -42,8 +49,32 @@ function createSimulation(id, input, workerCount = 2) {
     return snapshot();
   }
 
+  function cancel() {
+    coordinator.cancel();
+    for (const worker of workers) {
+      worker.task = null;
+      worker.results = [];
+    }
+    return snapshot();
+  }
+
+  function counters() {
+    const job = coordinator.snapshot();
+    return {matches: job.matches.length, completed_batches: job.completed_batches};
+  }
+
+  function replay() {
+    if (matchedRequest && coordinator.snapshot().status === "completed") {
+      const before = counters();
+      const outcome = coordinator.submit(structuredClone(matchedRequest));
+      replayResult = {batch_id: matchedRequest.batch_id, before, after: counters(), outcome};
+    }
+    return snapshot();
+  }
+
   function snapshot() {
     const job = coordinator.snapshot();
+    job.replay = structuredClone(replayResult);
     job.workers = workers.map(w => ({
       worker_id: w.worker_id, online: w.online, batch_id: w.task?.batch_id ?? null,
       inspected: w.results.length, size: w.task?.trees.length ?? 0
@@ -66,7 +97,7 @@ function createSimulation(id, input, workerCount = 2) {
     throw new Error("simulation_stalled");
   }
 
-  return {step, finish, stopFirst, snapshot, analysis: coordinator.analysis};
+  return {step, finish, stopFirst, cancel, replay, snapshot, analysis: coordinator.analysis};
 }
 
 if (typeof module !== "undefined") module.exports = createSimulation;

@@ -5,6 +5,7 @@ function mountSimulationPanel(root, actions) {
   const byId = id => root.querySelector("#sim-" + id);
   const names = {
     queued: "Na čekanju", assigned: "U obradi", running: "U tijeku", completed: "Dovršeno",
+    cancelled: "Otkazano", duplicate: "Ponovljena predaja zanemarena",
     claimed: "Paket preuzet", stopped: "Radnik zaustavljen prije predaje",
     expired: "Dodjela istekla", reassigned: "Paket ponovno dodijeljen"
   };
@@ -27,6 +28,8 @@ function mountSimulationPanel(root, actions) {
       <button type="button" id="sim-step">Korak</button>
       <button type="button" class="secondary" id="sim-finish">Završi</button>
       <button type="button" class="danger" id="sim-stop">Zaustavi radnika 1</button>
+      <button type="button" class="danger" id="sim-cancel">Otkaži</button>
+      <button type="button" class="secondary" id="sim-replay">Ponovi predaju</button>
     </div>
     <p class="sim-hint" id="sim-hint"></p>
     <div class="sim-grid">
@@ -48,6 +51,13 @@ function mountSimulationPanel(root, actions) {
       </section>
     </div>
     <div id="sim-matches" hidden></div>
+    <section id="sim-proof" hidden>
+      <h3 id="sim-receipt"></h3>
+      <table aria-label="Usporedba prije i poslije ponovljene predaje">
+        <thead><tr><th>Predaja</th><th>Nalazi</th><th>Dovršeni paketi</th></tr></thead>
+        <tbody id="sim-comparison"></tbody>
+      </table>
+    </section>
     <div class="sim-log-title"><h3>Dnevnik događaja</h3><span>Koraci označavaju redoslijed, ne sekunde.</span></div>
     <div class="sim-scroll sim-log">
       <table aria-label="Dnevnik događaja">
@@ -59,6 +69,8 @@ function mountSimulationPanel(root, actions) {
   byId("step").onclick = actions.step;
   byId("finish").onclick = actions.finish;
   byId("stop").onclick = actions.stopFirst;
+  byId("cancel").onclick = actions.cancel;
+  byId("replay").onclick = actions.replay;
 
   function addRow(body, values, tone = "") {
     const row = body.insertRow();
@@ -95,6 +107,26 @@ function mountSimulationPanel(root, actions) {
     byId("hint").textContent = active ?
       "U svakom koraku radnik preuzima paket, provjerava jedan izraz ili predaje rezultat." :
       "Svi su paketi dovršeni. Svaki je paket uračunat samo jednom.";
+
+    byId("cancel").disabled = !active;
+    byId("replay").disabled = job.status !== "completed" || job.matches.length === 0;
+    if (job.status === "completed" && !job.matches.length) {
+      byId("hint").textContent = "Nema nalaza. Ponovna predaja zahtijeva paket s barem jednim nalazom.";
+    }
+    if (job.status === "cancelled") {
+      byId("hint").textContent = "Posao je otkazan. Ostaju samo već potvrđeni paketi i nalazi.";
+    }
+    byId("proof").hidden = !job.replay;
+    if (job.replay) {
+      const {batch_id, before, after, outcome} = job.replay;
+      const unchanged = before.matches === after.matches && before.completed_batches === after.completed_batches;
+      byId("receipt").textContent = batch_id + (outcome === "duplicate" && unchanged ?
+        " · Ponovljena predaja nije promijenila brojače" : " · Provjeri ponovljenu predaju");
+      const body = byId("comparison");
+      body.replaceChildren();
+      addRow(body, ["Prije", before.matches, before.completed_batches]);
+      addRow(body, ["Poslije", after.matches, after.completed_batches]);
+    }
 
     const first = job.workers[0];
     byId("stop").disabled = !active || !first.batch_id || job.workers.length < 2;
