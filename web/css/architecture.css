@@ -1,0 +1,43 @@
+/* Fit the fifth navigation item on the existing desktop canvas. */
+header nav { gap: .93rem; }
+header nav a { font-size: 1.055rem; }
+header h1 { font-size: 1.79rem; white-space: nowrap; }
+header .identity { gap: .53rem; }
+header .identity p { font-size: 1rem; white-space: nowrap; }
+
+#architecture {
+  --arch-green: #09745a;
+  --arch-rust: #983b27;
+  --arch-subtle: #4a6374;
+  font-variant-numeric: tabular-nums;
+}
+#architecture h3 { font-size: 1.24rem; margin: 0; }
+.arch-summary { color: var(--arch-subtle); margin: .25rem 0 1rem; }
+.arch-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: 1.6rem;
+  padding: 1.1rem 0;
+  border-block: 1px solid var(--line);
+  align-items: start;
+}
+.arch-figure { align-self: center; }
+#arch-map { display: block; width: 100%; }
+#arch-map text { text-anchor: middle; font-size: 16px; fill: var(--arch-subtle); }
+#arch-map .arch-name { font-size: 19px; font-weight: bold; fill: var(--ink); }
+.arch-node rect { fill: white; stroke: #9eb4c2; stroke-width: 1.4; }
+.arch-node path { stroke: var(--blue); fill: none; stroke-width: 2; stroke-linejoin: round; }
+.arch-node.coordinator rect { fill: #283a48; stroke: #283a48; }
+#arch-map .coordinator text { fill: #b2e8fc; }
+#arch-map .coordinator .arch-name { fill: white; }
+.arch-node.coordinator path { stroke: #9be0f7; }
+.arch-node.storage rect { fill: #f3f6f8; }
+.arch-wire path { fill: none; stroke: #97aebb; stroke-dasharray: 6 4; stroke-width: 1.8; }
+#arch-map .arch-wire text {
+  font-size: 14.5px; font-weight: bold; stroke: white; stroke-width: 5px; paint-order: stroke;
+}
+#arch-legend { margin-top: .6rem; color: var(--arch-subtle); font-size: .96rem; }
+#arch-roles dl { margin-bottom: 0; }
+#arch-roles dt { color: var(--blue); font-size: 1.06rem; font-weight: bold; margin-top: .8rem; }
+#arch-roles dd { margin: .15rem 0 0; line-height: 1.4; }
+.arch-foot { margin-top: .95rem; line-height: 1.4; color: var(--arch-subtle); }

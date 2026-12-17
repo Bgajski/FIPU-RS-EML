@@ -4,6 +4,7 @@
 const searchClient = createLocalClient(checkInput);
 const simulationClient = createSimulationClient();
 mountSystem(simulationClient);
+mountArchitecture(simulationClient);
 mountSearchForm(searchClient, simulationClient);
 mountGrowth();
 

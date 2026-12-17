@@ -254,14 +254,15 @@ nav a:hover {
 
 /* The URL fragment selects a section. Search is the default view. */
 main > section { scroll-margin-top: 8rem; }
-#system, #benchmarks { display: none; }
-#system:target, #benchmarks:target { display: block; }
+#system, #architecture, #benchmarks { display: none; }
+#system:target, #architecture:target, #benchmarks:target { display: block; }
 
-main:has(#system:target, #benchmarks:target) #search {
+main:has(#system:target, #architecture:target, #benchmarks:target) #search {
   display: none;
 }
 
-body:not(:has(#growth:target, #system:target, #benchmarks:target)) a[href="#search"],
+body:not(:has(#growth:target, #system:target, #architecture:target, #benchmarks:target)) nav a[href="#search"],
+body:has(#architecture:target) nav a[href="#architecture"],
 body:has(#system:target) a[href="#system"],
 body:has(#benchmarks:target) a[href="#benchmarks"] {
   color: var(--blue);
