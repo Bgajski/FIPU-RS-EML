@@ -7,6 +7,7 @@ function setupBenchmarkSeries() {
     points: 101, batch_size: 500, tolerance: 1e-6};
   const rows = benchmarkRows([[10000, 8000, 12000], [4000, 6000, 5000], [25000, 21000, 20000]]);
   showTimes(demo, rows, input);
+  prepareCsv(demo, input, rows);
 
   const picker = document.getElementById("series-file");
   const reset = document.getElementById("series-clear");

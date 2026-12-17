@@ -40,6 +40,7 @@
   <script defer src="js/performance/duration.js"></script>
   <script defer src="js/performance/series.js"></script>
   <script defer src="js/performance/speedup.js"></script>
+  <script defer src="js/performance/csv.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -431,6 +432,7 @@
         <div class="sim-buttons series-actions">
           <input type="file" id="series-file" accept=".json,application/json" hidden aria-label="Datoteka s devet mjerenja">
           <button type="button" id="series-open">Učitaj JSON koordinatora</button>
+          <button type="button" class="series-export secondary" disabled>Izvezi CSV</button>
           <button type="button" id="series-clear" class="secondary">Očisti prikaz</button>
         </div>
         <p id="benchmark-status" role="status">Još nema mjerenja.</p>
@@ -469,7 +471,10 @@
         <p class="sim-hint">Teorijski broj kandidata prikazan je zasebno na kartici <a href="#growth">Rast izraza</a>.</p>
       </div>
       <section id="study-demo" hidden aria-label="Računski primjer">
-        <p class="study-alert">Izmišljeni podaci za provjeru izračuna. Ova vremena ne opisuju performanse projekta.</p>
+        <div class="sim-buttons example-export">
+          <p class="study-alert">Izmišljeni podaci za provjeru izračuna. Ova vremena ne opisuju performanse projekta.</p>
+          <button type="button" class="series-export secondary">Izvezi primjer u CSV</button>
+        </div>
         <p class="series-settings"></p>
         <section class="sim-view measurement-table" id="example-plan">
           <h3>Računski primjer u milisekundama</h3>

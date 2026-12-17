@@ -88,6 +88,7 @@ function showTimes(panel, rows, input) {
 function mountBenchmarks(runs = []) {
   const panel = document.getElementById("study-real");
   const description = document.getElementById("benchmark-status");
+  prepareCsv(panel, null, [], []);
   let rows;
   try {
     rows = summarizeBenchmarks(runs);
@@ -102,6 +103,7 @@ function mountBenchmarks(runs = []) {
   description.dataset.state = rows.length ? "loaded" : "empty";
   description.textContent = rows.length ? "Učitano je devet mjerenja s istog računala." : "Još nema mjerenja.";
   showTimes(panel, rows, runs[0]?.input);
+  if (rows.length) prepareCsv(panel, runs[0].input, rows, runs);
 }
 
 if (typeof module !== "undefined") {

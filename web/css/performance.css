@@ -75,3 +75,6 @@
 .model-section :is(th,td):first-child { text-align: left; }
 .model-rows td:nth-child(4) { font-weight: bold; color: var(--blue); }
 .model-rows td.slowdown:nth-child(4) { color: #913023; background: #fff3ec; }
+
+.example-export .study-alert { flex: 1; }
+.series-actions button.series-export, .example-export button.series-export { margin-left: auto; }
