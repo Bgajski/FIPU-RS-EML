@@ -36,6 +36,7 @@
   <script defer src="js/architecture/playback.js"></script>
   <script defer src="js/architecture/storage.js"></script>
   <script defer src="js/architecture/view.js"></script>
+  <script defer src="js/performance/workers.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -416,33 +417,78 @@
     <section id="benchmarks" aria-labelledby="benchmark-title">
       <div class="sim-heading">
         <h2 id="benchmark-title">Mjerenja</h2>
-        <span class="sim-tag">Samo stvarna pokretanja</span>
+        <span class="sim-tag" id="study-tag">Samo stvarna pokretanja</span>
       </div>
-      <p id="benchmark-status" role="status">Još nema mjerenja.</p>
-      <p id="benchmark-settings"></p>
-      <section class="sim-view" id="benchmark-plan">
-        <h3>Trajanje pretrage u milisekundama</h3>
-        <table aria-label="Tri ponavljanja za svaki broj radnika">
-          <thead><tr><th>Radnici</th><th>1. pokretanje</th><th>2. pokretanje</th><th>3. pokretanje</th>
-            <th>Medijan T<sub>n</sub></th><th>Ubrzanje S<sub>n</sub></th></tr></thead>
-          <tbody id="benchmark-rows"></tbody>
-        </table>
+      <div class="plot-switch" id="study-tabs" role="group" aria-label="Prikaz mjerenja">
+        <button type="button" aria-pressed="true" data-panel="study-real" data-tag="Samo stvarna pokretanja">Stvarna mjerenja</button>
+        <button type="button" aria-pressed="false" data-panel="study-simulation" data-tag="Simulacija u pregledniku">Usporedba radnika</button>
+      </div>
+      <div id="study-real">
+        <p id="benchmark-status" role="status">Još nema mjerenja.</p>
+        <p id="benchmark-settings"></p>
+        <section class="sim-view" id="benchmark-plan">
+          <h3>Trajanje pretrage u milisekundama</h3>
+          <table aria-label="Tri ponavljanja za svaki broj radnika">
+            <thead><tr><th>Radnici</th><th>1. pokretanje</th><th>2. pokretanje</th><th>3. pokretanje</th>
+              <th>Medijan T<sub>n</sub></th><th>Ubrzanje S<sub>n</sub></th></tr></thead>
+            <tbody id="benchmark-rows"></tbody>
+          </table>
+        </section>
+        <p class="sim-hint">Crtica označava da mjerenje još nije dostupno. Koraci simulacije ne ulaze u tablicu.</p>
+        <div class="sim-grid benchmark-notes">
+          <section>
+            <h3>Što ostaje jednako?</h3>
+            <p>Na istom računalu bez namjernih ispada zadrži funkciju, interval, točke, toleranciju,
+              najveći broj operatora i veličinu paketa. Mijenja se samo broj radnika.</p>
+          </section>
+          <section>
+            <h3>Što mjeri koordinator?</h3>
+            <p>Monotoni sat pokreće se neposredno prije generiranja prvog kandidata i zaustavlja nakon
+              objedinjavanja i pohrane rezultata. Uključeni su dodjela, prijenos, čekanje i računanje.</p>
+          </section>
+        </div>
+        <p class="note">Ubrzanje S<sub>n</sub> = T<sub>1</sub> / T<sub>n</sub>. Vrijednost ispod 1 znači usporavanje.</p>
+        <p class="sim-hint">Teorijski broj kandidata prikazan je zasebno na kartici <a href="#growth">Rast izraza</a>.</p>
+      </div>
+      <section id="study-simulation" class="sim-view" hidden aria-labelledby="trial-title">
+        <div class="study-tools" id="trial-settings">
+          <label>Primjer
+            <select id="trial-case" class="analysis-select">
+              <option value="1">01 · exp(x) · do 1 E</option>
+              <option value="2">02 · exp(exp(x)) · do 2 E</option>
+            </select>
+          </label>
+          <label>Veličina paketa
+            <select id="trial-size" class="analysis-select">
+              <option>1</option><option>2</option><option selected>3</option><option>6</option>
+            </select>
+          </label>
+          <strong id="trial-info"></strong>
+        </div>
+        <div class="study-pair" id="trial-result">
+          <section>
+            <h3 id="trial-title">Udio potvrđenih kandidata</h3>
+            <svg id="trial-chart" role="img" viewBox="0 0 565 308"></svg>
+            <div class="study-key">
+              <span>1 radnik</span><span class="dashed" style="--color:#a35818">2 radnika</span>
+              <span class="dotted" style="--color:#06715d">3 radnika</span>
+            </div>
+          </section>
+          <section>
+            <h3>Raspodjela dovršenih paketa</h3>
+            <table aria-label="Paketi i koraci simulacije">
+              <thead><tr><th>Radnici</th><th>Paketi po radniku</th><th>Koraci</th></tr></thead>
+              <tbody id="trial-rows"></tbody>
+            </table>
+            <p class="study-detail" id="trial-explain"></p>
+            <p class="study-detail" id="trial-match"></p>
+          </section>
+        </div>
+        <p class="study-alert">Simulacija broji korake. Za izračun ubrzanja treba izmjeriti ukupno trajanje na koordinatoru.</p>
+        <p class="sim-hint">Interval [−1, 1] · 5 točaka · tolerancija 0,000001. Svaki radnik u koraku preuzme paket,
+          provjeri izraz ili preda rezultat. Graf se pomiče pri potvrdi cijelog paketa. Krivulje se mogu preklapati.</p>
+        <p class="sim-hint">Podudaranje na uzorku ne dokazuje jednakost na cijelom intervalu. Ovaj pokus ne mijenja posao u kartici Sustav.</p>
       </section>
-      <p class="sim-hint">Crtica označava da mjerenje još nije dostupno. Koraci simulacije ne ulaze u tablicu.</p>
-      <div class="sim-grid benchmark-notes">
-        <section>
-          <h3>Što ostaje jednako?</h3>
-          <p>Na istom računalu bez namjernih ispada zadrži funkciju, interval, točke, toleranciju,
-            najveći broj operatora i veličinu paketa. Mijenja se samo broj radnika.</p>
-        </section>
-        <section>
-          <h3>Što mjeri koordinator?</h3>
-          <p>Monotoni sat pokreće se neposredno prije generiranja prvog kandidata i zaustavlja nakon
-            objedinjavanja i pohrane rezultata. Uključeni su dodjela, prijenos, čekanje i računanje.</p>
-        </section>
-      </div>
-      <p class="note">Ubrzanje S<sub>n</sub> = T<sub>1</sub> / T<sub>n</sub>. Vrijednost ispod 1 znači usporavanje.</p>
-      <p class="sim-hint">Teorijski broj kandidata prikazan je zasebno na kartici <a href="#growth">Rast izraza</a>.</p>
     </section>
   </main>
 </body>

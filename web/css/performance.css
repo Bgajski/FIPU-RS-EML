@@ -33,3 +33,18 @@
 .space-head h3 { margin: 0; font-size: 1.15rem; }
 .space-head span { color: #355769; }
 #space-active { color: #864918; }
+
+#study-tabs { width: max-content; margin: .92rem 0 1.15rem; }
+#study-tabs button { padding: .45rem .88rem; font-size: 1.02rem; }
+#trial-settings { margin: 0; gap: 1.3rem; padding: .68rem .89rem; background: var(--blue-wash); }
+#trial-info { color: #29546d; margin-left: auto; }
+.study-pair { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); gap: 1.8rem; }
+.study-pair svg { width: 100%; display: block; font-size: 15px; color: #415565; }
+.study-pair svg text { fill: currentColor; }
+.study-pair .study-key { font-size: .99rem; }
+.study-key .dotted::before { height: 0; background: none; border-top: .18rem dotted var(--color); }
+#trial-rows td { padding-block: .52rem; }
+#trial-rows td:last-child { background: var(--blue-wash); font-weight: bold; color: var(--blue); }
+#trial-match { color: #09624d; }
+.study-alert { margin-top: 1.15rem; padding: .64rem .87rem; background: #fcf9ee; color: #6b4c07;
+  border-left: .22rem solid var(--unipu-gold); font-weight: bold; }
