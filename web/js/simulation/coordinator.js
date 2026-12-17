@@ -1,0 +1,135 @@
+"use strict";
+
+// Keep the same generator, sample validation and strict tolerance as phase 1.
+function createCoordinator(id, settings, workerIds) {
+  const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
+  const validate = typeof module === "undefined" ? checkInput : require("../search-input.js").checkInput;
+  const input = {...settings};
+  const {samples, error} = validate(input, {operators: 2, points: 101});
+  if (error) throw new Error(error);
+  const size = input.batch_size;
+  if (!Number.isInteger(size) || size < 1 || size > 22) throw new Error("invalid_batch_size");
+  const candidates = engine.generate(input.operators);
+  const batches = [];
+  const events = [];
+  const stopped = new Set();
+  const leaseTicks = 2;
+  let tick = 0;
+  let status = "queued";
+
+  for (let first = 0; first < candidates.length; first += size) {
+    batches.push({
+      batch_id: "B-" + String(batches.length + 1).padStart(3, "0"),
+      trees: candidates.slice(first, first + size), status: "queued",
+      worker_id: null, attempt: 0, receipt: null
+    });
+  }
+
+  function record(type, batch, level = "info") {
+    events.push({tick, type, level, batch_id: batch?.batch_id ?? null,
+      worker_id: batch?.worker_id ?? null, attempt: batch?.attempt ?? null});
+  }
+
+  function nextTick() {
+    if (status !== "queued" && status !== "running") return false;
+    status = "running";
+    tick++;
+    for (const batch of batches) {
+      if (batch.status !== "assigned" || tick < batch.expires) continue;
+      record("expired", batch, "warning");
+      batch.status = "queued";
+      batch.worker_id = null;
+      batch.expires = null;
+    }
+    return true;
+  }
+
+  // Each worker asks for a batch. There is at most one live assignment per worker.
+  function pull(workerId) {
+    if (status !== "running" || stopped.has(workerId) || !workerIds.includes(workerId)) return null;
+    if (batches.some(b => b.status === "assigned" && b.worker_id === workerId)) return null;
+    const batch = batches.find(b => b.status === "queued");
+    if (!batch) return null;
+    batch.status = "assigned";
+    batch.worker_id = workerId;
+    batch.attempt++;
+    batch.expires = tick + leaseTicks;
+    record(batch.attempt === 1 ? "claimed" : "reassigned", batch);
+    return structuredClone({job_id: id, batch_id: batch.batch_id, worker_id: workerId,
+      attempt: batch.attempt, trees: batch.trees, samples, tolerance: input.tolerance});
+  }
+
+  function owns(batch, message) {
+    return status === "running" && batch?.status === "assigned" &&
+      message.job_id === id && message.worker_id === batch.worker_id &&
+      message.attempt === batch.attempt && tick < batch.expires && !stopped.has(message.worker_id);
+  }
+
+  function heartbeat(task) {
+    const batch = batches.find(b => b.batch_id === task.batch_id);
+    if (!owns(batch, task)) return false;
+    batch.expires = tick + leaseTicks;
+    return true;
+  }
+
+  // The operator observes the failure. The scheduler still waits for expiry.
+  function stop(task) {
+    const batch = batches.find(b => b.batch_id === task.batch_id);
+    if (workerIds.length - stopped.size < 2 || !owns(batch, task)) return false;
+    stopped.add(task.worker_id);
+    record("stopped", batch, "warning");
+    return true;
+  }
+
+  function validResult(row) {
+    if (!row || !Number.isInteger(row.focus) || !samples[row.focus]) return false;
+    if (["domain", "overflow", "error_range"].includes(row.status)) return row.maximum === null;
+    if (!Number.isFinite(row.maximum) || row.maximum < 0) return false;
+    return row.status === (row.maximum < input.tolerance ? "match" : "outside");
+  }
+
+  function submit(message) {
+    const batch = batches.find(b => b.batch_id === message.batch_id);
+    if (!owns(batch, message)) return "stale";
+    if (!Array.isArray(message.results) || message.results.length !== batch.trees.length ||
+        !batch.trees.every((_, i) => validResult(message.results[i]))) return "invalid";
+
+    // One in-memory record is the source of all committed counts and matches.
+    batch.receipt = structuredClone(message);
+    batch.expires = null;
+    batch.status = "completed";
+    record("completed", batch);
+    if (batches.every(b => b.receipt)) status = "completed";
+    return "accepted";
+  }
+
+  function snapshot() {
+    const completed = batches.filter(b => b.receipt);
+    const matches = [];
+    for (const batch of completed) {
+      batch.receipt.results.forEach((result, i) => {
+        if (result.status === "match") {
+          matches.push({expression: batch.trees[i].expression, max_abs_error: result.maximum});
+        }
+      });
+    }
+    return structuredClone({
+      job_id: id, status, tick, input, matches, events,
+      total_candidates: candidates.length, total_batches: batches.length,
+      completed_candidates: completed.reduce((sum, b) => sum + b.trees.length, 0),
+      completed_batches: completed.length,
+      batches: batches.map(({trees, receipt, ...state}) => ({...state, size: trees.length}))
+    });
+  }
+
+  function analysis() {
+    const entries = batches.flatMap((b, i) => b.trees.map((tree, j) => ({
+      tree, batch: i + 1, status: "pending", ...b.receipt?.results[j]
+    })));
+    return structuredClone({entries, samples, tolerance: input.tolerance, reference: input.reference});
+  }
+
+  return {nextTick, pull, heartbeat, stop, submit, snapshot, analysis};
+}
+
+if (typeof module !== "undefined") module.exports = createCoordinator;

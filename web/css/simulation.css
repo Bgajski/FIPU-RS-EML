@@ -1,0 +1,64 @@
+/* Desktop simulation shared by the test exercise and the main application. */
+.sim-view { font-variant-numeric: tabular-nums; }
+.sim-heading, .sim-log-title, .sim-buttons, .sim-preset {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+}
+.sim-heading, .sim-log-title { justify-content: space-between; }
+.sim-heading h2 { font-size: 1.65rem; letter-spacing: -.025em; }
+#sim-details, .sim-log-title span, .sim-hint { color: #536271; font-size: .99rem; }
+.sim-tag {
+  padding: .38rem .7rem;
+  color: #784f04;
+  background: #fcf6e5;
+  border-left: .21rem solid #b98f22;
+  font-weight: bold;
+}
+.sim-totals {
+  display: grid;
+  grid-template-columns: 1.25fr .8fr 1.45fr 1.25fr .83fr;
+  margin: 1rem 0;
+  background: var(--blue-wash);
+  border-block: 1px solid #c5e1ee;
+  color: #41586a;
+}
+.sim-totals div { padding: .61rem .9rem; }
+.sim-totals div + div { border-left: 1px solid #c5e1ee; }
+.sim-totals strong { color: var(--ink); display: block; font-size: 1.38rem; }
+#sim-count { color: #076753; }
+.sim-buttons { flex-wrap: wrap; }
+.sim-buttons button, .sim-preset button { padding: .42rem .85rem; border: 1px solid transparent; }
+.sim-buttons .secondary:enabled, .sim-preset button:enabled {
+  background: white; color: var(--blue); border-color: #9ab6c6;
+}
+.sim-buttons .danger:enabled { color: #93362c; background: #fff6f1; border-color: #e2bcb5; }
+.sim-buttons button:enabled:hover, .sim-preset button:enabled:hover { background: var(--graphite); color: white; }
+.sim-hint { margin-top: .5rem; }
+.sim-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.6rem; }
+.sim-grid > section { min-width: 0; }
+.sim-view h3 { font-size: 1.25rem; margin: 1rem 0 .45rem; }
+.sim-log-title { align-items: baseline; }
+.sim-scroll { overflow: auto; max-height: 10.1rem; scrollbar-color: #b6c8d3 #eef3f6; }
+.sim-scroll.sim-log { max-height: 22rem; }
+.sim-view table { width: 100%; border-spacing: 0; border-collapse: separate; text-align: left; }
+.sim-view th, .sim-view td { border-bottom: 1px solid var(--line); padding: .39rem .54rem; }
+.sim-view th { color: #415565; background: #eef2f5; font-size: .92rem; position: sticky; top: 0; }
+.sim-view td { font-size: .97rem; }
+.sim-view tr.assigned td:nth-child(2) { color: var(--blue); font-weight: bold; }
+.sim-view tr.completed td:nth-child(2) { color: #086851; font-weight: bold; }
+.sim-view tr.warning { background: #fff6ec; color: #833923; }
+#sim-matches {
+  margin-top: 1rem;
+  color: #075548;
+  background: #eff8f4;
+  border-left: .22rem solid #107363;
+  padding: .54rem .72rem;
+  max-height: 7rem;
+  overflow: auto;
+}
+.sim-preset { gap: 1.35rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+.sim-preset label { font-size: 1rem; display: flex; align-items: center; gap: .5rem; margin: 0; }
+.sim-preset select { font: inherit; border: 1px solid #8494a2; color: var(--ink);
+  padding: .35rem; font-weight: normal; border-radius: .2rem; background: white; }
+.sim-preset button { margin-left: auto; }

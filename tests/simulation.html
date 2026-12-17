@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulacija pretrage EML izraza</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../web/css/style.css">
+  <link rel="stylesheet" href="../web/css/simulation.css">
+  <script defer src="../web/js/search-input.js"></script>
+  <script defer src="../web/js/local-engine.js"></script>
+  <script defer src="../web/js/simulation/coordinator.js"></script>
+  <script defer src="../web/js/simulation/run.js"></script>
+  <script defer src="../web/js/simulation/panel.js"></script>
+  <script defer src="simulation.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Simulacija pretrage EML izraza</h1>
+    <div class="identity"><p>Laboratorij · 2A</p>
+      <div class="logos"><img src="../web/assets/unipu-fipu.png" alt="Sveučilište i Fakultet informatike u Puli"></div>
+    </div>
+  </header>
+  <main>
+    <div class="sim-preset">
+      <label>Funkcija <select id="example">
+        <option>exp(x)</option>
+        <option>exp(exp(x))</option>
+      </select></label>
+      <label>Radnici <select id="pool"><option>1</option><option selected>2</option><option>3</option></select></label>
+      <label>Veličina paketa <select id="size"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+      <button type="button" id="restart">Novi pokus</button>
+    </div>
+    <section class="sim-view" id="experiment" aria-labelledby="sim-title"></section>
+    <p class="note">Nulta pogreška na uzorku ne dokazuje jednakost funkcija na cijelom intervalu.</p>
+    <noscript>Za simulaciju uključi JavaScript.</noscript>
+  </main>
+</body>
+</html>
