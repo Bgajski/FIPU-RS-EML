@@ -65,3 +65,52 @@ test("history rejects an invalid cursor", () => {
   const job = recovery();
   for (const count of [0, -1, 0.5, 8]) assert.throws(() => architectureFrame(job, count), RangeError);
 });
+
+const {storageSummary} = require("../web/js/architecture/storage.js");
+const {architectureNodes} = require("../web/js/architecture/view.js");
+
+test("submission is unavailable for running, historical and cancelled jobs", () => {
+  const run = simulate("A-5", input);
+  assert.equal(storageSummary(run.step()), null);
+  assert.equal(storageSummary(run.cancel()), null);
+  assert.equal(storageSummary(architectureFrame(recovery(), 6)), null);
+});
+
+test("repeating a matched submission changes neither counter nor the first receipt", () => {
+  const run = simulate("A-6", input);
+  run.step();
+  run.stopFirst();
+  const first = run.finish();
+  assert.equal(architectureNodes(first)[2].tone, "accepted");
+  assert.deepEqual(storageSummary(first), {available: true});
+  for (let i = 0; i < 2; i++) {
+    const job = run.replay();
+    const result = storageSummary(job);
+    assert.equal(result.batch_id, "B-002");
+    assert.ok(result.unchanged);
+    assert.deepEqual(result.rows.map(row => row.slice(1)), [[1, 1], [2, 2]]);
+    assert.equal(architectureNodes(job)[2].tone, "duplicate");
+    assert.deepEqual(job.matches, first.matches);
+    const frame = architectureFrame(job, job.events.length);
+    assert.equal(frame.completed_batches, 2);
+    assert.equal(frame.match_count, 1);
+  }
+});
+
+test("a successful comparison requires two unchanged counts and a duplicate response", () => {
+  const run = simulate("A-7", input);
+  run.finish();
+  for (const field of ["matches", "completed_batches"]) {
+    const job = run.replay();
+    job.replay.after[field]++;
+    assert.equal(storageSummary(job).unchanged, false);
+  }
+  const job = run.replay();
+  job.replay.outcome = "conflict";
+  assert.equal(storageSummary(job).unchanged, false);
+});
+
+test("a completed search without matches cannot repeat a submission", () => {
+  const job = simulate("A-8", {...input, operators: 0}).finish();
+  assert.deepEqual(storageSummary(job), {available: false});
+});

@@ -93,3 +93,20 @@ header .identity p { font-size: 1rem; white-space: nowrap; }
   background: white; border: 1px solid #8797a0; border-radius: .24rem; padding: .36rem;
 }
 #arch-position { margin: .45rem 0 0; height: 1.15rem; accent-color: var(--blue); padding: 0; cursor: pointer; }
+
+.arch-wire.accepted path { stroke: var(--arch-green); stroke-width: 2.8; stroke-dasharray: none; }
+.arch-node.storage.accepted rect { fill: #e9f7f1; stroke: var(--arch-green); }
+.arch-node.storage.duplicate rect { fill: #fcf6e5; stroke: #bd962d; }
+#arch-map .arch-wire.duplicate text { fill: #835c08; }
+#arch-map .arch-wire.accepted text { fill: #086851; }
+.arch-toolbar { min-height: 2.4rem; }
+#arch-repeat:hover { background: var(--graphite); }
+#arch-storage {
+  display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.7rem; margin-top: 1.15rem;
+  padding-bottom: 1rem; border-bottom: 1px solid var(--line); align-items: start;
+}
+#arch-storage p { margin-top: .33rem; }
+#arch-outcome, #arch-difference td:last-child { color: var(--arch-rust); font-weight: bold; }
+#arch-storage[data-unchanged=true] :is(#arch-outcome, #arch-difference td:last-child) { color: #075548; }
+#arch-counts :is(td,th):not(:first-child) { text-align: center; }
+#arch-no-match { margin-top: 1rem; color: var(--arch-subtle); }

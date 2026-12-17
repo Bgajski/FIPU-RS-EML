@@ -1,4 +1,4 @@
-# EML search | Phase 2
+# EML search | Phase 3
 
 A desktop interface for small EML searches and reproducible worker experiments. The simulation runs entirely in one browser tab, with no server, process pool or database. It cannot provide evidence of real speedup or durable storage.
 
@@ -23,6 +23,30 @@ The generator uses ordered trees over x, 1 and E(a,b) = exp(a) − ln(b). Reject
 3. **Cancellation.** Start another job with **Prvi korak**, then choose **Otkaži**. Only already committed batches remain. Active leases are cancelled. A new search gets a new ID.
 4. **Inspect.** Use **Preuzmi JSON** for the job snapshot, including the input, worker states, batches, ordered events and replay comparison if performed. Export before refreshing. The `simulated` field is true. The downloaded data is diagnostic, not benchmark data.
 
+## Follow a batch in the architecture view
+
+The **Arhitektura** tab starts with the planned HTTP links and the private SQLite connection. Once a simulated job starts, the diagram shows the latest simulation in this tab, including its job ID. A solid blue line connects each busy worker to the coordinator. The thicker line marks the selected batch. R1 and R2 stand for worker-1 and worker-2. The storage node now shows in-memory receipts. Changing settings for the next job leaves the existing job intact.
+
+Use the default search above. Press **Prvi korak**, open **Arhitektura**, choose **Zaustavi radnika 1** immediately, and use **Korak** five times. At tick 6, B-001 is on its second attempt and worker-2 owns it. B-002 has already contributed the single match. Press **Završi** to finish at tick 10.
+
+![Worker 2 takes B-001 on the second attempt](assets/architecture-recovery.png)
+
+| Tick | Event | Confirmed batches | Matches |
+| --- | --- | --- | --- |
+| 1 | Each worker claims a separate batch. Worker 1 stops. | 0 | 0 |
+| 3 | B-001 expires. Worker 2 is still busy. | 0 | 0 |
+| 5 | Worker 2 submits B-002. | 1 | 1 |
+| 6 | Worker 2 pulls B-001. | 1 | 1 |
+| 10 | Worker 2 completes B-001. | 2 | 1 |
+
+**Reproduciraj** plays the event log after completion or cancellation. Use the event selector, slider or previous and next buttons to inspect a prefix of the log. Several entries can share a tick. The paused reading view uses recorded assignments and completion counts. It cannot infer individual candidate checks between events. Moving through the log never submits work or changes the live job.
+
+**Na kraj** returns to the latest state. For a completed job with a match, **Ponovi predaju** sends the original in-memory request again. In the example the coordinator recognizes B-002 as a duplicate. Compare the before and after rows on **Sustav** and the two zero deltas on **Arhitektura**. The two tick-10 events have different meanings. The first accepts B-001 and the second ignores a repeated submission for B-002. **Mjerenja** stays empty.
+
+For cancellation, start another manual job, cancel it and inspect the last event. Already accepted batches retain their counts. In a separate run, set the operator limit to zero with the default reference to produce no matches. Neither case allows resubmission.
+
+The exported simulation log includes the current expiry tick on a worker stop and the number of matches on each accepted completion. These two fields let playback reconstruct counter history. A refresh clears the browser state.
+
 ## Components and scope
 
 ```mermaid
@@ -30,6 +54,8 @@ flowchart TD
     Form["Search form"] --> Local["Phase 1 local client"]
     Form --> Sim["Simulation client and clock"]
     Panel["System view"] --> Sim
+    Architecture["Architecture view"] --> Sim
+    Architecture --> History["Read-only event playback"]
     Sim --> Driver["Virtual workers"]
     Driver -->|pull, renew, submit| Coordinator["In-memory coordinator"]
     Coordinator -->|batch and attempt| Driver
@@ -49,6 +75,8 @@ flowchart TD
 | `js/simulation/run.js` | Virtual workers, heartbeats, failure and exact replay |
 | `js/services/simulation-client.js` | Job IDs, automatic clock, manual controls, snapshots and history |
 | `js/simulation/panel.js`, `system.js` | Live counters, worker and batch tables, log filters and export |
+| `js/architecture/map.js`, `view.js` | SVG layout, shared simulation subscription and controls |
+| `js/architecture/trace.js`, `playback.js`, `storage.js` | Batch history, reconstruction by event and proof of unchanged counters |
 | `js/search-form.js`, `js/analysis/` | Search results, tree, sample table, comparison and theoretical growth |
 | `js/benchmarks.js` | Empty measurement view and arithmetic for a future series |
 

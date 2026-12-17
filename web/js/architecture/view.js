@@ -25,10 +25,13 @@ function architectureNodes(job) {
       detail: !worker.online ? "Zaustavljen" : busy ? progress : "Slobodan"
     };
   });
+  const last = job.events.at(-1);
+  const receipt = last?.type === "duplicate" ? "duplicate" :
+    last?.type === "completed" && last.tick === job.tick ? "accepted" : "idle";
   return [
     {name: "Preglednik", detail: job.job_id},
     {name: "Koordinator", detail: job.paused ? "Pauzirano" : states[job.status]},
-    {name: "Memorija", detail: "Paketi " + job.completed_batches + " / " + job.total_batches},
+    {name: "Memorija", tone: receipt, detail: "Paketi " + job.completed_batches + " / " + job.total_batches},
     ...workers
   ];
 }
@@ -43,6 +46,7 @@ function mountArchitecture(client) {
     display(frame);
   });
   // The two views share the same actions. Only the client advances the simulation.
+  byId("repeat").onclick = client.actions.replay;
   byId("step").onclick = client.actions.step;
   byId("toggle").onclick = client.actions.toggle;
   byId("finish").onclick = client.actions.finish;
@@ -67,12 +71,14 @@ function mountArchitecture(client) {
     byId("controls").hidden = job.status !== "running";
     byId("toggle").textContent = job.paused ? "Nastavi automatski" : "Pauziraj";
     byId("stop").disabled = job.workers.length < 2 || !job.workers[0].batch_id;
+    if (job.replay) picker.value = job.replay.batch_id;
     latest = job;
     display(job);
   }
 
   function display(job) {
     visible = job;
+    drawStorage(job);
     byId("mode").textContent = job.historical ? "Simulacija · pregled dnevnika" : "Simulacija u pregledniku";
     byId("summary").textContent = job.job_id + " · " + job.input.reference + " · Korak " + job.tick +
       " · Potvrđeni kandidati " + job.completed_candidates + " / " + job.total_candidates +
