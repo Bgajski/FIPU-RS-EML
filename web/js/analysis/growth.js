@@ -78,11 +78,14 @@ function mountGrowth() {
       count: row.total, visits: row.visits, batches: row.batches, last: row.last
     })) byId("work-" + field).textContent = format(value);
 
-    const series = mode === "total" ? [["Ukupan broj kandidata", "total"]] :
+    const space = updateSpace(rows, index, Number(size.value), mode === "space");
+    const series = space ? [["Sva stabla", "all"], ["Radnici i red", "active"]] :
+      mode === "total" ? [["Ukupan broj kandidata", "total"]] :
       [["Provjere Q", "checks"], ["Posjeti čvorovima W", "visits"]];
-    byId("growth-metric").textContent = mode === "total" ? "Ukupan broj kandidata" : "Rad u punom prolazu";
+    byId("growth-metric").textContent = space ? "Broj čvorova u memoriji" :
+      mode === "total" ? "Ukupan broj kandidata" : "Rad u punom prolazu";
     const lines = series.map(([name, key], i) => ({
-      name, values: rows.map(r => r[key]), color: i ? "#955313" : "#00618c", dashed: i === 1
+      name, values: (space || rows).map(r => r[key]), color: i ? "#955313" : "#00618c", dashed: i === 1
     }));
     const key = byId("growth-key");
     key.replaceChildren();
@@ -114,6 +117,7 @@ function mountGrowth() {
     for (const value of [shapes, exact, total]) tr.insertCell().textContent = format(value);
   });
   if (window.katex) {
+    katex.render("O\\big((q+n)\\,B\\,(2k+1)\\big)", byId("space-order"));
     katex.render("C_k \\cdot 2^{k+1}", byId("count-formula"));
     katex.render("O\\big(m\\,N(k)\\,(2k+1)\\big)", byId("work-order"));
   }

@@ -36,3 +36,31 @@ test("invalid limits and inexact integer results are rejected", () => {
     assert.throws(() => estimate(...args), RangeError);
   }
 });
+
+const space = require("../web/js/analysis/space.js");
+
+test("the queue and the workers bound the number of resident nodes", () => {
+  const row = estimate(7, 101, 500)[7];
+  const models = [1,2,3].map(n => space(row, 500, n, 2));
+  assert.deepEqual(models.map(m => m.active), [22500, 30000, 37500]);
+  assert.equal(models[0].all, 1949370);
+  assert.equal(models[0].one, 7500);
+  assert.equal(models[0].depth, 8);
+});
+
+test("small searches cannot require more resident trees than they contain", () => {
+  for (const row of estimate(10, 5, 500)) {
+    const model = space(row, 500, 3, 5);
+    assert.ok(model.one <= model.active && model.active <= model.all);
+    if (row.total <= 500) assert.equal(model.one, model.all);
+  }
+  assert.equal(space(estimate(0, 5, 3)[0], 3, 1, 0).depth, 1);
+});
+
+test("an empty queue is allowed, an invalid pool or packet size is not", () => {
+  const row = estimate(4, 5, 3)[4];
+  assert.equal(space(row, 3, 2, 0).active, 54);
+  for (const args of [[3,0,1],[3,4,0],[3,2,-1],[0,2,2]]) {
+    assert.throws(() => space(row, ...args), RangeError);
+  }
+});

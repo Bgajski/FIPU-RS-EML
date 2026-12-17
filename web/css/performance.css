@@ -25,3 +25,11 @@
 .study-detail .katex { font-size: 1.08em; }
 #growth-chart { font-variant-numeric: tabular-nums; }
 #growth-chart [data-limit]:hover { stroke: #b08525; stroke-width: 1.6; }
+
+#space-settings { margin: 0; }
+#space-details { margin-top: .75rem; }
+.space-head { display: flex; justify-content: space-between; align-items: center;
+  background: var(--blue-wash); border-left: .23rem solid var(--blue); padding: .62rem .85rem; }
+.space-head h3 { margin: 0; font-size: 1.15rem; }
+.space-head span { color: #355769; }
+#space-active { color: #864918; }

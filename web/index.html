@@ -22,6 +22,7 @@
   <script defer src="js/analysis/sample-table.js"></script>
   <script defer src="js/analysis/comparison.js"></script>
   <script defer src="js/analysis/workload.js"></script>
+  <script defer src="js/analysis/space.js"></script>
   <script defer src="js/analysis/growth.js"></script>
   <script defer src="js/simulation/coordinator.js"></script>
   <script defer src="js/simulation/run.js"></script>
@@ -204,9 +205,22 @@
           <select class="analysis-select" id="growth-view">
             <option value="total">Broj kandidata</option>
             <option value="work">Vremenska složenost</option>
+            <option value="space">Prostorna složenost</option>
           </select>
         </label>
-        <label>Broj točaka m
+        <div class="study-tools" id="space-settings" hidden>
+          <label>Radnici n
+            <select class="analysis-select" id="space-workers">
+              <option>1</option><option>2</option><option selected>3</option>
+            </select>
+          </label>
+          <label>Spremni paketi q
+            <select class="analysis-select" id="space-queue">
+              <option>0</option><option>1</option><option selected>2</option><option>5</option><option>10</option>
+            </select>
+          </label>
+        </div>
+        <label id="work-settings">Broj točaka m
           <select class="analysis-select" id="growth-points">
             <option>5</option><option selected>100</option><option>101</option>
           </select>
@@ -246,6 +260,29 @@
       <section id="estimate" aria-live="polite">
         <div><h3 id="limit-label"></h3><p>Najveći broj provjera u punom prolazu</p></div>
         <strong id="check-count"></strong>
+      </section>
+      <section id="space-details" aria-live="polite" hidden>
+        <div class="space-head">
+          <h3 id="space-limit"></h3>
+          <span>Gornje granice broja čvorova · bez mjerenja RAM-a</span>
+        </div>
+        <dl class="study-facts" id="space-facts">
+          <div><dt>Sva stabla odjednom</dt><dd id="space-all"></dd></div>
+          <div><dt>Radnici i red</dt><dd id="space-active"></dd></div>
+          <div><dt>Jedan paket</dt><dd id="space-one"></dd></div>
+          <div><dt>Najviše razina stabla</dt><dd id="space-depth"></dd></div>
+        </dl>
+        <p class="study-detail"><b>Postupna obrada</b> · <span id="space-order">O((q + n) · B · (2k + 1))</span>.
+          Svaki radnik drži jedan paket. U redu ih čeka još najviše q. Istodobno može biti najviše
+          min(N(k), (q + n) · B) stabala, svako s najviše 2k + 1 čvorova.</p>
+        <details class="count-rule">
+          <summary>Što još zauzima memoriju?</summary>
+          <p>Za sva stabla bez dijeljenja podstabala granica je O(N(k) · (2k + 1)).
+            Računanje jednog izraza traži O(h) dodatnih mjesta na stogu, h ≤ k + 1. Radnik s m točaka
+            i jednim paketom koristi O(B · (2k + 1) + m + h) ako čuva samo tekući maksimum pogreške.</p>
+          <p>Model broji čvorove stabala u paketima. Generator, evidencija paketa, poruke i rezultati troše
+            dodatnu memoriju. Ušteda ovisi o postupnom generiranju. Sadašnja simulacija priprema sve izraze unaprijed.</p>
+        </details>
       </section>
       <div id="work-details">
         <dl class="study-facts" id="work-facts">
