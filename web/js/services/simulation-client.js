@@ -4,6 +4,8 @@
 function createSimulationClient(delay = 800) {
   const create = typeof module === "undefined" ? createSimulation : require("../simulation/run.js");
   const listeners = new Set();
+  const jobs = new Map();
+  let options = {workers: 2, batch_size: 3};
   const limits = {operators: 2, points: 101};
   let run;
   let nextId = 1;
@@ -21,8 +23,27 @@ function createSimulationClient(delay = 800) {
 
   function publish() {
     const job = current();
+    if (!job) return null;
+    jobs.set(job.job_id, job);
     for (const draw of listeners) draw(structuredClone(job));
     return job;
+  }
+
+  function listJobs() {
+    return structuredClone([...jobs.values()].reverse());
+  }
+
+  function settings() {
+    return {...options};
+  }
+
+  function configure({workers, batch_size}) {
+    if (run && active(current())) throw new Error("job_in_progress");
+    if (!Number.isInteger(workers) || workers < 1 || workers > 3) throw new Error("invalid_worker_count");
+    if (!Number.isInteger(batch_size) || batch_size < 1 || batch_size > 22) {
+      throw new Error("invalid_batch_size");
+    }
+    options = {workers, batch_size};
   }
 
   function subscribe(draw) {
@@ -48,7 +69,7 @@ function createSimulationClient(delay = 800) {
   async function createJob(input, {manual = false} = {}) {
     if (run && active(current())) throw new Error("job_in_progress");
     const id = "S-" + String(nextId++).padStart(3, "0");
-    run = create(id, input, 2);
+    run = create(id, input, options.workers);
     run.step();
     if (!manual) schedule();
     publish();
@@ -61,8 +82,8 @@ function createSimulationClient(delay = 800) {
   }
 
   async function getJob(id) {
-    find(id);
-    return current();
+    if (!jobs.has(id)) throw new Error("job_not_found");
+    return structuredClone(jobs.get(id));
   }
 
   function control(method) {
@@ -83,7 +104,7 @@ function createSimulationClient(delay = 800) {
     stopFirst: () => control("stopFirst"), cancel: () => control("cancel"),
     replay: () => control("replay"), toggle
   };
-  return {mode: "simulation", limits, createJob, getJob, subscribe, current,
+  return {mode: "simulation", limits, createJob, getJob, subscribe, current, listJobs, settings, configure,
     getAnalysis: id => find(id).analysis(), actions};
 }
 

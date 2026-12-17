@@ -84,3 +84,12 @@
 #system-intro h3 { margin: 0 0 .4rem; font-size: 1.23rem; }
 #system .sim-heading h2 { font-size: 1.32rem; }
 #system-panel { margin-top: 1rem; }
+
+#sim-options { padding-top: .88rem; border-top: 1px solid var(--line); }
+#sim-options select:disabled, .sim-preset select:disabled { color: #536271; background: #f3f5f6; opacity: 1; }
+#sim-filter { margin-left: .4rem; font: inherit; font-weight: normal; color: var(--ink);
+  padding: .25rem .4rem; border-radius: .2rem; border: 1px solid #8797a0; background: white; }
+.sim-log-title label { margin: 0 0 .45rem auto; font-size: .99rem; }
+#job-history button { font-size: .97rem; }
+#job-history tr:first-child { background: var(--blue-wash); }
+#job-history tr:first-child td:first-child { font-weight: bold; }

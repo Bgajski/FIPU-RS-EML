@@ -92,7 +92,7 @@
           <button type="button" id="step-start" hidden>Korak po korak</button>
         </div>
         <p class="help" id="limits"></p>
-        <p id="sim-instructions">Prvi korak otvara <a href="#system">Sustav</a> nakon preuzimanja paketa.</p>
+        <p id="sim-instructions"><a href="#system" id="sim-summary"></a><br>Prvi korak otvara Sustav nakon preuzimanja paketa.</p>
         <noscript>Za pokretanje pretrage uključi JavaScript.</noscript>
       </form>
 
@@ -235,12 +235,28 @@
         <a href="#search">Pretraga i rezultati ↑</a>
       </div>
       <p class="system-caption" id="system-mode">Ovdje se prikazuju samo simulirani poslovi. Stvarni koordinator još nije povezan.</p>
+      <div class="sim-preset" id="sim-options">
+        <strong>Sljedeći posao</strong>
+        <label>Radnici <select id="sim-pool"><option>1</option><option selected>2</option><option>3</option></select></label>
+        <label>Veličina paketa <select id="sim-size"></select></label>
+        <button type="button" id="sim-defaults">Vrati postavke radnika</button>
+      </div>
       <div id="system-intro">
         <h3>Pokreni prvi pokus</h3>
         <p>U <a href="#search">postavkama pretrage</a> odaberi Simulacija radnika i klikni Prvi korak.
           Zaustavi radnika 1 prije predaje, zatim klikni Završi i prati paket B-001 u dnevniku.</p>
       </div>
       <div id="system-panel" class="sim-view" hidden></div>
+      <section id="job-history" class="sim-view" hidden>
+        <div class="sim-log-title"><h3>Poslovi u ovoj kartici preglednika</h3><span>Osvježavanje briše simulirane podatke.</span></div>
+        <div class="sim-scroll">
+          <table aria-label="Povijest simuliranih poslova">
+            <thead><tr><th>Posao</th><th>Funkcija</th><th>Radnici</th><th>Stanje</th>
+              <th>Paketi</th><th>Nalazi</th><th>Dnevnik i podaci</th></tr></thead>
+            <tbody id="job-rows"></tbody>
+          </table>
+        </div>
+      </section>
       <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
     </section>
     <section id="benchmarks" aria-labelledby="benchmark-title">

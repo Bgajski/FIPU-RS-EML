@@ -58,7 +58,15 @@ function mountSimulationPanel(root, actions) {
         <tbody id="sim-comparison"></tbody>
       </table>
     </section>
-    <div class="sim-log-title"><h3>Dnevnik događaja</h3><span>Koraci označavaju redoslijed, ne sekunde.</span></div>
+    <div class="sim-log-title">
+      <h3>Dnevnik događaja</h3>
+      <span>Koraci označavaju redoslijed, ne sekunde.</span>
+      <label>Prikaz <select id="sim-filter">
+        <option value="all">Svi događaji</option>
+        <option value="warning">Pogreške i upozorenja</option>
+        <option value="duplicate">Ponovljene predaje</option>
+      </select></label>
+    </div>
     <div class="sim-scroll sim-log">
       <table aria-label="Dnevnik događaja">
         <thead><tr><th>Korak</th><th>Paket</th><th>Radnik</th><th>Pokušaj</th><th>Događaj</th></tr></thead>
@@ -86,17 +94,29 @@ function mountSimulationPanel(root, actions) {
     for (const value of values) row.insertCell().textContent = value ?? "—";
   }
 
+  let latest;
+  const filter = byId("filter");
+  filter.onchange = () => drawEvents(latest);
+
   function drawEvents(job) {
+    if (job.job_id !== latest?.job_id) {
+      filter.value = "all";
+      filter.length = 3;
+      for (const batch of job.batches) filter.add(new Option(batch.batch_id, batch.batch_id));
+    }
+    latest = job;
     const body = byId("events");
     body.replaceChildren();
     for (const event of job.events) {
+      const show = ["all", event.level, event.type, event.batch_id].includes(filter.value);
+      if (!show) continue;
       addRow(body, [event.tick, event.batch_id, workerName(event.worker_id),
         event.attempt, names[event.type]], event.level);
     }
     if (!body.rows.length) {
       const cell = body.insertRow().insertCell();
       cell.colSpan = 5;
-      cell.textContent = "Još nema događaja.";
+      cell.textContent = filter.value === "all" ? "Još nema događaja." : "Nema događaja za odabrani prikaz.";
     }
     const box = body.closest(".sim-scroll");
     box.scrollTop = box.scrollHeight;

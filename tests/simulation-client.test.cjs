@@ -45,3 +45,21 @@ test("cancellation prevents old timers from advancing a new paused job", async (
   assert.equal(client.actions.toggle().paused, true);
   client.actions.cancel();
 });
+
+test("new pool settings do not mutate old jobs, and a live job locks configuration", async () => {
+  const client = createClient();
+  const first = await client.createJob(input, {manual:true});
+  assert.throws(() => client.configure({workers:3,batch_size:2}), /job_in_progress/);
+  client.actions.finish();
+  client.configure({workers:3,batch_size:2});
+  const second = await client.createJob({...input, batch_size:client.settings().batch_size}, {manual:true});
+  assert.equal(client.current().workers[2].batch_id,"B-003");
+  client.actions.cancel();
+  const rows = client.listJobs();
+  assert.deepEqual(rows.map(j => j.job_id), [second.job_id,first.job_id]);
+  rows[1].events.length = 0;
+  assert.equal((await client.getJob(first.job_id)).events.length,4);
+  assert.equal((await client.getJob(first.job_id)).input.batch_size,3);
+  assert.throws(() => client.configure({workers:4,batch_size:1}));
+  assert.throws(() => client.configure({workers:1,batch_size:23}));
+});

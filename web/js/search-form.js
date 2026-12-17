@@ -43,7 +43,7 @@ function mountSearchForm(client, simulation = null) {
       points: fields.points.valueAsNumber,
       operators: fields.operators.valueAsNumber,
       tolerance: parseDecimal(fields.tolerance.value),
-      batch_size: batchSize
+      batch_size: useSimulation() ? simulation.settings().batch_size : batchSize
     };
   }
 
@@ -91,6 +91,10 @@ function mountSearchForm(client, simulation = null) {
     const simulated = useSimulation();
     byId("open-system").hidden = true;
     byId("sim-instructions").hidden = !simulated;
+    if (simulated) {
+      const {workers, batch_size} = simulation.settings();
+      byId("sim-summary").textContent = "Radnici " + workers + " · Veličina paketa " + batch_size;
+    }
     if (!remote) byId("mode").textContent = simulated ? "Simulacija" : "Lokalni izračun";
     stepStart.textContent = simulated ? "Prvi korak" : "Korak po korak";
     stepResult.hidden = stepControls.hidden = true;
@@ -279,6 +283,9 @@ function mountSearchForm(client, simulation = null) {
     }
   });
 
+  byId("sim-options").addEventListener("change", () => {
+    if (useSimulation() && !busy) updateForm();
+  });
   form.addEventListener("input", updateForm);
   form.addEventListener("reset", () => requestAnimationFrame(updateForm));
   if (window.katex) katex.render("E(a,b) = \\exp(a) - \\ln(b)", byId("definition"));
