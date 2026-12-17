@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/analysis.css">
   <link rel="stylesheet" href="css/simulation.css">
   <link rel="stylesheet" href="css/architecture.css">
+  <link rel="stylesheet" href="css/performance.css">
   <script defer src="lib/katex/katex.min.js"></script>
   <script defer src="js/search-input.js"></script>
   <script defer src="js/local-engine.js"></script>
@@ -20,6 +21,7 @@
   <script defer src="js/analysis/tree.js"></script>
   <script defer src="js/analysis/sample-table.js"></script>
   <script defer src="js/analysis/comparison.js"></script>
+  <script defer src="js/analysis/workload.js"></script>
   <script defer src="js/analysis/growth.js"></script>
   <script defer src="js/simulation/coordinator.js"></script>
   <script defer src="js/simulation/run.js"></script>
@@ -193,14 +195,32 @@
     </section>
     <section id="growth" aria-labelledby="growth-title">
       <div class="heading">
-        <h2 id="growth-title">Rast broja izraza</h2>
+        <h2 id="growth-title">Rast izraza i složenost</h2>
         <span>Teorijski izračun</span>
       </div>
-      <p class="growth-intro">Koliko stabala možemo sastaviti od listova x i 1? Odaberi broj operatora E u tablici. Svaki redak uključuje i jednostavnije izraze.</p>
+      <p class="growth-intro">Odaberi granicu k na grafu ili u tablici. Stupac „Do k” uključuje sve jednostavnije izraze.</p>
+      <div class="study-tools" id="growth-options">
+        <label>Prikaz
+          <select class="analysis-select" id="growth-view">
+            <option value="total">Broj kandidata</option>
+            <option value="work">Vremenska složenost</option>
+          </select>
+        </label>
+        <label>Broj točaka m
+          <select class="analysis-select" id="growth-points">
+            <option>5</option><option selected>100</option><option>101</option>
+          </select>
+        </label>
+        <label>Veličina paketa B
+          <select class="analysis-select" id="growth-size">
+            <option>1</option><option>3</option><option>50</option><option selected>500</option><option>1000</option>
+          </select>
+        </label>
+      </div>
       <div class="growth-grid">
         <section>
           <div class="candidate-title">
-            <h3>Ukupan broj kandidata</h3>
+            <h3 id="growth-metric">Ukupan broj kandidata</h3>
             <label for="scale">Ljestvica
               <select id="scale" class="analysis-select">
                 <option value="log">Logaritamska</option>
@@ -209,19 +229,16 @@
             </label>
           </div>
           <svg id="growth-chart" role="img" aria-label="Ukupan broj stabala za svaku granicu broja operatora" viewBox="0 0 570 337"></svg>
+          <div class="study-key" id="growth-key"></div>
           <p id="scale-note" class="analysis-hint"></p>
         </section>
         <section>
           <div class="candidate-title">
-            <h3>Broj stabala</h3>
-            <label for="growth-points">Broj točaka
-              <select class="analysis-select" id="growth-points">
-                <option>5</option><option selected>100</option><option>101</option>
-              </select>
-            </label>
+            <h3>Oblici i izrazi</h3>
+            <span class="analysis-hint">Cₖ označava broj oblika</span>
           </div>
           <table>
-            <thead><tr><th>Broj E (k)</th><th>Točno k</th><th>Do k</th></tr></thead>
+            <thead><tr><th>k</th><th>Cₖ</th><th>Točno k</th><th>Do k</th></tr></thead>
             <tbody id="growth-counts"></tbody>
           </table>
         </section>
@@ -230,10 +247,24 @@
         <div><h3 id="limit-label"></h3><p>Najveći broj provjera u punom prolazu</p></div>
         <strong id="check-count"></strong>
       </section>
-      <p class="analysis-hint">Broj točaka u ovoj procjeni ne mijenja postavke pretrage. Nevaljani izrazi mogu otpasti već na prvoj točki. Lokalna pretraga dopušta najviše dva operatora E.</p>
+      <div id="work-details">
+        <dl class="study-facts" id="work-facts">
+          <div><dt>Kandidati do k</dt><dd id="work-count"></dd></div>
+          <div><dt>Posjeti čvorovima W</dt><dd id="work-visits"></dd></div>
+          <div><dt>Broj paketa</dt><dd id="work-batches"></dd></div>
+          <div><dt>Izrazi u zadnjem paketu</dt><dd id="work-last"></dd></div>
+        </dl>
+        <p class="study-detail"><b>Vrijeme evaluacije</b> · <span id="work-order">O(m · N(k) · (2k + 1))</span>.
+          U punom prolazu svaki od N(k) izraza provjeravamo na m točaka. Stablo s j operatora ima 2j + 1 čvorova.
+          Nevaljan izraz može otpasti već na prvoj točki.</p>
+      </div>
+      <p class="analysis-hint">Procjena za jedan prolaz bez ponavljanja paketa. Ove postavke vrijede samo za model.
+        Lokalna pretraga dopušta najviše dva operatora E.</p>
       <details class="count-rule">
         <summary>Kako računamo broj stabala?</summary>
         <p>Za točno k operatora imamo <span id="count-formula">Cₖ × 2^(k+1)</span> uređenih stabala. Cₖ je k-ti Catalanov broj. Za svaki od k + 1 listova biramo x ili 1.</p>
+        <p>Q = m · N(k) broji parove izraza i točaka. W je zbroj (2j + 1) · Cⱼ · 2<sup>j+1</sup> za j od 0 do k,
+          pomnožen s m. Pretpostavljamo obilazak oba podstabla i stalan trošak po čvoru.</p>
         <p>Za najviše jedan E imamo dva samostalna lista i četiri uređena para. To daje šest izraza i najviše 30 provjera na pet točaka. Trajanje se može utvrditi tek mjerenjem.</p>
       </details>
     </section>
