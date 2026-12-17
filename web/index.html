@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="lib/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/analysis.css">
+  <link rel="stylesheet" href="css/simulation.css">
   <script defer src="lib/katex/katex.min.js"></script>
   <script defer src="js/search-input.js"></script>
   <script defer src="js/local-engine.js"></script>
@@ -19,6 +20,11 @@
   <script defer src="js/analysis/sample-table.js"></script>
   <script defer src="js/analysis/comparison.js"></script>
   <script defer src="js/analysis/growth.js"></script>
+  <script defer src="js/simulation/coordinator.js"></script>
+  <script defer src="js/simulation/run.js"></script>
+  <script defer src="js/services/simulation-client.js"></script>
+  <script defer src="js/simulation/panel.js"></script>
+  <script defer src="js/simulation/system.js"></script>
   <script defer src="js/search-form.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -73,6 +79,12 @@
             <label for="tolerance">Tolerancija</label>
             <input id="tolerance" name="tolerance" type="text" inputmode="decimal" value="0,000001" required>
           </p>
+          <label class="wide execution-choice">Način rada
+            <select id="execution" name="execution">
+              <option value="simulation">Simulacija radnika</option>
+              <option value="local">Lokalni izračun</option>
+            </select>
+          </label>
         </fieldset>
         <p id="feedback" role="alert"></p>
         <div class="run-actions">
@@ -80,6 +92,7 @@
           <button type="button" id="step-start" hidden>Korak po korak</button>
         </div>
         <p class="help" id="limits"></p>
+        <p id="sim-instructions">Prvi korak otvara <a href="#system">Sustav</a> nakon preuzimanja paketa.</p>
         <noscript>Za pokretanje pretrage uključi JavaScript.</noscript>
       </form>
 
@@ -101,6 +114,7 @@
           </div>
           <progress id="progress" max="1" value="0" hidden aria-label="Udio obrađenih kandidata"></progress>
           <div id="matches" aria-live="polite"></div>
+          <a id="open-system" href="#system" hidden>Prati radnike i pakete →</a>
         </section>
         <button id="open-analysis" type="button" class="link-button" hidden>Svi kandidati ↓</button>
         <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
@@ -216,12 +230,18 @@
       </details>
     </section>
     <section id="system" aria-labelledby="system-title">
-      <h2 id="system-title">Sustav</h2>
-      <p class="note" id="system-mode">Pretraga se izvodi u pregledniku. Koordinator još nije povezan.</p>
-      <h3>Poslovi i radnici</h3>
-      <p class="empty">Nadzor poslova i radnika te otkazivanje pretrage planirani su u drugoj fazi.</p>
-      <h3>Dnevnik pogrešaka</h3>
-      <p class="empty">Dnevnik koordinatora još nije dostupan.</p>
+      <div class="system-top">
+        <h2 id="system-title">Sustav</h2>
+        <a href="#search">Pretraga i rezultati ↑</a>
+      </div>
+      <p class="system-caption" id="system-mode">Ovdje se prikazuju samo simulirani poslovi. Stvarni koordinator još nije povezan.</p>
+      <div id="system-intro">
+        <h3>Pokreni prvi pokus</h3>
+        <p>U <a href="#search">postavkama pretrage</a> odaberi Simulacija radnika i klikni Prvi korak.
+          Zaustavi radnika 1 prije predaje, zatim klikni Završi i prati paket B-001 u dnevniku.</p>
+      </div>
+      <div id="system-panel" class="sim-view" hidden></div>
+      <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
     </section>
     <section id="benchmarks" aria-labelledby="benchmark-title">
       <h2 id="benchmark-title">Mjerenja</h2>

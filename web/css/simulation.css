@@ -68,3 +68,19 @@
 .sim-guide { margin: 1rem 0; line-height: 1.5; }
 .sim-guide summary { cursor: pointer; color: var(--blue); font-weight: bold; }
 .sim-guide p { margin-top: .5rem; }
+
+/* Sharing the current job does not depend on which hash section is visible. */
+.execution-choice, .system-top { display: flex; justify-content: space-between; align-items: center; margin: 0; }
+.execution-choice select {
+  font: inherit; font-weight: normal; color: var(--ink); background: white;
+  padding: .38rem .45rem; border: 1px solid #83858c; border-radius: .26rem;
+}
+#system a, #open-system, #sim-instructions a { color: var(--blue); font-weight: bold; text-underline-offset: .18rem; }
+#sim-instructions { text-align: center; font-size: .99rem; color: #536271; margin-top: .5rem; }
+#open-system { display: inline-block; margin-top: .65rem; }
+.system-top h2 { font-size: 1.65rem; }
+.system-caption { color: #536271; margin: .2rem 0 1.2rem; }
+#system-intro { padding: .9rem 1rem; border-left: .23rem solid var(--blue); background: var(--blue-wash); }
+#system-intro h3 { margin: 0 0 .4rem; font-size: 1.23rem; }
+#system .sim-heading h2 { font-size: 1.32rem; }
+#system-panel { margin-top: 1rem; }

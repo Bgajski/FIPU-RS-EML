@@ -1,6 +1,6 @@
 "use strict";
 
-function mountSearchForm(client) {
+function mountSearchForm(client, simulation = null) {
   const byId = id => document.getElementById(id);
   const form = byId("settings");
   const fields = form.elements;
@@ -23,6 +23,9 @@ function mountSearchForm(client) {
   const stepControls = byId("step-controls");
   const stepResult = byId("step-result");
   stepStart.hidden = !client.startSteps;
+  const execution = byId("execution");
+  const useSimulation = () => Boolean(simulation) && !remote && execution.value === "simulation";
+  execution.closest("label").hidden = !simulation || remote;
 
   if (remote) {
     byId("mode").textContent = "Mrežni način";
@@ -85,6 +88,11 @@ function mountSearchForm(client) {
 
   function updateForm() {
     analysis.clear();
+    const simulated = useSimulation();
+    byId("open-system").hidden = true;
+    byId("sim-instructions").hidden = !simulated;
+    if (!remote) byId("mode").textContent = simulated ? "Simulacija" : "Lokalni izračun";
+    stepStart.textContent = simulated ? "Prvi korak" : "Korak po korak";
     stepResult.hidden = stepControls.hidden = true;
     const input = readInput();
     const result = checkInput(input, limits);
@@ -115,8 +123,8 @@ function mountSearchForm(client) {
     }
   }
 
-  function drawJob(job, selection) {
-    byId("status").textContent = statusNames[job.status];
+  function drawJob(job, selection, source = client) {
+    byId("status").textContent = job.paused ? "Pauzirano" : statusNames[job.status];
     byId("summary").textContent = "Kandidati " + job.completed_candidates + "/" + job.total_candidates +
       " · Paketi " + job.completed_batches + "/" + job.total_batches;
     progress.max = job.total_candidates || 1;
@@ -124,7 +132,7 @@ function mountSearchForm(client) {
     progress.hidden = !["queued", "running"].includes(job.status);
     if (job.status === "completed") {
       drawMatches(job.matches);
-      if (client.getAnalysis) analysis.show(client.getAnalysis(job.job_id), selection);
+      if (source.getAnalysis) analysis.show(source.getAnalysis(job.job_id), selection);
     }
     if (job.status === "cancelled") matches.textContent = "Pretraga je otkazana.";
     if (job.status === "failed") matches.textContent = "Pretraga nije uspjela.";
@@ -161,6 +169,33 @@ function mountSearchForm(client) {
     busy = locked;
     stepStart.disabled = submit.disabled = reset.disabled = form.querySelector("fieldset").disabled = locked;
     form.setAttribute("aria-busy", String(locked));
+  }
+
+  // Both views subscribe to the same job. Changing a tab has no effect on the clock.
+  async function simulate(input, manual) {
+    lockForm(true);
+    byId("open-system").hidden = false;
+    matches.textContent = "Čekamo prvu predaju paketa.";
+    const unsubscribe = simulation.subscribe(job => {
+      if (!job) return;
+      drawJob(job, undefined, simulation);
+      if (job.status !== "completed" && job.matches.length) drawMatches(job.matches);
+      if (!["queued", "running"].includes(job.status)) {
+        unsubscribe();
+        lockForm(false);
+      }
+    });
+    try {
+      await simulation.createJob(input, {manual});
+      if (manual) window.location.hash = "system";
+    } catch (error) {
+      unsubscribe();
+      lockForm(false);
+      byId("open-system").hidden = true;
+      byId("status").textContent = "Pogreška";
+      matches.textContent = "Simulacija se nije pokrenula. Provjeri postavke.";
+      console.error(error);
+    }
   }
 
   let session;
@@ -202,6 +237,7 @@ function mountSearchForm(client) {
     if (busy || stepStart.hidden) return;
     const input = updateForm();
     if (!input) return;
+    if (useSimulation()) return simulate(input, true);
     session = client.startSteps(input);
     lockForm(true);
     renderStep(session.next());
@@ -224,6 +260,7 @@ function mountSearchForm(client) {
     if (busy) return;
     const input = updateForm();
     if (!input) return;
+    if (useSimulation()) return simulate(input, false);
     lockForm(true);
     byId("status").textContent = "Pokretanje";
     matches.textContent = "Pretraga je u tijeku.";

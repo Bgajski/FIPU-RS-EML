@@ -1,7 +1,8 @@
 "use strict";
 
-// Switch only this binding once the coordinator implements the agreed contract.
-// Alternative for a same-origin API: createHttpClient("/api", {operators: 2, points: 101})
+// Keep phase 1 available while exercising the coordinator in memory.
 const searchClient = createLocalClient(checkInput);
-mountSearchForm(searchClient);
+const simulationClient = createSimulationClient();
+mountSystem(simulationClient);
+mountSearchForm(searchClient, simulationClient);
 mountGrowth();

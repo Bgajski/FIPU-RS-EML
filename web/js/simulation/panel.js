@@ -66,6 +66,14 @@ function mountSimulationPanel(root, actions) {
       </table>
     </div>`;
 
+  if (actions.toggle) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "sim-toggle";
+    button.className = "secondary";
+    button.onclick = actions.toggle;
+    byId("step").after(button);
+  }
   byId("step").onclick = actions.step;
   byId("finish").onclick = actions.finish;
   byId("stop").onclick = actions.stopFirst;
@@ -99,6 +107,11 @@ function mountSimulationPanel(root, actions) {
     byId("details").textContent = job.job_id + "  ·  " + job.input.reference +
       "  ·  Broj točaka " + job.input.points + "  ·  Veličina paketa " + job.input.batch_size;
     byId("state").textContent = job.status === "queued" ? "Spremno" : names[job.status];
+    if (actions.toggle) {
+      byId("toggle").disabled = !active;
+      byId("toggle").textContent = active && !job.paused ? "Pauziraj" : "Nastavi automatski";
+      if (job.paused) byId("state").textContent = "Pauzirano";
+    }
     byId("tick").textContent = job.tick;
     byId("candidates").textContent = job.completed_candidates + " / " + job.total_candidates;
     byId("batches").textContent = job.completed_batches + " / " + job.total_batches;
