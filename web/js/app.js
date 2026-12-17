@@ -4,3 +4,4 @@
 // Alternative for a same-origin API: createHttpClient("/api", {operators: 2, points: 101})
 const searchClient = createLocalClient(checkInput);
 mountSearchForm(searchClient);
+mountGrowth();

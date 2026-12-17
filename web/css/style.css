@@ -261,7 +261,7 @@ main:has(#system:target, #benchmarks:target) #search {
   display: none;
 }
 
-body:not(:has(#system:target, #benchmarks:target)) a[href="#search"],
+body:not(:has(#growth:target, #system:target, #benchmarks:target)) a[href="#search"],
 body:has(#system:target) a[href="#system"],
 body:has(#benchmarks:target) a[href="#benchmarks"] {
   color: var(--blue);

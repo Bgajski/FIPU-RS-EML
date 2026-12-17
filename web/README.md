@@ -4,10 +4,10 @@ This Croatian desktop interface runs small EML searches locally. It works offlin
 
 ## Run and verify
 
-1. Open `web/index.html` in a desktop browser. The local demo needs no server or installation.
-2. Select **Pokreni pretragu**, then **Svi kandidati**. Check the three examples in the local analysis section.
-3. For an independent check, open `tests/lab.html`, select case 01 and press **Završi**. The first example should produce the same numerical match in both views.
-4. From the project root run `node --test tests/phase1.test.cjs tests/analysis.test.cjs`. These tests use built-in Node.js libraries. The UI runs without Node.js.
+1. Extract `1B-01-candidates.zip` at the repository root. It contains the complete local web app and `tests/analysis.test.cjs`. Later 1B archives contain changed files only. Apply them at the same root in ascending order, merging directories and replacing the matching files. Save any local edits first. After each step, reload the page and use the check at the end of this file.
+2. To compare with the optional lab, extract `01a-test-scenarios-hr-v2.zip` once at the same root. Open `tests/lab.html`, select case 01 and choose **Završi**.
+3. Open `web/index.html` and choose **Pokreni pretragu**. Compare the result with the reference case below.
+4. Run `node --test tests/analysis.test.cjs` at the repository root. If you have the lab, run `node --test tests/phase1.test.cjs tests/analysis.test.cjs` to include the original fixtures. Tests use Node.js built-ins. The UI runs without Node.js.
 
 For HTTP development on Windows you can serve this folder from the repository root with `py -m http.server 8000 --bind 127.0.0.1 --directory web`. The static server serves files only. It does not expose a job API.
 
@@ -90,7 +90,7 @@ The proposed states are `queued`, `running`, `completed`, `cancelled` and `faile
 
 ## Phase 1B · Local analysis
 
-Open `web/index.html` directly and run the default example. The local client exposes a read-only analysis snapshot alongside the existing job contract. The HTTP client still reads summaries only. No executable expressions or operator trees are received from the network.
+The numbered updates extend the existing search page. Open `web/index.html` directly and run the default example. The local client exposes a read-only analysis snapshot alongside the existing job contract. The HTTP client still reads summaries only. No executable expressions or operator trees are received from the network.
 
 The ordered tree and its evaluator live in `js/local-engine.js`. The rendering code lives in `js/analysis/`. User input clears old results and selection. The local limit stays at 2 operators and 101 points. All UI labels are in Croatian.
 
@@ -106,4 +106,12 @@ Choose `E(x,1)` and **Točka x** equal to 0. Check the leaf values 0 and 1 and t
 
 ### 1B.3 · Inspect reference values and absolute errors by sample
 
-Run `x^2` on [0, 1] with 3 points and zero operators. Select `x` at 0.5. Its error is 0.25. With two points this same candidate passes at the default tolerance. Click a value in the first column and check that the tree and **Točka x** change together. Then use **Točka x** to select another sample and check the highlighted row.
+Run `x^2` on [0, 1] with 3 points and zero operators. Select `x` at 0.5. Its error is 0.25. With two points this same candidate passes.
+
+### 1B.4 · Plot sampled values and errors against tolerance
+
+Switch between **Vrijednosti** and **Pogreške**. Select a plotted point and verify that the table and tree use the same x. The lines join samples only.
+
+### 1B.5 · Plot theoretical growth of ordered EML trees
+
+Open **Rast izraza**. For 100 points and a limit of 7 operators, expect 129,958 trees and at most 12,995,800 checks. This view never enumerates those trees.

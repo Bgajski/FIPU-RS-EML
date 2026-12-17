@@ -18,6 +18,7 @@ function createAnalysis() {
   let selected;
   let point;
   let rows;
+  const comparison = createComparison(selectPoint);
   const picker = byId("point-picker");
 
   function selectPoint(index) {
@@ -26,6 +27,7 @@ function createAnalysis() {
     const item = data.entries[selected];
     drawExpressionTree(item.tree, data.samples[point].x);
     markSample(point);
+    comparison.draw(rows, point, data.tolerance);
   }
 
   picker.addEventListener("change", () => selectPoint(Number(picker.value)));

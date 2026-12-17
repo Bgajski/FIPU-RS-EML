@@ -17,6 +17,8 @@
   <script defer src="js/analysis/svg.js"></script>
   <script defer src="js/analysis/tree.js"></script>
   <script defer src="js/analysis/sample-table.js"></script>
+  <script defer src="js/analysis/comparison.js"></script>
+  <script defer src="js/analysis/growth.js"></script>
   <script defer src="js/search-form.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -25,6 +27,7 @@
     <h1>Pretraga EML izraza</h1>
     <nav aria-label="Glavna navigacija">
       <a href="#search">Pretraga i rezultati</a>
+      <a href="#growth">Rast izraza</a>
       <a href="#system">Sustav</a>
       <a href="#benchmarks">Mjerenja</a>
     </nav>
@@ -133,10 +136,71 @@
                 <tbody id="point-rows"></tbody>
               </table>
             </div>
-            <p class="analysis-hint">Odaberi x za prikaz stabla u toj točki. Crtica označava da nema konačne vrijednosti.</p>
+            <p class="analysis-hint">Odabirom točke mijenjaš stablo i graf. Crtica označava da nema konačne vrijednosti.</p>
+          </section>
+          <section aria-labelledby="plot-title" id="comparison">
+            <div class="candidate-title">
+              <h3 id="plot-title">Usporedba</h3>
+              <div class="plot-switch" role="group" aria-label="Prikaz na grafu">
+                <button type="button" aria-pressed="true" id="value-plot">Vrijednosti</button>
+                <button type="button" aria-pressed="false" id="error-plot">Pogreške</button>
+              </div>
+            </div>
+            <div class="plot-legend">
+              <span id="first-series">Referentna funkcija</span>
+              <span id="second-series">Kandidat</span>
+            </div>
+            <svg id="comparison-plot" viewBox="0 0 600 225" role="img"></svg>
+            <p id="plot-note" class="analysis-hint">Crte povezuju samo uzorkovane točke.</p>
           </section>
         </div>
       </section>
+    </section>
+    <section id="growth" aria-labelledby="growth-title">
+      <div class="heading">
+        <h2 id="growth-title">Rast broja izraza</h2>
+        <span>Teorijski izračun</span>
+      </div>
+      <p class="growth-intro">Koliko stabala možemo sastaviti od listova x i 1? Odaberi broj operatora E u tablici. Svaki redak uključuje i jednostavnije izraze.</p>
+      <div class="growth-grid">
+        <section>
+          <div class="candidate-title">
+            <h3>Ukupan broj kandidata</h3>
+            <label for="scale">Ljestvica
+              <select id="scale" class="analysis-select">
+                <option value="log">Logaritamska</option>
+                <option value="linear">Linearna</option>
+              </select>
+            </label>
+          </div>
+          <svg id="growth-chart" role="img" aria-label="Ukupan broj stabala za svaku granicu broja operatora" viewBox="0 0 570 337"></svg>
+          <p id="scale-note" class="analysis-hint"></p>
+        </section>
+        <section>
+          <div class="candidate-title">
+            <h3>Broj stabala</h3>
+            <label for="growth-points">Broj točaka
+              <select class="analysis-select" id="growth-points">
+                <option>5</option><option selected>100</option><option>101</option>
+              </select>
+            </label>
+          </div>
+          <table>
+            <thead><tr><th>Broj E (k)</th><th>Točno k</th><th>Do k</th></tr></thead>
+            <tbody id="growth-counts"></tbody>
+          </table>
+        </section>
+      </div>
+      <section id="estimate" aria-live="polite">
+        <div><h3 id="limit-label"></h3><p>Najveći broj provjera u punom prolazu</p></div>
+        <strong id="check-count"></strong>
+      </section>
+      <p class="analysis-hint">Broj točaka u ovoj procjeni ne mijenja postavke pretrage. Nevaljani izrazi mogu otpasti već na prvoj točki. Lokalna pretraga dopušta najviše dva operatora E.</p>
+      <details class="count-rule">
+        <summary>Kako računamo broj stabala?</summary>
+        <p>Za točno k operatora imamo <span id="count-formula">Cₖ × 2^(k+1)</span> uređenih stabala. Cₖ je k-ti Catalanov broj. Za svaki od k + 1 listova biramo x ili 1.</p>
+        <p>Za najviše jedan E imamo dva samostalna lista i četiri uređena para. To daje šest izraza i najviše 30 provjera na pet točaka. Trajanje se može utvrditi tek mjerenjem.</p>
+      </details>
     </section>
     <section id="system" aria-labelledby="system-title">
       <h2 id="system-title">Sustav</h2>

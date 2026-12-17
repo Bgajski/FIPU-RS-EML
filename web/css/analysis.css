@@ -45,3 +45,50 @@
 #values .missing { color: #983936; }
 #values tr:has([aria-pressed="true"]) td button { font-weight: bold; }
 .analysis-hint { color: var(--muted); font-size: .96rem; line-height: 1.36; margin-top: .6rem; }
+
+#values { grid-column: auto; }
+.plot-switch { display: flex; border: 1px solid #aebac3; border-radius: .28rem; overflow: hidden; }
+.plot-switch button { background: white; color: var(--blue); padding: .23rem .69rem; font-size: .99rem; border-radius: 0; }
+.plot-switch button[aria-pressed="true"] { color: white; background: var(--blue); }
+.plot-switch button:focus-visible { outline-offset: -3px; }
+.plot-legend { display: flex; gap: 1.65rem; font-size: 1rem; color: var(--muted); justify-content: center; }
+.plot-legend span { display: inline-flex; gap: .44rem; align-items: center; }
+.plot-legend span::before { content: ""; width: 1.4rem; border-top: 3px solid var(--blue); }
+#second-series::before { border-top: 3px dashed #a9790d; }
+#comparison-plot { display: block; width: 100%; margin-top: .18rem; font-size: 15px; }
+#comparison-plot text, #growth-chart text { fill: #475460; }
+#comparison-plot .hit-area { cursor: crosshair; }
+#plot-note { text-align: center; min-height: 1.2em; }
+#values th:first-child { width: 19%; }
+#values td, #values th { padding-inline: .33rem; }
+
+/* Theory remains separate from the operator and measurement views. */
+nav { gap: 1.18rem; }
+nav a { font-size: 1.12rem; white-space: nowrap; }
+header h1 { font-size: 1.85rem; }
+header .identity { gap: .7rem; }
+header .identity p { font-size: 1.04rem; }
+#growth { display: none; }
+#growth:target { display: block; }
+main:has(#growth:target) #search { display: none; }
+body:has(#growth:target) a[href="#growth"] { color: var(--blue); border-bottom-color: var(--unipu-gold); }
+#growth .heading { margin-bottom: .7rem; }
+.growth-intro { color: var(--muted); font-size: 1.11rem; }
+.growth-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 2.45rem; margin-top: 1.5rem; }
+.growth-grid h3 { margin: 0; font-size: 1.29rem; }
+.growth-grid .candidate-title { padding-bottom: .7rem; }
+#growth-chart { display: block; width: 100%; font-size: 15px; }
+.growth-grid table { width: 100%; border-spacing: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.growth-grid th, .growth-grid td { border-bottom: 1px solid var(--line); padding: .3rem .66rem; }
+.growth-grid th { color: #475460; background: #eef3f6; }
+.growth-grid td button { font: inherit; padding: .06rem .48rem; background: transparent; color: var(--blue); text-decoration: underline; }
+.growth-grid td button[aria-pressed="true"] { background: var(--blue); color: white; text-decoration: none; }
+.growth-grid tr:has([aria-pressed="true"]) { background: #e4f4fb; font-weight: bold; }
+#estimate { display: flex; justify-content: space-between; align-items: center; padding: .82rem 1rem;
+  margin-top: 1.3rem; background: var(--blue-wash); border-left: .23rem solid var(--blue); }
+#estimate h3 { font-size: 1.15rem; margin: 0; }
+#estimate p { color: var(--muted); }
+#check-count { font: 1.32rem Consolas, monospace; color: var(--blue); }
+.count-rule { margin-top: .9rem; }
+.count-rule summary { font-weight: bold; cursor: pointer; color: var(--blue); }
+.count-rule p { margin: .55rem 0; max-width: 55rem; }
