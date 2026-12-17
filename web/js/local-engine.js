@@ -89,7 +89,11 @@ const localEngine = (() => {
       return structuredClone({entries, samples, tolerance, cursor, reference: input.reference});
     }
 
-    return {advance, advanceBatch, snapshot, analysis};
+    function cancel() {
+      if (job.status === "queued" || job.status === "running") job.status = "cancelled";
+    }
+
+    return {advance, advanceBatch, snapshot, analysis, cancel};
   }
 
   return {generate, evaluate, inspect, createRun};

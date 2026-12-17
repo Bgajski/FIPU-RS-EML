@@ -19,6 +19,10 @@ function mountSearchForm(client) {
   const remote = client.mode === "http";
   let busy = false;
   const analysis = createAnalysis();
+  const stepStart = byId("step-start");
+  const stepControls = byId("step-controls");
+  const stepResult = byId("step-result");
+  stepStart.hidden = !client.startSteps;
 
   if (remote) {
     byId("mode").textContent = "Mrežni način";
@@ -81,6 +85,7 @@ function mountSearchForm(client) {
 
   function updateForm() {
     analysis.clear();
+    stepResult.hidden = stepControls.hidden = true;
     const input = readInput();
     const result = checkInput(input, limits);
     drawFormula(input.reference);
@@ -90,7 +95,7 @@ function mountSearchForm(client) {
     byId("summary").textContent = "";
     progress.hidden = true;
     matches.textContent = result.error ? "Ispravi unos za pokretanje pretrage." : "Pokreni pretragu za prikaz nalaza.";
-    submit.disabled = Boolean(result.error) || busy;
+    stepStart.disabled = submit.disabled = Boolean(result.error) || busy;
     return result.error ? null : input;
   }
 
@@ -110,7 +115,7 @@ function mountSearchForm(client) {
     }
   }
 
-  function drawJob(job) {
+  function drawJob(job, selection) {
     byId("status").textContent = statusNames[job.status];
     byId("summary").textContent = "Kandidati " + job.completed_candidates + "/" + job.total_candidates +
       " · Paketi " + job.completed_batches + "/" + job.total_batches;
@@ -119,7 +124,7 @@ function mountSearchForm(client) {
     progress.hidden = !["queued", "running"].includes(job.status);
     if (job.status === "completed") {
       drawMatches(job.matches);
-      if (client.getAnalysis) analysis.show(client.getAnalysis(job.job_id));
+      if (client.getAnalysis) analysis.show(client.getAnalysis(job.job_id), selection);
     }
     if (job.status === "cancelled") matches.textContent = "Pretraga je otkazana.";
     if (job.status === "failed") matches.textContent = "Pretraga nije uspjela.";
@@ -154,9 +159,65 @@ function mountSearchForm(client) {
 
   function lockForm(locked) {
     busy = locked;
-    submit.disabled = reset.disabled = form.querySelector("fieldset").disabled = locked;
+    stepStart.disabled = submit.disabled = reset.disabled = form.querySelector("fieldset").disabled = locked;
     form.setAttribute("aria-busy", String(locked));
   }
+
+  let session;
+
+  function renderStep(job, selectLast = true) {
+    drawJob(job, selectLast ? job.total_candidates - 1 : undefined);
+    if (job.status === "running") {
+      const data = client.getAnalysis(job.job_id);
+      const current = data.entries[data.cursor - 1];
+      analysis.show(data, data.cursor - 1);
+      const batches = job.completed_batches + "/" + job.total_batches;
+      const count = data.cursor + "/" + job.total_candidates;
+      byId("step-counter").textContent = "Korak " + count + " · " + current.tree.expression;
+      byId("step-progress").textContent = "Dovršeni paketi " + batches + " · Potvrđeni nalazi " + job.matches.length;
+      byId("summary").textContent = "Provjereno " + count + " · Paketi " + batches;
+      progress.value = data.cursor;
+      if (job.matches.length) drawMatches(job.matches);
+      else matches.textContent = "Nalazi se potvrđuju nakon provjere cijelog paketa.";
+      stepControls.hidden = false;
+      return;
+    }
+
+    session = null;
+    stepControls.hidden = true;
+    lockForm(false);
+    if (job.status === "cancelled") {
+      analysis.clear();
+      stepStart.focus({preventScroll: true});
+      window.scrollTo(0, 0);
+      return;
+    }
+    stepResult.textContent = "Pretraga je dovršena. Provjereni kandidati " + job.completed_candidates +
+      " · Dovršeni paketi " + job.completed_batches + " · Potvrđeni nalazi " + job.matches.length;
+    stepResult.hidden = false;
+    stepResult.focus({preventScroll: true});
+  }
+
+  stepStart.addEventListener("click", () => {
+    if (busy || stepStart.hidden) return;
+    const input = updateForm();
+    if (!input) return;
+    session = client.startSteps(input);
+    lockForm(true);
+    renderStep(session.next());
+    analysis.reveal();
+    byId("next-step").focus({preventScroll: true});
+  });
+
+  byId("next-step").addEventListener("click", () => {
+    if (session) renderStep(session.next());
+  });
+  byId("finish-steps").addEventListener("click", () => {
+    if (session) renderStep(session.finish(), false);
+  });
+  byId("cancel-steps").addEventListener("click", () => {
+    if (session) renderStep(session.cancel());
+  });
 
   form.addEventListener("submit", async event => {
     event.preventDefault();

@@ -59,3 +59,64 @@ test("theoretical growth agrees with small searches and does not allocate large 
   assert.equal(rows[8].total, 862118);
   assert.equal(rows[7].total * 100, 12995800);
 });
+
+test("one manual step inspects one tree, publishing matches only at a batch boundary", async () => {
+  const client = createClient(checkInput);
+  const session = client.startSteps(input);
+  const first = session.next();
+  assert.equal(first.status, "running");
+  assert.equal(first.completed_candidates, 0);
+  assert.throws(() => client.startSteps(input), /job_in_progress/);
+  assert.deepEqual(await client.getJob(first.job_id), first);
+  const state = client.getAnalysis(first.job_id);
+  assert.equal(state.cursor, 1);
+  assert.equal(state.entries.filter(row => row.status === "pending").length, 5);
+  assert.equal(session.next().completed_batches, 0);
+  assert.equal(session.next().completed_candidates, 3);
+  assert.deepEqual(session.next().matches, []);
+  assert.equal(client.getAnalysis(first.job_id).entries[3].status, "match");
+  assert.equal(session.next().completed_batches, 1);
+  const end = session.next();
+  assert.equal(end.completed_batches, 2);
+  assert.equal(end.status, "completed");
+  assert.deepEqual(end.matches, [{expression:"E(x,1)", max_abs_error:0}]);
+  assert.deepEqual(session.finish(), end);
+  assert.deepEqual(session.next(), end);
+  assert.deepEqual(session.cancel(), end);
+});
+
+test("cancel blocks further steps and releases the client for a fresh search", () => {
+  const client = createClient(checkInput);
+  const session = client.startSteps(input);
+  session.next();
+  const stopped = session.cancel();
+  assert.equal(stopped.status, "cancelled");
+  assert.deepEqual(session.next(), stopped);
+  assert.deepEqual(session.finish(), stopped);
+  const end = client.startSteps({...input, operators:0}).finish();
+  assert.equal(end.completed_batches, 1);
+  assert.equal(end.completed_candidates, 2);
+  assert.equal(end.status, "completed");
+  assert.notEqual(stopped.job_id, end.job_id);
+});
+
+test("completing a partial batch gives the same result as an automatic search", async () => {
+  const client = createClient(checkInput);
+  const query = {...input, reference:"exp(exp(x))", operators:2, points:101};
+  const session = client.startSteps(query);
+  session.next();
+  const manual = session.finish();
+  assert.equal(manual.completed_candidates, 22);
+  assert.equal(manual.completed_batches, 8);
+  assert.equal(manual.matches[0].expression, "E(E(x,1),1)");
+  const {job_id} = await client.createJob(query);
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const automatic = await client.getJob(job_id);
+    if (automatic.status === "completed") {
+      assert.deepEqual(automatic, {...manual, job_id});
+      return;
+    }
+    await new Promise(resolve => setTimeout(resolve, 5));
+  }
+  assert.fail("Automatic search did not finish");
+});

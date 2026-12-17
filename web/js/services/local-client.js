@@ -38,7 +38,29 @@ function createLocalClient(validate) {
     return find(id).analysis();
   }
 
-  return {mode: "local", limits, createJob, getJob, getAnalysis};
+  // Manual sessions reuse the same state transitions as the automatic search.
+  function startSteps(input) {
+    const run = begin(input);
+
+    function next() {
+      run.advance();
+      return run.snapshot();
+    }
+
+    function finish() {
+      while (["queued", "running"].includes(run.snapshot().status)) run.advanceBatch();
+      return run.snapshot();
+    }
+
+    function cancel() {
+      run.cancel();
+      return run.snapshot();
+    }
+
+    return {next, finish, cancel};
+  }
+
+  return {mode: "local", limits, createJob, getJob, getAnalysis, startSteps};
 }
 
 if (typeof module !== "undefined") module.exports = createLocalClient;

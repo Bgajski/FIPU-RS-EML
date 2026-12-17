@@ -92,3 +92,40 @@ body:has(#growth:target) a[href="#growth"] { color: var(--blue); border-bottom-c
 .count-rule { margin-top: .9rem; }
 .count-rule summary { font-weight: bold; cursor: pointer; color: var(--blue); }
 .count-rule p { margin: .55rem 0; max-width: 55rem; }
+
+.run-actions {
+  display: flex;
+  gap: .55rem;
+  margin-top: 1.35rem;
+}
+
+.run-actions button {
+  flex: 1 1 0;
+  margin: 0;
+  padding-inline: .5rem;
+  white-space: nowrap;
+  font-size: 1.14rem;
+}
+
+.run-actions [type="submit"] { flex-grow: 1.15; }
+#step-start:enabled, #finish-steps {
+  color: var(--blue);
+  background: white;
+  border: 1px solid var(--blue);
+}
+
+#step-controls, #step-result {
+  margin: .75rem 0 .45rem;
+  padding: .6rem 1rem;
+  background: var(--blue-wash);
+  border-left: .23rem solid var(--blue);
+}
+
+#step-controls { display: flex; align-items: center; gap: .65rem; }
+#step-controls div { margin-right: auto; }
+#step-controls button { font-size: 1.04rem; }
+#step-counter { font-size: 1.12rem; }
+#step-progress { color: #435360; }
+#step-start:enabled:hover, #finish-steps:hover, #next-step:hover { color: white; background: var(--graphite); }
+#cancel-steps { color: #973b33; padding: .5rem; }
+#step-result { font-weight: bold; color: #0e574a; background: #edf8f4; border-color: #18745d; }

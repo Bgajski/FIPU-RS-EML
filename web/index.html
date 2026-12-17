@@ -75,7 +75,10 @@
           </p>
         </fieldset>
         <p id="feedback" role="alert"></p>
-        <button type="submit" disabled>Pokreni pretragu</button>
+        <div class="run-actions">
+          <button type="submit" disabled>Pokreni pretragu</button>
+          <button type="button" id="step-start" hidden>Korak po korak</button>
+        </div>
         <p class="help" id="limits"></p>
         <noscript>Za pokretanje pretrage uključi JavaScript.</noscript>
       </form>
@@ -107,6 +110,16 @@
           <h2 id="analysis-title" tabindex="-1">Analiza kandidata</h2>
           <button type="button" class="link-button" id="back-to-form">Povratak na postavke ↑</button>
         </div>
+        <div id="step-controls" hidden>
+          <div role="status">
+            <strong id="step-counter"></strong>
+            <p id="step-progress"></p>
+          </div>
+          <button type="button" id="next-step">Sljedeći kandidat</button>
+          <button type="button" id="finish-steps">Dovrši pretragu</button>
+          <button type="button" id="cancel-steps" class="link-button">Prekini</button>
+        </div>
+        <p id="step-result" hidden role="status" tabindex="-1"></p>
         <div class="analysis-grid">
           <section aria-labelledby="candidate-heading">
             <h3 id="candidate-heading">Svi kandidati <span id="candidate-count"></span></h3>

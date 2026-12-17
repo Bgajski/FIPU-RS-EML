@@ -115,3 +115,11 @@ Switch between **Vrijednosti** and **Pogreške**. Select a plotted point and ver
 ### 1B.5 · Plot theoretical growth of ordered EML trees
 
 Open **Rast izraza**. For 100 points and a limit of 7 operators, expect 129,958 trees and at most 12,995,800 checks. This view never enumerates those trees.
+
+### 1B.6 · Step through local candidates one at a time
+
+Click **Korak po korak** for the first candidate. Use **Sljedeći kandidat** until step 4, `E(x,1)`. **Dovrši pretragu** yields the automatic result. **Prekini** releases the form.
+
+A step inspects one tree on the sample. Step 4 finds a numerical match for the default reference. The second batch still has two candidates left, so the count of confirmed matches changes only at step 6. Repeated reads of a job never advance it. The manual controls are local only. Cancelling a local run discards its unfinished work.
+
+To compare modes, finish the default search once with **Sljedeći kandidat** and once with **Pokreni pretragu**. Both runs must report six candidates, two completed batches and one match with zero error. A local batch boundary only simulates the point at which a result becomes visible. Database consistency and worker failures require separate tests with a real coordinator.
