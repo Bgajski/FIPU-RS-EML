@@ -30,6 +30,7 @@
   <script defer src="js/benchmarks.js"></script>
   <script defer src="js/architecture/map.js"></script>
   <script defer src="js/architecture/trace.js"></script>
+  <script defer src="js/architecture/playback.js"></script>
   <script defer src="js/architecture/view.js"></script>
   <script defer src="js/app.js"></script>
 </head>
@@ -282,6 +283,17 @@
         <a href="#search">Otvori pretragu</a>
         <a href="#system">Otvori sustav</a>
       </div>
+      <section id="arch-playback" hidden aria-label="Pregled dovršenog ili otkazanog posla">
+        <div class="sim-buttons">
+          <button type="button" id="arch-play">Reproduciraj</button>
+          <button type="button" id="arch-prev" class="secondary">Prethodni</button>
+          <label for="arch-event">Događaj</label>
+          <select id="arch-event"></select>
+          <button type="button" id="arch-next" class="secondary">Sljedeći</button>
+          <button type="button" id="arch-end" class="secondary">Na kraj</button>
+        </div>
+        <input type="range" min="1" step="1" id="arch-position" aria-label="Položaj u dnevniku">
+      </section>
       <div class="arch-layout">
         <div class="arch-figure">
           <svg id="arch-map" viewBox="0 0 660 300" role="img" aria-label="Veze između komponenti"></svg>

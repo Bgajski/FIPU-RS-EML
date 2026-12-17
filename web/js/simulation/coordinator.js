@@ -25,9 +25,9 @@ function createCoordinator(id, settings, workerIds) {
     });
   }
 
-  function record(type, batch, level = "info") {
+  function record(type, batch, level = "info", details = {}) {
     events.push({tick, type, level, batch_id: batch?.batch_id ?? null,
-      worker_id: batch?.worker_id ?? null, attempt: batch?.attempt ?? null});
+      worker_id: batch?.worker_id ?? null, attempt: batch?.attempt ?? null, ...details});
   }
 
   function nextTick() {
@@ -77,7 +77,7 @@ function createCoordinator(id, settings, workerIds) {
     const batch = batches.find(b => b.batch_id === task.batch_id);
     if (workerIds.length - stopped.size < 2 || !owns(batch, task)) return false;
     stopped.add(task.worker_id);
-    record("stopped", batch, "warning");
+    record("stopped", batch, "warning", {expires: batch.expires});
     return true;
   }
 
@@ -108,7 +108,9 @@ function createCoordinator(id, settings, workerIds) {
     batch.receipt = structuredClone(message);
     batch.expires = null;
     batch.status = "completed";
-    record("completed", batch);
+    // Save just the count for the event viewer, never a second copy of the results.
+    const count = message.results.filter(row => row.status === "match").length;
+    record("completed", batch, "info", {match_count: count});
     if (batches.every(b => b.receipt)) status = "completed";
     return "accepted";
   }

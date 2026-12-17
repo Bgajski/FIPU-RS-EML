@@ -84,3 +84,12 @@ header .identity p { font-size: 1rem; white-space: nowrap; }
 #arch-explain:is([data-state=cancelled], [data-state=waiting]) {
   color: var(--arch-rust); border-color: var(--arch-rust); background: #fff3ef;
 }
+
+#arch-playback { background: #f3f7fa; padding: .7rem .8rem .35rem; border-top: 1px solid #c8dce8; }
+#arch-playback label { margin: 0 0 0 .4rem; font-size: 1rem; }
+#arch-play { min-width: 8.6rem; }
+#arch-event {
+  flex: 1; min-width: 18rem; font: inherit; color: var(--ink);
+  background: white; border: 1px solid #8797a0; border-radius: .24rem; padding: .36rem;
+}
+#arch-position { margin: .45rem 0 0; height: 1.15rem; accent-color: var(--blue); padding: 0; cursor: pointer; }

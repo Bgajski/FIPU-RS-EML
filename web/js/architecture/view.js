@@ -16,12 +16,13 @@ function architectureNodes(job) {
   const states = {queued: "Na čekanju", running: "U tijeku", completed: "Dovršeno", cancelled: "Otkazano"};
   const workers = job.workers.map((worker, i) => {
     const busy = worker.online && worker.batch_id;
-    const progress = worker.inspected + " / " + worker.size;
+    const progress = job.historical ? "Pokušaj " + worker.attempt :
+      "Provjereno " + worker.inspected + " / " + worker.size;
     return {
       name: "Radnik " + (i + 1),
       tone: !worker.online ? "offline" : busy ? "active" : "idle",
       batch: busy || "",
-      detail: !worker.online ? "Zaustavljen" : busy ? "Provjereno " + progress : "Slobodan"
+      detail: !worker.online ? "Zaustavljen" : busy ? progress : "Slobodan"
     };
   });
   return [
@@ -36,6 +37,11 @@ function mountArchitecture(client) {
   const byId = id => document.getElementById("arch-" + id);
   const picker = byId("batch");
   let latest;
+  let visible;
+  const playback = mountPlayback((frame, batchId) => {
+    if (batchId) picker.value = batchId;
+    display(frame);
+  });
   // The two views share the same actions. Only the client advances the simulation.
   byId("step").onclick = client.actions.step;
   byId("toggle").onclick = client.actions.toggle;
@@ -51,11 +57,7 @@ function mountArchitecture(client) {
   }
 
   function draw(job) {
-    byId("mode").textContent = "Simulacija u pregledniku";
-    byId("summary").textContent = job.job_id + " · " + job.input.reference + " · Korak " + job.tick +
-      " · Potvrđeni kandidati " + job.completed_candidates + " / " + job.total_candidates +
-      " · Nalazi " + job.matches.length;
-    byId("legend").textContent = "Plava crta vodi do radnika s aktivnim paketom. Potvrde su u memoriji preglednika.";
+    playback.load(job);
     byId("roles").hidden = true;
     byId("track").hidden = false;
     if (job.job_id !== latest?.job_id) {
@@ -66,6 +68,17 @@ function mountArchitecture(client) {
     byId("toggle").textContent = job.paused ? "Nastavi automatski" : "Pauziraj";
     byId("stop").disabled = job.workers.length < 2 || !job.workers[0].batch_id;
     latest = job;
+    display(job);
+  }
+
+  function display(job) {
+    visible = job;
+    byId("mode").textContent = job.historical ? "Simulacija · pregled dnevnika" : "Simulacija u pregledniku";
+    byId("summary").textContent = job.job_id + " · " + job.input.reference + " · Korak " + job.tick +
+      " · Potvrđeni kandidati " + job.completed_candidates + " / " + job.total_candidates +
+      " · Nalazi " + (job.historical ? job.match_count : job.matches.length);
+    byId("legend").textContent = "Plava crta vodi do radnika s aktivnim paketom. Potvrde su u memoriji preglednika.";
+
     drawTrace(job);
   }
 
@@ -82,7 +95,10 @@ function mountArchitecture(client) {
     byId("explain").textContent = explainAssignment(trace);
   }
 
-  picker.addEventListener("change", () => drawTrace(latest));
+  picker.addEventListener("change", () => {
+    playback.pause();
+    drawTrace(visible);
+  });
   byId("summary").setAttribute("role", "status");
   document.getElementById("sim-options").addEventListener("change", () => {
     if (!client.current()) drawPlan();
