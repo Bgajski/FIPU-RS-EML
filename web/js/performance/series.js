@@ -3,8 +3,7 @@
 // The arithmetic example has its own table. It never pretends to be a coordinator job.
 function setupBenchmarkSeries() {
   const demo = document.getElementById("study-demo");
-  const input = {reference: "exp(x)", from: -1, to: 1, operators: 7,
-    points: 101, batch_size: 500, tolerance: 1e-6};
+  const input = {reference: "exp(x)", from: -1, to: 1, ...searchLimits.benchmark, tolerance: 1e-6};
   const rows = benchmarkRows([[10000, 8000, 12000], [4000, 6000, 5000], [25000, 21000, 20000]]);
   showTimes(demo, rows, input);
   prepareCsv(demo, input, rows);

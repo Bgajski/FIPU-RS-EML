@@ -36,7 +36,20 @@ function createHttpClient(baseUrl, limits, send = fetch) {
     }
   }
 
-  return {mode: "http", limits, createJob, getJob};
+  async function getLimits() {
+    const parse = typeof module === "undefined" ? readCoordinatorLimits :
+      require("../search-limits.js").readCoordinatorLimits;
+    return parse(await request("/limits", {method: "GET"}));
+  }
+
+  return {mode: "http", limits, createJob, getJob, getLimits};
 }
+
+// Call explicitly at integration time. An offline page never contacts the network.
+createHttpClient.connect = async function (baseUrl, send = fetch) {
+  const client = createHttpClient(baseUrl, null, send);
+  const limits = await client.getLimits();
+  return createHttpClient(baseUrl, limits, send);
+};
 
 if (typeof module !== "undefined") module.exports = createHttpClient;

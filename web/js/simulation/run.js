@@ -120,5 +120,5 @@ function createSimulation(id, input, workerCount = 2) {
 }
 
 // This is a browser simulation limit. The benchmark protocol still uses 1, 2 and 3 workers.
-createSimulation.capacity = 10;
+createSimulation.capacity = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline.workers;
 if (typeof module !== "undefined") module.exports = createSimulation;

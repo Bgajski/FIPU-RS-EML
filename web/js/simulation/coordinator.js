@@ -2,13 +2,14 @@
 
 // Keep the same generator, sample validation and strict tolerance as phase 1.
 function createCoordinator(id, settings, workerIds) {
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
   const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
   const validate = typeof module === "undefined" ? checkInput : require("../search-input.js").checkInput;
   const input = {...settings};
-  const {samples, error} = validate(input, {operators: 2, points: 101});
+  const {samples, error} = validate(input, limits);
   if (error) throw new Error(error);
   const size = input.batch_size;
-  if (!Number.isInteger(size) || size < 1 || size > 22) throw new Error("invalid_batch_size");
+  if (!Number.isInteger(size) || size < 1 || size > limits.batch_size) throw new Error("invalid_batch_size");
   const candidates = engine.generate(input.operators);
   const batches = [];
   const events = [];

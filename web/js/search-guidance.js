@@ -129,6 +129,9 @@ function mountSearchGuidance(form, limits) {
     feedback.textContent = message;
     repair.hidden = !suggestion;
     if (suggestion) repair.textContent = ui.t("setTo") + suggestion.value;
+    form.dispatchEvent(new CustomEvent("search-validated", {
+      detail: {input, invalid: Boolean(result.error)}
+    }));
     advice.textContent = warning(input, result);
   }
 

@@ -1,0 +1,36 @@
+/* The first line describes the actual form. The expandable model owns separate inputs. */
+#current-work { margin-top: .75rem; font-size: .99rem; color: var(--graphite); font-variant-numeric: tabular-nums; }
+#current-idle:not(:empty), #plan-idle:not(:empty) { display: block; color: #825110; margin-top: .2rem; }
+#inspect-draft { margin-top: .45rem; }
+#planner { margin-top: .45rem; font-size: .99rem; border-bottom: 1px solid var(--line); padding-bottom: .6rem; }
+#planner summary { color: var(--blue); cursor: pointer; font-weight: bold; }
+#planner summary:hover { text-decoration: underline; }
+#planner .plan-caption { color: var(--muted); margin: .52rem 0; }
+#plan-controls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; }
+#plan-controls label { margin: 0; font-size: .94rem; }
+#plan-controls :is(input, select) { display: block; margin-top: .2rem; width: 100%; padding: .3rem .44rem;
+  font: inherit; font-weight: normal; color: var(--ink); background: white; height: 2rem;
+  border: 1px solid #83858c; border-radius: .25rem; }
+#plan-controls [aria-invalid=true] { border-color: #9c2823; color: #93231f; background: #fff3f2; }
+#plan-error:not(:empty) { color: #962527; margin: .4rem 0; }
+#plan-output { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap;
+  margin: .7rem 0; font-variant-numeric: tabular-nums; }
+#plan-output dt { font-size: .89rem; color: var(--muted); }
+#plan-output dd { font-weight: bold; font-size: 1.15rem; margin: .05rem 0 0; }
+#plan-warning, #growth-notice { padding: .52rem .7rem; border-left: .2rem solid #218366;
+  background: #eaf6f0; color: #155945; }
+#plan-warning[data-level=large], #growth-notice[data-level=large] {
+  border-color: #b08219; background: #fff8e6; color: #754810; }
+#plan-warning[data-level=over], #growth-notice[data-level=over] {
+  border-color: #a42626; background: #fff3f3; color: #862121; }
+#plan-reduce { margin: .2rem 0 0; }
+#plan-model { color: #425461; font-size: .93rem; margin: .6rem 0; }
+#plan-actions { display: flex; flex-wrap: wrap; gap: .44rem 1rem; align-items: baseline; }
+#plan-actions .link-button { font-size: .96rem; }
+#current-work { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: .18rem .45rem; }
+#current-work button { white-space: nowrap; font-size: .96rem; }
+#growth-notice { display: flex; gap: .6rem 1rem; align-items: baseline; justify-content: space-between;
+  margin-top: .8rem; font-size: 1rem; }
+#growth-notice a { flex-shrink: 0; color: var(--blue); font-weight: bold; text-underline-offset: .15em; }
+#plan-actions .link-button:disabled { color: var(--muted); text-decoration: none; }

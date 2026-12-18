@@ -7,6 +7,7 @@ const setWorkerSettings = mountSystem(simulationClient);
 mountArchitecture(simulationClient);
 mountWorkerControls(simulationClient);
 const showWorkEstimate = mountGrowth();
+mountPlanner(simulationClient, showWorkEstimate);
 mountSearchForm(searchClient, simulationClient, {setWorkerSettings, showWorkEstimate});
 
 // Only real coordinator runs belong in this view.

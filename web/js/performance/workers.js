@@ -2,7 +2,8 @@
 
 // Run small independent simulations. Neither the shared job nor the timing table is touched.
 function compareWorkers(operators, batchSize, settings) {
-  if (![0, 1, 2].includes(operators)) throw new RangeError("simulation_case");
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
+  if (!Number.isInteger(operators) || operators < 0 || operators > limits.operators) throw new RangeError("simulation_case");
   const create = typeof module === "undefined" ? createSimulation : require("../simulation/run.js");
   const defaults = {
     reference: ["x", "exp(x)", "exp(exp(x))"][operators],
@@ -78,7 +79,7 @@ function mountWorkerComparison() {
     ui.bind(option, () => item.number + " · " + ui.t("example." + item.id));
     menu.add(option);
   }
-  for (let n = 1; n <= 22; n++) size.add(new Option(String(n), String(n)));
+  for (let n = 1; n <= searchLimits.offline.batch_size; n++) size.add(new Option(String(n), String(n)));
   size.value = String(example().execution.batch_size);
 
   function open(button) {

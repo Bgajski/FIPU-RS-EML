@@ -13,11 +13,13 @@
   <link rel="stylesheet" href="css/performance.css">
   <link rel="stylesheet" href="css/catalog.css">
   <link rel="stylesheet" href="css/search-guidance.css">
+  <link rel="stylesheet" href="css/planning.css">
   <link rel="stylesheet" href="css/language.css">
   <script defer src="js/i18n/messages.js"></script>
   <script defer src="js/i18n/language.js"></script>
   <script defer src="lib/katex/katex.min.js"></script>
   <script defer src="js/catalog/data.js"></script>
+  <script defer src="js/search-limits.js"></script>
   <script defer src="js/search-input.js"></script>
   <script defer src="js/local-engine.js"></script>
   <script defer src="js/search-rules.js"></script>
@@ -31,6 +33,8 @@
   <script defer src="js/analysis/workload.js"></script>
   <script defer src="js/analysis/space.js"></script>
   <script defer src="js/analysis/growth.js"></script>
+  <script defer src="js/analysis/search-plan.js"></script>
+  <script defer src="js/analysis/planner.js"></script>
   <script defer src="js/simulation/coordinator.js"></script>
   <script defer src="js/simulation/run.js"></script>
   <script defer src="js/services/simulation-client.js"></script>
@@ -38,6 +42,7 @@
   <script defer src="js/services/csv.js"></script>
   <script defer src="js/simulation/exports.js"></script>
   <script defer src="js/simulation/worker-plan.js"></script>
+  <script defer src="js/simulation/batch-plan.js"></script>
   <script defer src="js/simulation/pool-settings.js"></script>
   <script defer src="js/simulation/system.js"></script>
   <script defer src="js/simulation/worker-controls.js"></script>
@@ -182,6 +187,39 @@
           <button type="button" id="repair-count" class="link-button" hidden></button>
         </div>
         <p id="search-advice" role="status"></p>
+        <div id="current-work" hidden>
+          <div role="status"><span id="current-figures"></span><span id="current-idle"></span></div>
+          <button type="button" class="link-button" id="graph-current" data-i18n="graphCurrent">Prikaži na grafu</button>
+        </div>
+        <button type="button" class="link-button" id="inspect-draft" data-i18n="inspectDraft" hidden>Procijeni uneseni broj operatora</button>
+        <details id="planner">
+          <summary data-i18n="planHeading">Planiraj veću pretragu</summary>
+          <p class="plan-caption" data-i18n="planCaption">Samo procjena. Promjene ovdje ne mijenjaju pretragu na lijevoj strani.</p>
+          <div id="plan-controls">
+            <label data-i18n="planOperators">Operatori<select id="plan-operators"></select></label>
+            <label data-i18n="pointCount">Broj točaka<input id="plan-points" type="number" min="2" step="1" aria-describedby="plan-error" required></label>
+            <label data-i18n="batchSize">Veličina paketa<input id="plan-size" type="number" min="1" step="1" aria-describedby="plan-error" required></label>
+            <label data-i18n="workers">Radnici<select id="plan-workers"></select></label>
+          </div>
+          <p id="plan-error" role="alert"></p>
+          <div id="plan-result">
+            <dl id="plan-output" aria-live="polite">
+              <div><dt data-i18n="totalCandidates">Ukupan broj kandidata</dt><dd id="plan-total"></dd></div>
+              <div><dt data-i18n="batches">Paketi</dt><dd id="plan-batches"></dd></div>
+              <div><dt data-i18n="planChecks">Provjere u punom prolazu</dt><dd id="plan-checks"></dd></div>
+            </dl>
+            <div id="plan-warning">
+              <div role="status"><span id="plan-message"></span><span id="plan-idle"></span></div>
+              <button type="button" class="link-button" id="plan-reduce"></button>
+            </div>
+            <p id="plan-model"></p>
+          </div>
+          <div id="plan-actions">
+            <button type="button" class="link-button" id="plan-growth" data-i18n="planGrowth">Graf opterećenja</button>
+            <button type="button" class="link-button" id="plan-space" data-i18n="planSpace">Graf memorije</button>
+            <button type="button" class="link-button" id="plan-baseline" data-i18n="planBaseline">Postavke glavnog pokusa</button>
+          </div>
+        </details>
         <h3 data-i18n="samples">Točke uzorka <span id="sample-count"></span></h3>
         <ol class="sample-points" id="samples"></ol>
         <fieldset id="scenario-controls" aria-labelledby="scenario-label">
@@ -317,6 +355,10 @@
           </select>
         </label>
       </div>
+      <div id="growth-notice">
+        <span id="growth-explanation" role="status"></span>
+        <a href="#search" data-i18n="returnSearch">Povratak na pretragu</a>
+      </div>
       <div class="growth-grid">
         <section>
           <div class="candidate-title">
@@ -402,11 +444,16 @@
         <label data-i18n="workers">Radnici <select id="sim-pool"></select></label>
         <label data-i18n="batchSize">Veličina paketa <select id="sim-size"></select></label>
         <label><input id="pool-auto" type="checkbox" checked><span data-i18n="autoWorkers">Automatski broj radnika</span></label>
+        <label><input id="batch-auto" type="checkbox"><span data-i18n="autoBatch">Automatska veličina paketa</span></label>
         <button type="button" id="sim-defaults" data-i18n="resetWorkers">Vrati postavke radnika</button>
       </div>
       <div id="pool-advice" role="status">
         <strong id="worker-estimate"></strong>
         <span id="worker-reason"></span>
+      </div>
+      <div id="batch-advice">
+        <span id="batch-reason" role="status"></span>
+        <button type="button" id="use-batch-plan" class="link-button" data-i18n="applyBatchPlan">Optimiziraj oba parametra</button>
       </div>
       <p id="pool-invalid" data-i18n="poolInvalid">Ispravi unos u postavkama pretrage prije pokretanja simulacije.</p>
       <div id="system-intro">

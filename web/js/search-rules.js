@@ -25,7 +25,8 @@ function planSearch(input, limits, local) {
 
   // Bound this educational check to the small, offline model. Do not precompute HTTP searches.
   let guide = {minimum: 0};
-  if (local && limits.operators <= 2 && limits.points <= 101) {
+  const offline = (typeof module === "undefined" ? searchLimits : require("./search-limits.js").searchLimits).offline;
+  if (local && limits.operators <= offline.operators && limits.points <= offline.points) {
     const engine = typeof module === "undefined" ? localEngine : require("./local-engine.js");
     guide = engine.operatorGuide(result.samples, tolerance, operators, limits.operators);
   }

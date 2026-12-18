@@ -1,4 +1,4 @@
-# EML search | Phase 5.5
+# EML search | Phase 5.6
 
 A desktop interface for small EML searches and reproducible worker experiments. The simulation runs entirely in one browser tab, with no server, process pool or database. It cannot provide evidence of real speedup or durable storage.
 
@@ -7,6 +7,37 @@ A desktop interface for small EML searches and reproducible worker experiments. 
 Open `web/index.html` in a recent desktop browser. The styles, fonts and KaTeX files are local. Use **Simulacija radnika** for the coordinator experiment or **Lokalni izračun** for the earlier candidate-by-candidate view. Choose **HR** for Croatian or **EN** for English. The walkthrough below uses Croatian button names. The original lab in `tests/lab.html` and the [worker exercise](../tests/simulation/README.md) remain available offline.
 
 Run `node --test` from the repository root with Node.js 24. The suite uses built-in modules. The web page itself does not require Node. If a static server is useful for development, run `py -m http.server 8000 --bind 127.0.0.1 --directory web` on Windows. The static server only serves files.
+
+## Planning and execution
+
+The workload figures next to the function describe the current search. Expand **Plan a larger search** to explore a separate set of numbers. Changing that panel or the charts never starts a job, clears a result or replaces the input on the left. **Show on chart** copies the current workload. **Workload chart** and **Memory model** copy the planner's values, including custom sample counts and batch sizes.
+
+| Context | Scope | Meaning |
+| --- | --- | --- |
+| Local search and simulation | 0–2 operators, 2–101 points | At most 22 expressions. The form may raise the minimum if a lower setting cannot reach a known match. |
+| Simulation | 1–10 virtual workers, 1–22 candidates per batch | One active simulation. A worker count above the number of batches is allowed to demonstrate idle capacity. |
+| Planner and growth chart | 0–10 operators, 2–101 points, 1–1,000 per batch | Arithmetic only. Seven operators is the reference trial. Eight is a larger trial. Nine and ten exceed the proposed budget. |
+| Server | Explicit connection only | A future coordinator must publish and enforce the supported limits. The number of running worker processes belongs to the deployment. |
+| Benchmark import | Separate file validation | Only a verified coordinator run can support a performance claim. |
+
+The browser uses [search-limits.js](js/search-limits.js) to keep these policies separate. With 101 points and 500 candidates per batch, seven operators give 129,958 candidates, 260 batches and at most 13,125,758 checks in one pass. Eight give 862,118 candidates, 1,725 batches and at most 87,073,918 checks. The extra 732,160 trees explain the warning. A domain error can stop work early. A retry can repeat work. A node bound is independent of the actual number of bytes occupied by a process.
+
+### Worker and batch selection
+
+The simulator charges one tick per candidate plus two per batch. **Automatic worker count** keeps the fewest workers among the fastest trials at the selected batch size. **Automatic batch size** can keep a manually selected worker count. **Optimize both settings** compares all useful batch sizes and worker counts, breaking ties by fewer workers, then fewer batches, then smaller batch size. These rules select simulation steps only. Network cost, hardware and data-dependent evaluation time require real measurements.
+
+- Load case 02 with the published settings. Expect eight workers and eight batches of up to three candidates, finishing in five ticks without a failure.
+- Pin one worker, then check **Automatic batch size**. Expect one batch of 22 and 24 ticks. Restore **Optimize both settings** to get eight workers again.
+- Load case 05. The example restores two workers and batch size three, so the two failure and replay demonstrations have stable batch IDs.
+- Enter 17 points, batch size 127, nine workers and eight operators in the planner. Open **Memory model**. With two queued batches, the node bound is 23,749. **Back to search** preserves the original settings.
+
+### Backend handoff
+
+The offline startup makes no requests. The optional adapter supports `await createHttpClient.connect("/api")`. This issues one GET to `/api/limits` and expects a JSON object with integer maxima for `operators`, `points` and `batch_size`. Missing or invalid values reject the connection. Bind controls only after a successful response. Keep offline mode independently selectable. Connecting a live worker list, a server batch-size field, cancellation, event history and the job views belongs to the integration step.
+
+To verify the first job, submit `exp(x)` on [−1, 1] at five points with tolerance 0.000001, one operator and batch size three. Expect the same two batches and single numerical match as the offline case. Repeat the failure, replay and measurement checks below on the actual processes. Preserve raw evidence separately from simulated CSV files.
+
+Run `node --test` from the repository root. The tests compare the planner with all 660 small scheduling combinations and exercise the limits adapter with an injected transport. Use the controls above for a browser check.
 
 ### Interface language
 
@@ -203,7 +234,9 @@ flowchart TD
 | `js/simulation/run.js` | Virtual workers, heartbeats, failure and exact replay |
 | `js/services/simulation-client.js` | Job IDs, automatic clock, manual controls, snapshots and history |
 | `js/simulation/panel.js`, `system.js` | Live counters, worker and batch tables, log filters and export |
-| `js/simulation/worker-plan.js`, `pool-settings.js` | Predict the completion tick and manage automatic or manual pool selection |
+| `js/search-limits.js` | Define offline, planning, chart and data import policies |
+| `js/analysis/search-plan.js`, `planner.js` | Estimate work and link the two independent inputs to the charts |
+| `js/simulation/worker-plan.js`, `batch-plan.js`, `pool-settings.js` | Predict the completion tick and select workers and batch size |
 | `js/simulation/worker-controls.js` | Shared failure and return controls in both views |
 | `js/simulation/exports.js`, `js/services/csv.js` | Job summaries, ordered event logs and common CSV formatting |
 | `js/architecture/map.js`, `view.js` | SVG layout, shared simulation subscription and controls |

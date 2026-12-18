@@ -133,7 +133,7 @@
 #sim-workers .offline { color: #a0222b; background: #fff1f1; font-weight: bold; }
 
 /* Keep the estimate separate from measured coordinator durations. */
-#pool-auto { width: 1.05rem; height: 1.05rem; padding: 0; margin: 0; accent-color: var(--blue); }
+#pool-auto, #batch-auto { width: 1.05rem; height: 1.05rem; padding: 0; margin: 0; accent-color: var(--blue); }
 #pool-advice {
   display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; align-items: baseline;
   padding: .6rem .8rem; margin-bottom: 1rem; font-size: .99rem; color: #155945;
@@ -144,6 +144,14 @@
 #sim-instructions #sim-summary { margin: 0; }
 #search-worker-note { color: #125d4e; margin-block: .16rem; }
 #use-worker-plan { font-size: .97rem; margin-bottom: .14rem; }
+#batch-advice { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem 1rem;
+  padding: .1rem 0 .65rem; margin-bottom: .95rem; border-bottom: 1px solid var(--line); }
+#batch-reason { color: #355769; font-size: .99rem; }
+#batch-advice button { font-size: .97rem; }
+#sim-options label { white-space: nowrap; }
+#sim-options button { margin-left: 0; }
+#sim-options { column-gap: .85rem; }
+main:has(#feedback:not(:empty)) #batch-advice { display: none; }
 #pool-invalid { display: none; margin-bottom: .95rem; padding: .6rem .8rem;
   color: #962527; background: #fff3f3; border-left: .2rem solid currentColor; }
 main:has(#feedback:not(:empty)) #pool-invalid { display: block; }

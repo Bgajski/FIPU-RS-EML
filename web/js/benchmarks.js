@@ -18,8 +18,9 @@ function summarizeBenchmarks(runs) {
   const first = runs[0];
   const input = first?.input;
   const validate = typeof module === "undefined" ? checkInput : require("./search-input.js").checkInput;
+  const limits = typeof module === "undefined" ? searchLimits : require("./search-limits.js").searchLimits;
   if (!input || !Number.isSafeInteger(input.batch_size) || input.batch_size < 1 ||
-      validate(input, {operators: 10, points: 10001}).error) throw new Error("invalid_input");
+      validate(input, limits.importedSeries).error) throw new Error("invalid_input");
 
   const parameters = ["reference", "from", "to", "points", "operators", "tolerance", "batch_size"];
   const sameSearch = run => parameters.every(key => run.input?.[key] === input[key]);

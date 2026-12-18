@@ -2,8 +2,9 @@
 
 // The local search and its explanations share one generator and evaluator.
 const localEngine = (() => {
+  const limits = (typeof module === "undefined" ? searchLimits : require("./search-limits.js").searchLimits).offline;
   function generateLevels(limit) {
-    if (!Number.isInteger(limit) || limit < 0 || limit > 2) throw new RangeError("local_limit");
+    if (!Number.isInteger(limit) || limit < 0 || limit > limits.operators) throw new RangeError("local_limit");
     const levels = [[{expression: "x"}, {expression: "1"}]];
     for (let count = 1; count <= limit; count++) {
       const trees = [];

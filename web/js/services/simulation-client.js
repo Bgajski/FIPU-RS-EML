@@ -6,8 +6,9 @@ function createSimulationClient(delay = 800) {
   const listeners = new Set();
   const settingsListeners = new Set();
   const jobs = new Map();
-  let options = {workers: 2, batch_size: 3};
-  const limits = {operators: 2, points: 101};
+  const defaults = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits);
+  let options = {workers: 2, batch_size: defaults.defaultBatch};
+  const limits = defaults.offline;
   let run;
   let nextId = 1;
   let timer = null;
@@ -41,7 +42,7 @@ function createSimulationClient(delay = 800) {
   function configure({workers, batch_size}) {
     if (run && active(current())) throw new Error("job_in_progress");
     if (!Number.isInteger(workers) || workers < 1 || workers > create.capacity) throw new Error("invalid_worker_count");
-    if (!Number.isInteger(batch_size) || batch_size < 1 || batch_size > 22) {
+    if (!Number.isInteger(batch_size) || batch_size < 1 || batch_size > limits.batch_size) {
       throw new Error("invalid_batch_size");
     }
     options = {workers, batch_size};

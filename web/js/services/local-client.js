@@ -2,7 +2,7 @@
 
 function createLocalClient(validate) {
   const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
-  const limits = {operators: 2, points: 101};
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
   let active;
   let nextId = 1;
 
@@ -10,7 +10,8 @@ function createLocalClient(validate) {
     if (active && ["queued", "running"].includes(active.snapshot().status)) throw new Error("job_in_progress");
     const {samples, error} = validate(input, limits);
     if (error) throw new Error(error);
-    if (!Number.isSafeInteger(input.batch_size) || input.batch_size < 1) throw new Error("invalid_batch_size");
+    if (!Number.isSafeInteger(input.batch_size) || input.batch_size < 1 ||
+        input.batch_size > limits.batch_size) throw new Error("invalid_batch_size");
     active = engine.createRun("local-" + nextId++, {...input}, samples);
     return active;
   }

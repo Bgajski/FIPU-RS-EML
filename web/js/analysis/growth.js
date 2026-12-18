@@ -68,7 +68,7 @@ function mountGrowth() {
   workerSelect.value = "3";
   const svg = byId("growth-chart");
   const buttons = [];
-  let selected = 7;
+  let selected = searchLimits.benchmark.operators;
 
   function select(index) {
     selected = index;
@@ -76,8 +76,12 @@ function mountGrowth() {
       button.setAttribute("aria-pressed", String(i === index));
       button.setAttribute("aria-label", ui.t("maxOperatorAxis") + " = " + i);
     });
-    const rows = estimateWork(10, Number(points.value), Number(size.value));
+    const rows = estimateWork(searchLimits.chartOperators, Number(points.value), Number(size.value));
     const row = rows[index];
+    const report = assessWorkload({operators: index, points: Number(points.value),
+      batch_size: Number(size.value), workers: Number(workerSelect.value)});
+    byId("growth-notice").dataset.level = report.level;
+    byId("growth-explanation").textContent = describeWorkload(report);
     const mode = byId("growth-view").value;
     const log = byId("scale").value === "log";
     byId("limit-label").textContent = ui.t("maxOperatorAxis") + " = " + index;
@@ -113,7 +117,7 @@ function mountGrowth() {
     drawGrowthCurve(svg, lines, index, log, select);
   }
 
-  estimateWork(10, 5, 3).forEach(({k, shapes, exact, total}) => {
+  estimateWork(searchLimits.chartOperators, 5, searchLimits.defaultBatch).forEach(({k, shapes, exact, total}) => {
     const tr = byId("growth-counts").insertRow();
     const button = document.createElement("button");
     button.type = "button";
@@ -134,10 +138,27 @@ function mountGrowth() {
   select(selected);
 
   // Open the theoretical example without generating candidates or changing a search.
-  return function showWorkEstimate(example) {
-    points.value = String(example.points);
-    size.value = String(example.batch_size);
-    byId("growth-view").value = "work";
+  function setChoice(control, value) {
+    // A user-defined sample count or batch size may be absent from the preset options.
+    const previous = control.querySelector("option[data-custom]");
+    if (previous) previous.remove();
+    const text = String(value);
+    if (![...control.options].some(option => option.value === text)) {
+      const extra = new Option(text, text);
+      extra.dataset.custom = "true";
+      control.add(extra);
+    }
+    control.value = text;
+  }
+
+  return function showWorkEstimate(example, mode = "work") {
+    const workers = example.workers ?? 3;
+    if (assessWorkload({...example, workers}).error) return;
+    setChoice(points, example.points);
+    setChoice(size, example.batch_size);
+    setChoice(workerSelect, workers);
+    setChoice(byId("space-queue"), searchLimits.readyBatches);
+    byId("growth-view").value = mode;
     byId("scale").value = "log";
     select(example.operators);
     window.location.hash = "growth";
