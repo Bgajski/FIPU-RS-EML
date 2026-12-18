@@ -13,7 +13,7 @@ function intervalProblem({reference, from, to}) {
 }
 
 function planSearch(input, limits, local) {
-  const validate = typeof module === "undefined" ? checkInput : require("./search-input.js").checkInput;
+  const validate = typeof module === "undefined" ? checkInput : require("./input.js").checkInput;
   const {operators, tolerance} = input;
   const validCount = Number.isInteger(operators) && operators >= 0 && operators <= limits.operators;
   // The sample is independent of the operator count. Keep the true minimum visible
@@ -25,7 +25,7 @@ function planSearch(input, limits, local) {
 
   // Bound this educational check to the small, offline model. Do not precompute HTTP searches.
   let guide = {minimum: 0};
-  const offline = (typeof module === "undefined" ? searchLimits : require("./search-limits.js").searchLimits).offline;
+  const offline = (typeof module === "undefined" ? searchLimits : require("./limits.js").searchLimits).offline;
   if (local && limits.operators <= offline.operators && limits.points <= offline.points) {
     const engine = typeof module === "undefined" ? localEngine : require("./local-engine.js");
     guide = engine.operatorGuide(result.samples, tolerance, operators, limits.operators);

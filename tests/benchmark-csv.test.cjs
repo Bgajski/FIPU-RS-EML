@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const csv = require("../web/js/performance/csv.js");
-const summarize = require("../web/js/benchmarks.js");
+const summarize = require("../web/js/performance/benchmarks.js");
 const input = {reference: "exp(x)", from: -1, to: 1, operators: 7, points: 101, batch_size: 500, tolerance: 1e-6};
 const times = [[10000,8000,12000],[4000,6000,5000],[25000,21000,20000]];
 function fixture() {

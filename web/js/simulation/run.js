@@ -3,7 +3,7 @@
 // One tick is one action for each available worker. There is no wall-clock measurement.
 function createSimulation(id, input, workerCount = 2) {
   const create = typeof module === "undefined" ? createCoordinator : require("./coordinator.js");
-  const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
+  const engine = typeof module === "undefined" ? localEngine : require("../search/local-engine.js");
   if (!Number.isSafeInteger(workerCount) || workerCount < 1 || workerCount > createSimulation.capacity) {
     throw new Error("invalid_worker_count");
   }
@@ -120,5 +120,5 @@ function createSimulation(id, input, workerCount = 2) {
 }
 
 // This is a browser simulation limit. The benchmark protocol still uses 1, 2 and 3 workers.
-createSimulation.capacity = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline.workers;
+createSimulation.capacity = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits).offline.workers;
 if (typeof module !== "undefined") module.exports = createSimulation;

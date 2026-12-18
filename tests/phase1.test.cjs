@@ -1,11 +1,11 @@
 "use strict";
 
-// Optional regression tests. Run with Node.js after extracting both phase 1 archives.
+// Compare the local client with the offline lab fixtures and exercise the HTTP adapter.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const {checkInput, parseDecimal} = require("../web/js/search-input.js");
+const {checkInput, parseDecimal} = require("../web/js/search/input.js");
 const createLocalClient = require("../web/js/services/local-client.js");
 const createHttpClient = require("../web/js/services/http-client.js");
 const searchCases = require("./fixtures/search-cases.json");

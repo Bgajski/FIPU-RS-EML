@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const summarize = require("../web/js/benchmarks.js");
+const summarize = require("../web/js/performance/benchmarks.js");
 
 // Synthetic values for arithmetic tests only. They are never loaded by the UI.
 function fixture() {

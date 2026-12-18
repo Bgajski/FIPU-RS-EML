@@ -2,7 +2,7 @@
 
 // Recompute all rows only for the selected tree. Search itself stops on the first invalid point.
 function sampleValues(tree, samples) {
-  const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
+  const engine = typeof module === "undefined" ? localEngine : require("../search/local-engine.js");
   return samples.map(({x, y}) => {
     const {value, reason} = engine.evaluate(tree, x);
     const error = reason ? null : Math.abs(value - y);

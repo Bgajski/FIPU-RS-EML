@@ -3,7 +3,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const compare = require("../web/js/performance/speedup.js");
-const rows = require("../web/js/benchmarks.js").rows;
+const rows = require("../web/js/performance/benchmarks.js").rows;
 const times = rows([[10000,8000,12000],[4000,6000,5000],[25000,21000,20000]]);
 
 test("one fifth serial work limits the projected speedup on three workers", () => {

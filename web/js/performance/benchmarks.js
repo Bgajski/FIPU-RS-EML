@@ -1,6 +1,6 @@
 "use strict";
 
-const benchmarkText = typeof module === "undefined" ? ui : require("./i18n/language.js");
+const benchmarkText = typeof module === "undefined" ? ui : require("../i18n/language.js");
 
 // Arithmetic is shared. Only validated coordinator records can enter the real table.
 function benchmarkRows(times) {
@@ -17,8 +17,8 @@ function summarizeBenchmarks(runs) {
 
   const first = runs[0];
   const input = first?.input;
-  const validate = typeof module === "undefined" ? checkInput : require("./search-input.js").checkInput;
-  const limits = typeof module === "undefined" ? searchLimits : require("./search-limits.js").searchLimits;
+  const validate = typeof module === "undefined" ? checkInput : require("../search/input.js").checkInput;
+  const limits = typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits;
   if (!input || !Number.isSafeInteger(input.batch_size) || input.batch_size < 1 ||
       validate(input, limits.importedSeries).error) throw new Error("invalid_input");
 

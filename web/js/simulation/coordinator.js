@@ -2,9 +2,9 @@
 
 // Keep the same generator, sample validation and strict tolerance as phase 1.
 function createCoordinator(id, settings, workerIds) {
-  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
-  const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
-  const validate = typeof module === "undefined" ? checkInput : require("../search-input.js").checkInput;
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits).offline;
+  const engine = typeof module === "undefined" ? localEngine : require("../search/local-engine.js");
+  const validate = typeof module === "undefined" ? checkInput : require("../search/input.js").checkInput;
   const input = {...settings};
   const {samples, error} = validate(input, limits);
   if (error) throw new Error(error);

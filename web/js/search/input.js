@@ -1,7 +1,7 @@
 "use strict";
 
 // Map trusted identifiers to implementations. User input only selects an exact syntax.
-const referenceCatalog = typeof module === "undefined" ? offlineReferences : require("../data/references.json");
+const referenceCatalog = typeof module === "undefined" ? offlineReferences : require("../../data/references.json");
 const referenceValues = {
   identity: x => x,
   negate: x => -x,

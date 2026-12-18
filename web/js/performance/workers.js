@@ -2,7 +2,7 @@
 
 // Run small independent simulations. Neither the shared job nor the timing table is touched.
 function compareWorkers(operators, batchSize, settings) {
-  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits).offline;
   if (!Number.isInteger(operators) || operators < 0 || operators > limits.operators) throw new RangeError("simulation_case");
   const create = typeof module === "undefined" ? createSimulation : require("../simulation/run.js");
   const defaults = {

@@ -1,8 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const engine = require("../web/js/local-engine.js");
-const {checkInput} = require("../web/js/search-input.js");
+const engine = require("../web/js/search/local-engine.js");
+const {checkInput} = require("../web/js/search/input.js");
 const createClient = require("../web/js/services/local-client.js");
 const input = {reference:"exp(x)", from:-1, to:1, points:5, operators:1, tolerance:1e-6, batch_size:3};
 const samples = checkInput(input, {operators:2, points:101}).samples;
@@ -50,7 +50,7 @@ test("a missing point breaks the plot instead of joining unrelated samples", () 
   assert.equal(samplePath([null, null], same, same), "");
 });
 
-const countTrees = require("../web/js/analysis/growth.js");
+const countTrees = require("../web/js/planning/growth.js");
 test("theoretical growth agrees with small searches and does not allocate large trees", () => {
   const rows = countTrees(8);
   for (const k of [0,1,2]) assert.equal(rows[k].total, engine.generate(k).length);
@@ -129,8 +129,9 @@ test("the search page loads the analysis scripts and contains their display elem
   const sources = [...html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["']/gi)]
     .map(match => match[1]);
 
-  for (const file of ["candidates.js", "svg.js", "tree.js", "sample-table.js"]) {
-    const src = "js/analysis/" + file;
+  for (const src of [
+    "js/analysis/candidates.js", "js/shared/svg.js", "js/analysis/tree.js", "js/analysis/sample-table.js"
+  ]) {
     assert.ok(fs.existsSync(path.join(web, src)), "Missing file: " + src);
     assert.equal(sources.filter(item => item === src).length, 1, "Load once: " + src);
   }

@@ -2,12 +2,12 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {searchLimits, readCoordinatorLimits} = require("../web/js/search-limits.js");
+const {searchLimits, readCoordinatorLimits} = require("../web/js/search/limits.js");
 const simulation = require("../web/js/services/simulation-client.js");
 const local = require("../web/js/services/local-client.js");
 const http = require("../web/js/services/http-client.js");
-const {checkInput} = require("../web/js/search-input.js");
-const engine = require("../web/js/local-engine.js");
+const {checkInput} = require("../web/js/search/input.js");
+const engine = require("../web/js/search/local-engine.js");
 const fixture = require("./fixtures/search-cases.json")[0].input;
 
 test("both clients use the frozen offline limits and cannot execute the planner", async () => {

@@ -1,10 +1,10 @@
 "use strict";
 
-const benchmarkTable = typeof module === "undefined" ? csvTable : require("../services/csv.js");
+const benchmarkTable = typeof module === "undefined" ? csvTable : require("../shared/csv.js");
 
 function benchmarkCsv(input, exampleRows, runs) {
-  const summarize = typeof module === "undefined" ? summarizeBenchmarks : require("../benchmarks.js");
-  const estimate = typeof module === "undefined" ? estimateWork : require("../analysis/workload.js");
+  const summarize = typeof module === "undefined" ? summarizeBenchmarks : require("./benchmarks.js");
+  const estimate = typeof module === "undefined" ? estimateWork : require("../planning/workload.js");
   const demo = runs === undefined;
   const rows = demo ? exampleRows : summarize(runs);
   if (rows.length !== 3) throw new Error("empty_series");

@@ -2,7 +2,7 @@
 
 // Search only the small offline model. A pinned worker count is never overridden.
 function planBatches(operators, pinnedWorkers = null) {
-  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits).offline;
   const estimate = typeof module === "undefined" ? planWorkers : require("./worker-plan.js");
   if (pinnedWorkers !== null && (!Number.isInteger(pinnedWorkers) ||
       pinnedWorkers < 1 || pinnedWorkers > limits.workers)) throw new RangeError("worker_count");

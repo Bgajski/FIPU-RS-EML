@@ -2,7 +2,7 @@
 
 // Count work by tree size. No candidate trees or sample arrays are allocated.
 function estimateWork(limit, points, batchSize) {
-  const config = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits);
+  const config = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits);
   if (!Number.isInteger(limit) || limit < 0 || limit > config.chartOperators ||
       !Number.isSafeInteger(points) || points < 2 ||
       !Number.isSafeInteger(batchSize) || batchSize < 1) throw new RangeError("workload_input");

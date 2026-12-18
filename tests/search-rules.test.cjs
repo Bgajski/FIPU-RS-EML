@@ -2,11 +2,11 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const planSearch = require("../web/js/search-rules.js");
+const planSearch = require("../web/js/search/rules.js");
 const references = require("../web/data/references.json");
 const cases = require("./fixtures/search-cases.json");
-const engine = require("../web/js/local-engine.js");
-const {checkInput} = require("../web/js/search-input.js");
+const engine = require("../web/js/search/local-engine.js");
+const {checkInput} = require("../web/js/search/input.js");
 
 const limits = {operators: 2, points: 101};
 function plan(reference, changes = {}) {

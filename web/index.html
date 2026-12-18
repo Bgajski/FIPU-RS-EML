@@ -15,42 +15,54 @@
   <link rel="stylesheet" href="css/search-guidance.css">
   <link rel="stylesheet" href="css/planning.css">
   <link rel="stylesheet" href="css/language.css">
+
+  <!-- Deferred scripts share browser globals. Keep dependencies before their consumers. -->
   <script defer src="js/i18n/messages.js"></script>
   <script defer src="js/i18n/language.js"></script>
   <script defer src="lib/katex/katex.min.js"></script>
   <script defer src="js/catalog/data.js"></script>
-  <script defer src="js/search-limits.js"></script>
-  <script defer src="js/search-input.js"></script>
-  <script defer src="js/local-engine.js"></script>
-  <script defer src="js/search-rules.js"></script>
+  <script defer src="js/search/limits.js"></script>
+  <script defer src="js/search/input.js"></script>
+  <script defer src="js/search/local-engine.js"></script>
+  <script defer src="js/search/rules.js"></script>
+  <script defer src="js/services/job-status.js"></script>
   <script defer src="js/services/local-client.js"></script>
   <script defer src="js/services/http-client.js"></script>
+
+  <!-- Candidate inspection and workload estimates -->
   <script defer src="js/analysis/candidates.js"></script>
-  <script defer src="js/analysis/svg.js"></script>
+  <script defer src="js/shared/svg.js"></script>
   <script defer src="js/analysis/tree.js"></script>
   <script defer src="js/analysis/sample-table.js"></script>
   <script defer src="js/analysis/comparison.js"></script>
-  <script defer src="js/analysis/workload.js"></script>
-  <script defer src="js/analysis/space.js"></script>
-  <script defer src="js/analysis/growth.js"></script>
-  <script defer src="js/analysis/search-plan.js"></script>
-  <script defer src="js/analysis/planner.js"></script>
+  <script defer src="js/planning/workload.js"></script>
+  <script defer src="js/planning/space.js"></script>
+  <script defer src="js/planning/growth.js"></script>
+  <script defer src="js/planning/search-plan.js"></script>
+  <script defer src="js/planning/planner.js"></script>
+
+  <!-- Simulation, worker settings and exports -->
   <script defer src="js/simulation/coordinator.js"></script>
   <script defer src="js/simulation/run.js"></script>
   <script defer src="js/services/simulation-client.js"></script>
   <script defer src="js/simulation/panel.js"></script>
-  <script defer src="js/services/csv.js"></script>
+  <script defer src="js/shared/csv.js"></script>
   <script defer src="js/simulation/exports.js"></script>
   <script defer src="js/simulation/worker-plan.js"></script>
   <script defer src="js/simulation/batch-plan.js"></script>
   <script defer src="js/simulation/pool-settings.js"></script>
   <script defer src="js/simulation/system.js"></script>
   <script defer src="js/simulation/worker-controls.js"></script>
+
+  <!-- Catalog and search controls -->
   <script defer src="js/catalog/picker.js"></script>
   <script defer src="js/catalog/scenarios.js"></script>
-  <script defer src="js/search-guidance.js"></script>
-  <script defer src="js/search-form.js"></script>
-  <script defer src="js/benchmarks.js"></script>
+  <script defer src="js/search/guidance.js"></script>
+  <script defer src="js/search/view.js"></script>
+  <script defer src="js/search/form.js"></script>
+
+  <!-- Measurements and architecture playback -->
+  <script defer src="js/performance/benchmarks.js"></script>
   <script defer src="js/architecture/map.js"></script>
   <script defer src="js/architecture/trace.js"></script>
   <script defer src="js/architecture/playback.js"></script>
@@ -61,6 +73,8 @@
   <script defer src="js/performance/series.js"></script>
   <script defer src="js/performance/speedup.js"></script>
   <script defer src="js/performance/csv.js"></script>
+
+  <!-- Start the application after every view has loaded. -->
   <script defer src="js/app.js"></script>
 </head>
 <body>

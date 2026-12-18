@@ -3,9 +3,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const simulate = require("../web/js/services/simulation-client.js");
-const assess = require("../web/js/analysis/search-plan.js");
+const assess = require("../web/js/planning/search-plan.js");
 const choose = require("../web/js/simulation/batch-plan.js");
-const summarize = require("../web/js/benchmarks.js");
+const summarize = require("../web/js/performance/benchmarks.js");
 const ui = require("../web/js/i18n/language.js");
 const input = {...require("./fixtures/search-cases.json")[0].input, batch_size: 3};
 

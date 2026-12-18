@@ -2,8 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const assess = require("../web/js/analysis/search-plan.js");
-const {searchLimits} = require("../web/js/search-limits.js");
+const assess = require("../web/js/planning/search-plan.js");
+const {searchLimits} = require("../web/js/search/limits.js");
 const base = {...searchLimits.benchmark, workers: 3};
 
 test("a planning warning is based on tree counts, not a time prediction", () => {
@@ -37,8 +37,8 @@ test("invalid plans are rejected before any expensive computation", () => {
 });
 
 test("the planning view agrees with both chart models, including custom values", () => {
-  const work = require("../web/js/analysis/workload.js");
-  const space = require("../web/js/analysis/space.js");
+  const work = require("../web/js/planning/workload.js");
+  const space = require("../web/js/planning/space.js");
   for (let k = 0; k <= searchLimits.chartOperators; k++) {
     for (const [points, size, workers] of [[2,1,1], [17,7,5], [101,1000,10]]) {
       const chartRow = work(searchLimits.chartOperators, points, size)[k];

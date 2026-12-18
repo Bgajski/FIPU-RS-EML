@@ -10,7 +10,7 @@ function describeWorkload(row) {
 
 // Count structures only. The planning profile never submits work to a client.
 function assessWorkload({operators, points, batch_size, workers}) {
-  const limits = typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits;
+  const limits = typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits;
   const count = typeof module === "undefined" ? estimateWork : require("./workload.js");
   const space = typeof module === "undefined" ? estimateSpace : require("./space.js");
   const cap = limits.planning;

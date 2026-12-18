@@ -2,8 +2,8 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const estimate = require("../web/js/analysis/workload.js");
-const engine = require("../web/js/local-engine.js");
+const estimate = require("../web/js/planning/workload.js");
+const engine = require("../web/js/search/local-engine.js");
 
 test("one operator gives six expressions, thirty checks and seventy node visits", () => {
   const row = estimate(1, 5, 3)[1];
@@ -37,7 +37,7 @@ test("invalid limits and inexact integer results are rejected", () => {
   }
 });
 
-const space = require("../web/js/analysis/space.js");
+const space = require("../web/js/planning/space.js");
 
 test("the queue and the workers bound the number of resident nodes", () => {
   const row = estimate(7, 101, 500)[7];

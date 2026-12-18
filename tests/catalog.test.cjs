@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const references = require("../web/data/references.json");
 const buildCatalog = require("../scripts/build-catalog.cjs");
-const {checkInput} = require("../web/js/search-input.js");
+const {checkInput} = require("../web/js/search/input.js");
 const createLocalClient = require("../web/js/services/local-client.js");
 const simulate = require("../web/js/simulation/run.js");
 

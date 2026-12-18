@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const summarize = require("../web/js/benchmarks.js");
+const summarize = require("../web/js/performance/benchmarks.js");
 const durations = require("../web/js/performance/duration.js");
 
 // Test input only. These numbers must never be reported as observations.

@@ -1,16 +1,20 @@
 "use strict";
 
-// Keep phase 1 available while exercising the coordinator in memory.
+// The search form can switch between local evaluation and the in-memory simulation.
 const searchClient = createLocalClient(checkInput);
 const simulationClient = createSimulationClient();
+
+// Both operator views observe the same simulation.
 const setWorkerSettings = mountSystem(simulationClient);
 mountArchitecture(simulationClient);
 mountWorkerControls(simulationClient);
+
+// The planner can update the growth chart without starting a job.
 const showWorkEstimate = mountGrowth();
 mountPlanner(simulationClient, showWorkEstimate);
 mountSearchForm(searchClient, simulationClient, {setWorkerSettings, showWorkEstimate});
 
-// Only real coordinator runs belong in this view.
+// The import, simulated trials and worked example have separate data sources.
 mountBenchmarks();
 mountWorkerComparison();
 setupBenchmarkSeries();

@@ -6,7 +6,7 @@ const searches = require("./fixtures/search-cases.json");
 const workers = require("./fixtures/worker-cases.json");
 const references = require("../web/data/references.json");
 const {buildScenarios, scenarioState} = require("../web/js/catalog/scenarios.js");
-const plan = require("../web/js/search-rules.js");
+const plan = require("../web/js/search/rules.js");
 const simulate = require("../web/js/simulation/run.js");
 const ui = require("../web/js/i18n/language.js");
 

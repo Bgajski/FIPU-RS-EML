@@ -38,7 +38,7 @@ function createHttpClient(baseUrl, limits, send = fetch) {
 
   async function getLimits() {
     const parse = typeof module === "undefined" ? readCoordinatorLimits :
-      require("../search-limits.js").readCoordinatorLimits;
+      require("../search/limits.js").readCoordinatorLimits;
     return parse(await request("/limits", {method: "GET"}));
   }
 

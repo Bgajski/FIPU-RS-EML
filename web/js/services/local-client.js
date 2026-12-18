@@ -1,8 +1,8 @@
 "use strict";
 
 function createLocalClient(validate) {
-  const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
-  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
+  const engine = typeof module === "undefined" ? localEngine : require("../search/local-engine.js");
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits).offline;
   let active;
   let nextId = 1;
 

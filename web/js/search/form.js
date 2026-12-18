@@ -10,14 +10,11 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
   const matches = byId("matches");
   const limits = client.limits;
   const batchSize = 3;
-  const statusNames = {
-    queued: "queued", running: "running", completed: "completed",
-    cancelled: "cancelled", failed: "failed"
-  };
-  const decimal = value => ui.decimal(value).replace(/^-/, "−");
+  const {drawFormula, drawSamples, drawMatches} = createSearchView(byId, matches);
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const remote = client.mode === "http";
   let busy = false;
+
   const analysis = createAnalysis();
   const stepStart = byId("step-start");
   const stepControls = byId("step-controls");
@@ -35,6 +32,7 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
   fields.operators.max = limits.operators;
   const guidance = mountSearchGuidance(form, limits);
 
+  // Read the current controls without changing the last submitted job.
   function readInput() {
     return {
       reference: fields.reference.value.trim(),
@@ -45,30 +43,6 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
       tolerance: parseDecimal(fields.tolerance.value),
       batch_size: useSimulation() ? simulation.settings().batch_size : batchSize
     };
-  }
-
-  function drawFormula(name) {
-    const node = byId("reference-formula");
-    const reference = referenceFunctions.get(name);
-    node.textContent = reference ? "f(x) = " + name : "f(x) = …";
-    if (reference && window.katex) {
-      // Only fixed TeX from the allowlist reaches the renderer.
-      katex.render("f(x) = \\textcolor{#f4d978}{" + reference.tex + "}", node);
-    }
-  }
-
-  function drawSamples(samples) {
-    const list = byId("samples");
-    list.replaceChildren();
-    byId("sample-count").textContent = samples.length > 5 ? "(" + samples.length + ")" : "";
-    const short = samples.map(point => decimal(Number(point.x.toPrecision(10))));
-    const distinct = new Set(short).size === samples.length;
-    samples.forEach((point, index) => {
-      const item = document.createElement("li");
-      item.title = decimal(point.x);
-      item.textContent = distinct ? short[index] : item.title;
-      list.append(item);
-    });
   }
 
   // Keep the last validation result. Changing language must not reset a search.
@@ -106,24 +80,8 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     return result.error ? null : input;
   }
 
-  function drawMatches(items) {
-    matches.replaceChildren();
-    if (!items.length) ui.bind(matches, () => ui.t("noMatches"));
-    for (const item of items) {
-      const row = document.createElement("article");
-      const expression = document.createElement("code");
-      expression.textContent = item.expression;
-      const label = document.createElement("span");
-      ui.bind(label, () => ui.t("numericalMatch"));
-      const error = document.createElement("strong");
-      ui.bind(error, () => ui.t("maxErrorLabel") + decimal(item.max_abs_error));
-      row.append(expression, label, error);
-      matches.append(row);
-    }
-  }
-
   function drawJob(job, selection, source = client) {
-    ui.bind(byId("status"), () => job.paused ? ui.t("paused") : ui.t(statusNames[job.status]));
+    ui.bind(byId("status"), () => job.paused ? ui.t("paused") : ui.t(jobStatusNames[job.status]));
     ui.bind(byId("summary"), () => ui.t("candidateLabel") + job.completed_candidates + "/" + job.total_candidates +
       ui.t("batchLabel") + job.completed_batches + "/" + job.total_batches);
     progress.max = job.total_candidates || 1;
@@ -141,22 +99,7 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     if (typeof id !== "string" || !id) throw new Error("invalid_job_id");
     while (true) {
       const job = await client.getJob(id);
-      if (job.job_id !== id || !Object.hasOwn(statusNames, job.status)) throw new Error("invalid_job");
-      const counts = [job.total_candidates, job.completed_candidates, job.total_batches, job.completed_batches];
-      if (!counts.every(n => Number.isSafeInteger(n) && n >= 0) ||
-          job.completed_candidates > job.total_candidates || job.completed_batches > job.total_batches) {
-        throw new Error("invalid_progress");
-      }
-      if (job.status === "completed") {
-        const finished = job.completed_candidates === job.total_candidates &&
-          job.completed_batches === job.total_batches;
-        const valid = Array.isArray(job.matches) && job.matches.every(match =>
-          typeof match.expression === "string" && match.expression.length > 0 &&
-          Number.isFinite(match.max_abs_error) && match.max_abs_error >= 0 &&
-          match.max_abs_error < tolerance
-        );
-        if (!finished || !valid) throw new Error("invalid_result");
-      }
+      validateJobSnapshot(job, id, tolerance);
       drawJob(job);
       if (!["queued", "running"].includes(job.status)) return;
       // Poll sequentially. Never start a second request while the first is pending.
@@ -198,6 +141,7 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     }
   }
 
+  // A manual session advances only when the user requests the next step.
   let session;
 
   function renderStep(job, selectLast = true) {
@@ -279,6 +223,7 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     }
   });
 
+  // Presets update the controls without submitting the form.
   const picker = mountReferencePicker(form, updateForm);
   const supportsScenarios = simulation && !remote && setWorkerSettings;
   function loadSearch({input, execution: settings}) {

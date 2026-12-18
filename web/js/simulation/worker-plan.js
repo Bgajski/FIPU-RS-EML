@@ -3,8 +3,8 @@
 // Predict the simulator's end tick without evaluating expressions or creating a job.
 // Each batch costs one pull, one tick per candidate and one submission.
 function planWorkers(operators, batchSize) {
-  const limits = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).offline;
-  const count = typeof module === "undefined" ? countTrees : require("../analysis/growth.js");
+  const limits = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits).offline;
+  const count = typeof module === "undefined" ? countTrees : require("../planning/growth.js");
   const create = typeof module === "undefined" ? createSimulation : require("./run.js");
   if (!Number.isInteger(operators) || operators < 0 || operators > limits.operators) throw new RangeError("operator_limit");
   if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > limits.batch_size) throw new RangeError("batch_size");

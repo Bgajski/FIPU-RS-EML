@@ -26,7 +26,7 @@ function buildScenarios(labCases, logPreset, includeEstimate) {
   if (includeEstimate) {
     examples.push({
       id: "large-estimate", number: "15",
-      estimate: {...(typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits).benchmark}
+      estimate: {...(typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits).benchmark}
     });
   }
   return examples;

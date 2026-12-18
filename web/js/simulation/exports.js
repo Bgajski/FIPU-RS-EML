@@ -1,6 +1,6 @@
 "use strict";
 
-const simulationTable = typeof module === "undefined" ? csvTable : require("../services/csv.js");
+const simulationTable = typeof module === "undefined" ? csvTable : require("../shared/csv.js");
 
 // Each job has exactly one summary row. Simulation ticks are not elapsed time.
 function simulationJobsCsv(jobs) {

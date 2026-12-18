@@ -13,7 +13,7 @@ test("the architecture tab loads its own scripts after the SVG helper", () => {
     assert.equal(html.split(part).length, 2, part);
   }
   let previous = -1;
-  for (const file of ["analysis/svg", "architecture/map", "architecture/view", "app"]) {
+  for (const file of ["shared/svg", "architecture/map", "architecture/view", "app"]) {
     const index = html.indexOf('src="js/' + file + '.js"');
     assert.ok(index > previous);
     previous = index;

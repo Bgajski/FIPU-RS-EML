@@ -6,7 +6,7 @@ function createSimulationClient(delay = 800) {
   const listeners = new Set();
   const settingsListeners = new Set();
   const jobs = new Map();
-  const defaults = (typeof module === "undefined" ? searchLimits : require("../search-limits.js").searchLimits);
+  const defaults = (typeof module === "undefined" ? searchLimits : require("../search/limits.js").searchLimits);
   let options = {workers: 2, batch_size: defaults.defaultBatch};
   const limits = defaults.offline;
   let run;
