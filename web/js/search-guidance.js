@@ -7,7 +7,7 @@ function mountSearchGuidance(form, limits) {
   const repair = byId("repair-count");
   const advice = byId("search-advice");
   const counts = [fields.points, fields.operators];
-  const decimal = value => String(value).replace(".", ",").replace(/^-/, "−");
+  const decimal = value => ui.decimal(value).replace(/^-/, "−");
   let suggestion;
 
   function writeCount(field, value) {
@@ -37,7 +37,7 @@ function mountSearchGuidance(form, limits) {
     const min = Number(field.min);
     const max = Number(field.max);
     const value = field.valueAsNumber;
-    label.textContent = min === max ? "samo " + min : min + "–" + max;
+    label.textContent = min === max ? ui.t("only") + min : min + "–" + max;
     field.previousElementSibling.disabled = value <= min;
     field.nextElementSibling.disabled = value >= max;
   }
@@ -50,7 +50,7 @@ function mountSearchGuidance(form, limits) {
   // Use the full value whenever rounding would obscure the strict boundary.
   function bestError(best, tolerance) {
     const short = Number(best.toPrecision(6));
-    return short === best || short <= tolerance ? decimal(best) : "oko " + decimal(short);
+    return short === best || short <= tolerance ? decimal(best) : ui.t("about") + decimal(short);
   }
 
   function describeError(input, result) {
@@ -60,47 +60,45 @@ function mountSearchGuidance(form, limits) {
     const x = decimal(result.x);
     switch (result.error) {
       case "unsupported_reference":
-        return [[fields.reference], "Odaberi funkciju iz kataloga ili upiši njezin točan zapis."];
+        return [[fields.reference], ui.t("unsupportedReference")];
       case "invalid_bounds":
-        return [bounds.filter(field => !Number.isFinite(input[field.name])), "Unesi konačan broj za svaku granicu intervala."];
+        return [bounds.filter(field => !Number.isFinite(input[field.name])), ui.t("finiteBounds")];
       case "from_must_be_less_than_to":
-        return [bounds, from === to ? "Jednake granice daju samo jednu točku. Povećaj gornju granicu." :
-          "Donja granica mora biti manja od gornje. Zamijeni granice intervala."];
+        return [bounds, from === to ? ui.t("equalBounds") :
+          ui.t("swappedBounds")];
       case "invalid_points":
-        if (!Number.isInteger(points)) return [[fields.points], "Broj točaka mora biti cijeli broj."];
-        if (points < 2) return countError(fields.points, 2, "Za oba kraja intervala potrebne su najmanje dvije različite točke.");
-        return countError(fields.points, limits.points, "Najveći dopušteni broj točaka u ovom načinu rada iznosi " + limits.points + ".");
+        if (!Number.isInteger(points)) return [[fields.points], ui.t("wholePoints")];
+        if (points < 2) return countError(fields.points, 2, ui.t("minPoints"));
+        return countError(fields.points, limits.points, ui.t("maxPoints", limits.points));
       case "invalid_operators":
-        if (!Number.isInteger(operators)) return [[fields.operators], "Broj primjena operatora E mora biti cijeli broj."];
-        if (operators < 0) return countError(fields.operators, result.minimum, "Broj primjena operatora E ne može biti negativan.");
-        return countError(fields.operators, limits.operators, "Ovaj način rada podržava do " + limits.operators +
-          " operatora E. Veće pretrage možeš procijeniti u prikazu „Rast izraza”.");
+        if (!Number.isInteger(operators)) return [[fields.operators], ui.t("wholeOperators")];
+        if (operators < 0) return countError(fields.operators, result.minimum, ui.t("negativeOperators"));
+        return countError(fields.operators, limits.operators, ui.t("maxOperators", limits.operators));
       case "too_few_operators":
         return countError(fields.operators, result.minimum,
-          (result.minimum === 1 ? "Za ovaj uzorak treba barem jedan operator E." : "Za ovaj uzorak trebaju dva operatora E.") +
-          " Uz upisanu granicu najbolji kandidat ima pogrešku " + bestError(result.best, input.tolerance) +
-          ", a traži se manje od " + decimal(input.tolerance) + ".");
+          (result.minimum === 1 ? ui.t("needOne") : ui.t("needTwo")) +
+          ui.t("operatorHint", bestError(result.best, input.tolerance), decimal(input.tolerance)));
       case "invalid_tolerance":
-        return [[fields.tolerance], "Tolerancija mora biti pozitivan konačan broj. Čak ni pogreška 0 nije manja od 0."];
+        return [[fields.tolerance], ui.t("positiveTolerance")];
       case "indistinct_points":
-        return [[...bounds, fields.points], "Neke se točke zbog zaokruživanja ne mogu razlikovati. Proširi interval ili smanji broj točaka."];
+        return [[...bounds, fields.points], ui.t("distinctPoints")];
       case "zero_in_interval":
-        return [bounds, "Interval prelazi preko nule, a dijeljenje nulom nije definirano. Odaberi granice istog predznaka."];
+        return [bounds, ui.t("divisionByZero")];
       case "tangent_pole":
-        return [bounds, "Između granica nalazi se točka u kojoj je cos(x) = 0. Tada tan(x) nije definiran. Skrati ili pomakni interval."];
+        return [bounds, ui.t("tangentPole")];
       case "undefined_reference": {
         const reasons = {
-          positive: "Argument logaritma mora biti pozitivan. Odaberi x > 0.",
-          aboveMinusOne: "Za ln(1+x) mora vrijediti 1 + x > 0. Odaberi x > −1.",
-          nonnegative: "Kvadratni korijen negativnog broja nije realan. Odaberi x ≥ 0.",
-          nonzero: "Dijeljenje nulom nije definirano. Za 1/x odaberi interval u kojem je x ≠ 0.",
-          tangent: "Za pouzdan izračun tan(x) mora vrijediti |cos(x)| > 10⁻¹²."
+          positive: ui.t("logArgument"),
+          aboveMinusOne: ui.t("logSum"),
+          nonnegative: ui.t("negativeRoot"),
+          nonzero: ui.t("reciprocal"),
+          tangent: ui.t("tangentMargin")
         };
-        const reason = result.domain === "tangent" ? "Preblizu polu tangensa" : "Funkcija " + reference + " nije definirana";
-        return [location, reason + " pri x = " + x + ". " + reasons[result.domain]];
+        const reason = result.domain === "tangent" ? ui.t("nearPole") : ui.t("undefinedFunction", reference);
+        return [location, reason + ui.t("atPoint") + x + ". " + reasons[result.domain]];
       }
       case "non_finite_reference":
-        return [location, "Vrijednost " + reference + " pri x = " + x + " prelazi raspon konačnih brojeva. Promijeni interval."];
+        return [location, ui.t("referenceOverflow", reference, x)];
       default:
         return [[], ""];
     }
@@ -110,13 +108,12 @@ function mountSearchGuidance(form, limits) {
     if (result.error) return "";
     const notes = [];
     if (result.noMatch) {
-      notes.push("Nema podudaranja do " + limits.operators + " operatora. Uz odabranu granicu najbolji kandidat ima pogrešku " +
-        bestError(result.best, input.tolerance) + ". Prag je " + decimal(input.tolerance) +
-        ". Pokreni pretragu za analizu odbačenih kandidata.");
+      notes.push(ui.t("noMatchingCandidate", limits.operators,
+        bestError(result.best, input.tolerance), decimal(input.tolerance)));
     } else if (result.allPass) {
-      notes.push("Svi kandidati s konačnom pogreškom prolaze. Smanji toleranciju za strožu usporedbu.");
+      notes.push(ui.t("tooLoose"));
     }
-    if (input.points === 2) notes.push("Provjeravaju se samo krajevi intervala. Dodaj treću točku za provjeru sredine.");
+    if (input.points === 2) notes.push(ui.t("endpoints"));
     return notes.join(" ");
   }
 
@@ -131,7 +128,7 @@ function mountSearchGuidance(form, limits) {
     }
     feedback.textContent = message;
     repair.hidden = !suggestion;
-    if (suggestion) repair.textContent = "Postavi na " + suggestion.value;
+    if (suggestion) repair.textContent = ui.t("setTo") + suggestion.value;
     advice.textContent = warning(input, result);
   }
 

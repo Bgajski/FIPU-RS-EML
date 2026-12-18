@@ -2,7 +2,7 @@
 
 function formatNumber(value, digits = 7) {
   if (!Number.isFinite(value)) return "—";
-  return String(Number(value.toPrecision(digits))).replace(".", ",").replace(/^-/, "−");
+  return ui.decimal(Number(value.toPrecision(digits))).replace(/^-/, "−");
 }
 
 function createAnalysis() {
@@ -11,8 +11,8 @@ function createAnalysis() {
   const open = byId("open-analysis");
   const table = byId("candidate-rows");
   const names = {
-    match: "Podudaranje", outside: "Izvan praga", domain: "Nije definirano",
-    overflow: "Preljev", error_range: "Prevelika pogreška", pending: "Čeka"
+    match: "match", outside: "outside", domain: "domain",
+    overflow: "overflow", error_range: "errorRange", pending: "pending"
   };
   let data;
   let selected;
@@ -34,13 +34,13 @@ function createAnalysis() {
 
   function explain(item) {
     const x = formatNumber(data.samples[item.focus].x);
-    if (item.status === "domain") return "Izraz otpada pri x = " + x + " jer argument logaritma nije pozitivan.";
-    if (item.status === "overflow") return "Vrijednost izraza pri x = " + x + " prelazi raspon konačnih brojeva.";
-    if (item.status === "error_range") return "Pogreška pri x = " + x + " prelazi raspon konačnih brojeva.";
+    if (item.status === "domain") return ui.t("candidateDomain", x);
+    if (item.status === "overflow") return ui.t("candidateOverflow", x);
+    if (item.status === "error_range") return ui.t("errorOverflow", x);
     const relation = item.status === "match" ? " < " : " ≥ ";
-    const title = item.status === "match" ? "Numeričko podudaranje na uzorkovanim točkama." : "Izraz je izvan tolerancije.";
-    return title + " Najveća pogreška " + String(item.maximum).replace(".", ",") +
-      relation + String(data.tolerance).replace(".", ",") + ".";
+    const title = item.status === "match" ? ui.t("numericalSentence") : ui.t("exceedsTolerance");
+    return title + " " + ui.t("maxErrorLabel") + ui.decimal(item.maximum) +
+      relation + ui.decimal(data.tolerance) + ".";
   }
 
   function choose(index) {
@@ -52,7 +52,7 @@ function createAnalysis() {
     }
     byId("selected-expression").textContent = item.tree.expression;
     const verdict = byId("verdict");
-    verdict.textContent = explain(item);
+    ui.bind(verdict, () => explain(item));
     verdict.dataset.status = item.status;
     rows = sampleValues(item.tree, data.samples);
     drawSampleTable(rows, selectPoint);
@@ -64,7 +64,9 @@ function createAnalysis() {
     data = snapshot;
     picker.replaceChildren();
     data.samples.forEach((sample, index) => {
-      picker.add(new Option(String(sample.x).replace(".", ",").replace(/^-/, "−"), String(index)));
+      const option = new Option("", String(index));
+      ui.bind(option, () => ui.decimal(sample.x).replace(/^-/, "−"));
+      picker.add(option);
     });
     panel.hidden = open.hidden = false;
     byId("candidate-count").textContent = "(" + data.entries.length + ")";
@@ -80,7 +82,7 @@ function createAnalysis() {
       button.addEventListener("click", () => choose(index));
       row.insertCell().append(button);
       const state = row.insertCell();
-      state.textContent = names[item.status];
+      ui.bind(state, () => ui.t(names[item.status]));
       state.dataset.status = item.status;
     });
     const firstMatch = data.entries.findIndex(entry => entry.status === "match");
@@ -89,6 +91,15 @@ function createAnalysis() {
     const row = table.rows[selected];
     list.scrollTop = Math.max(0, row.offsetTop - list.clientHeight / 2);
   }
+
+  ui.onChange(() => {
+    if (!data) return;
+    const list = byId("sample-list");
+    const scrollTop = list.scrollTop;
+    drawSampleTable(rows, selectPoint);
+    selectPoint(point);
+    list.scrollTop = scrollTop;
+  });
 
   function reveal() {
     byId("analysis-title").focus({preventScroll: true});
@@ -105,6 +116,7 @@ function createAnalysis() {
   function clear() {
     panel.hidden = open.hidden = true;
     table.replaceChildren();
+    byId("verdict").replaceChildren();
     data = null;
   }
 

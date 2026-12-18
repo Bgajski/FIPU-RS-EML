@@ -1,12 +1,24 @@
-# EML search | Phase 5.1
+# EML search | Phase 5.3
 
 A desktop interface for small EML searches and reproducible worker experiments. The simulation runs entirely in one browser tab, with no server, process pool or database. It cannot provide evidence of real speedup or durable storage.
 
 ## Run locally
 
-Open `web/index.html` in a recent desktop browser. The styles, fonts and KaTeX files are local. Use **Simulacija radnika** for the coordinator experiment or **Lokalni izračun** for the earlier candidate-by-candidate view. The interface is in Croatian. The original lab in `tests/lab.html` and the [worker exercise](../tests/simulation/README.md) remain available offline.
+Open `web/index.html` in a recent desktop browser. The styles, fonts and KaTeX files are local. Use **Simulacija radnika** for the coordinator experiment or **Lokalni izračun** for the earlier candidate-by-candidate view. Choose **HR** for Croatian or **EN** for English. The walkthrough below uses Croatian button names. The original lab in `tests/lab.html` and the [worker exercise](../tests/simulation/README.md) remain available offline.
 
 Run `node --test` from the repository root with Node.js 24. The suite uses built-in modules. The web page itself does not require Node. If a static server is useful for development, run `py -m http.server 8000 --bind 127.0.0.1 --directory web` on Windows. The static server only serves files.
+
+### Interface language
+
+Choose **HR** or **EN** in the header of any tab. Croatian is the default. The browser remembers the choice under `eml.language` if local storage is available. If storage is blocked, the switch still works until the page closes or reloads. Reloading clears in-memory jobs and imported measurements. Switching languages keeps them.
+
+For a quick check, choose example **05** and press **Prvi korak**. The simulation pauses after the first assignments. Select **EN**. The same job and batch B-001 should still appear at step 1. Press **Stop worker 1** and **Finish**, then select **HR**. The job should show six confirmed candidates, two completed batches and one match. On **Arhitektura**, check that B-001 moved from worker 1 to worker 2. Repeat a submission and confirm that both counts stay unchanged.
+
+The interface displays `0,000001` in Croatian and `0.000001` in English. The form accepts both. Function syntax, numerical comparisons, IDs and exported JSON and CSV records remain the same. In the diagram, R1 and W1 both refer to `worker-1`.
+
+Add a Croatian and English string under one English key in [messages.js](js/i18n/messages.js). For example, `data-i18n="run"` identifies the static search button. For a changing label, `ui.bind(label, () => ui.t("numericalMatch"))` updates its text on a language change. A chart can subscribe with `ui.onChange` and redraw from the last snapshot. Keep job creation, timers and storage separate from these callbacks.
+
+Run `node --test tests/language.test.cjs` to check translations, decimal precision, example titles, reassignment and export consistency. The independent lab and worker exercise in `tests/` keep their original Croatian interface.
 
 ### A sample search
 
@@ -18,7 +30,7 @@ The generator uses ordered trees over x, 1 and E(a,b) = exp(a) − ln(b). Reject
 
 ## Reference catalog
 
-Select a category and a function. Picking a new function applies its interval, sample count, operator limit and tolerance. Adjust any of these fields directly. **Učitaj preporučene postavke** restores just those five fields. **Vrati postavke** resets the form and the simulator to the initial example with two workers and batch size three.
+Select a category and a function. Picking a new function applies its interval, sample count, operator limit and tolerance. Adjust any of these fields directly. Outside a guided example, **Učitaj preporučene postavke** restores those five fields. **Vrati postavke** resets the form and the simulator to the initial example with two workers and batch size three.
 
 Use **Ručni unos** to type an exact entry. The form trims surrounding whitespace and loads the preset when it recognizes a different supported entry. All names are case-sensitive. Only the following 23 strings are supported. For example, enter `2x` as shown. Internal spaces, alternate spellings and arbitrary expressions are rejected. The input never runs as code.
 
@@ -56,7 +68,11 @@ The form check creates no job, submits no batches and records no measurements. T
 
 ### Guided examples
 
-Choose a case under **Demonstracijski primjeri** and click **Učitaj primjer**. Cases 01–14 load the search and virtual worker settings. Loading a case leaves the previous job intact. Start the new search explicitly. The form and example controls stay locked during a job. Cases 01–13 keep the original lab numbering.
+Select a case under **Demonstracijski primjeri** to see its recommended settings. The blue strip shows the function, interval, point count, E limit, tolerance, worker count and batch size. **Učitaj primjer** loads the original lab inputs, including the deliberate errors in 08–10. Loading or correcting an example never starts a job. The previous job remains available in the system view. Both the form and example controls stay locked while a search runs.
+
+The preset belongs to the example. For instance, 03 and 06 both use `x^2` but compare different sample counts. After changing a parameter or a worker setting, choose **Vrati preporuku** to restore the values in the strip. **Vrati primjer** restores the original exercise, including any deliberate error. To leave an example, choose the empty option, change the function or run mode, or reset the form. Changing the language keeps the current settings.
+
+Run `node --test tests/scenario-presets.test.cjs` to verify the presets. The original lab fixtures keep their numbering and values. The last example opens a chart only.
 
 | Case | Check |
 | --- | --- |
@@ -64,7 +80,9 @@ Choose a case under **Demonstracijski primjeri** and click **Učitaj primjer**. 
 | 03, 06 | Change from two to three points on [0, 1]. The candidate `x` matches `x^2` at both endpoints. It misses the midpoint by 0.25. |
 | 04, 07 | The maximum error of `x` is 1. It fails at tolerance 1 and passes at 1.00001. |
 | 05, 12, 13 | Use **Prvi korak** and follow the instructions below for loss, replay and cancellation. |
-| 08, 09, 10 | Both start buttons remain disabled for equal bounds, an invalid logarithm and reference overflow. In case 09, restore the preset to enable the search. |
+| 08 | Both bounds start at 1. Set **Do** to 2. The five points become 1, 1.25, 1.5, 1.75 and 2. Expect one match, `E(x,1)`. |
+| 09 | Set **Od** to 0.5. All five arguments of `ln(x)` are positive. The search finishes with no matches at this limit. |
+| 10 | Reduce **Do** from 710 to 709.5. Both exponential values are finite. Floating-point rounding hides the subtraction of `ln(x)` at this scale, so both `E(x,x)` and `E(x,1)` pass on these two points. |
 | 11, 14 | Candidate overflow still allows `x` to match in 11. In 14, the completed search has no matches. |
 | 15 | **Otvori graf** shows a full-pass estimate at seven operators, 101 points and batch size 500. The 129,958 candidates give 13,125,758 possible checks. No job starts and no timing is recorded. |
 

@@ -1,18 +1,18 @@
 "use strict";
 
 const categoryNames = {
-  basic: "Osnovne", powers: "Potencije i korijeni", exponential: "Eksponencijalne",
-  logarithmic: "Logaritamske", trigonometric: "Trigonometrijske",
-  composite: "Složene", constants: "Konstante"
+  basic: "basic", powers: "powers", exponential: "exponential",
+  logarithmic: "logarithmicFunctions", trigonometric: "trigonometric",
+  composite: "composite", constants: "constants"
 };
 
 const domainMessages = {
-  real: "Domena je skup realnih brojeva.",
-  positive: "Vrijedi samo za x > 0.",
-  nonnegative: "Vrijedi samo za x ≥ 0.",
-  nonzero: "Vrijedi samo za x ≠ 0.",
-  aboveMinusOne: "Vrijedi samo za x > −1.",
-  tangent: "Za tan(x) mora vrijediti |cos(x)| > 10⁻¹²."
+  real: "realDomain",
+  positive: "positiveDomain",
+  nonnegative: "nonnegativeDomain",
+  nonzero: "nonzeroDomain",
+  aboveMinusOne: "shiftedDomain",
+  tangent: "tangentDomain"
 };
 
 function mountReferencePicker(form, updateForm) {
@@ -26,7 +26,12 @@ function mountReferencePicker(form, updateForm) {
   const edit = byId("edit-preset");
   const parameters = ["from", "to", "points", "operators", "tolerance"];
 
-  for (const [key, name] of Object.entries(categoryNames)) category.add(new Option(name, key));
+  for (const [key, message] of Object.entries(categoryNames)) category.add(new Option(ui.t(message), key));
+  ui.onChange(() => {
+    for (const option of category.options) {
+      if (option.value) option.textContent = ui.t(categoryNames[option.value]);
+    }
+  });
   for (const entry of referenceCatalog) {
     byId("reference-suggestions").append(new Option(entry.syntax, entry.syntax));
   }
@@ -36,7 +41,7 @@ function mountReferencePicker(form, updateForm) {
     choice.hidden = manual;
     text.hidden = !manual;
     byId("reference-label").htmlFor = manual ? text.id : choice.id;
-    toggle.textContent = manual ? "Iz kataloga" : "Ručni unos";
+    ui.bind(toggle, () => manual ? ui.t("useCatalog") : ui.t("manual"));
   }
 
   function fillChoices() {
@@ -49,7 +54,7 @@ function mountReferencePicker(form, updateForm) {
   }
 
   function writeParameters(values) {
-    for (const key of parameters) fields[key].value = String(values[key]).replace(".", ",");
+    for (const key of parameters) fields[key].value = ui.decimal(values[key]);
   }
 
   function selectEntry() {
@@ -70,12 +75,12 @@ function mountReferencePicker(form, updateForm) {
     if (!text.hidden) category.value = entry?.category || "";
     const recommended = entry && parameters.every(key => input[key] === entry.preset[key]);
     const hint = byId("syntax");
-    hint.textContent = entry ? domainMessages[entry.domain] : "Podržani su samo zapisi iz kataloga.";
+    hint.textContent = entry ? ui.t(domainMessages[entry.domain]) : ui.t("onlyCatalog");
     if (entry?.category === "trigonometric") {
-      hint.textContent = entry.id === "tangent" ? "Radijani · |cos(x)| > 10⁻¹²" : "Svi realni brojevi · radijani";
+      hint.textContent = entry.id === "tangent" ? ui.t("tangentRadians") : ui.t("allRadians");
     }
-    byId("preset-state").textContent = !entry ? "Nepoznata funkcija" :
-      recommended ? "Preporučene postavke" : "Prilagođeno";
+    byId("preset-state").textContent = !entry ? ui.t("unknownFunction") :
+      recommended ? ui.t("recommended") : ui.t("custom");
     apply.hidden = !entry || recommended;
     edit.hidden = !recommended;
   }

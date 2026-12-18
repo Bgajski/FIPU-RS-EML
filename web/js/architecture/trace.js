@@ -1,9 +1,11 @@
 "use strict";
 
+const traceText = typeof module === "undefined" ? ui : require("../i18n/language.js");
+
 const architectureEvents = {
-  claimed: "Preuzimanje", stopped: "Ispad radnika", expired: "Istek dodjele",
-  reassigned: "Nova dodjela", completed: "Dovršetak", duplicate: "Duplikat zanemaren",
-  cancelled: "Otkazivanje"
+  claimed: "claimed", stopped: "stopped", expired: "expired",
+  reassigned: "reassigned", completed: "finished", duplicate: "duplicateIgnored",
+  cancelled: "cancelledEvent"
 };
 
 function batchTrace(job, id) {
@@ -17,25 +19,28 @@ function batchTrace(job, id) {
 }
 
 function drawBatchTrace({batch, waiting, events}) {
-  const states = {queued: "U redu čekanja", assigned: "U obradi", completed: "Dovršeno", cancelled: "Otkazano"};
+  const states = {
+    queued: traceText.t("queuedBatch"), assigned: traceText.t("assigned"),
+    completed: traceText.t("completed"), cancelled: traceText.t("cancelled")
+  };
   const state = document.getElementById("arch-batch-state");
   state.dataset.state = waiting ? "waiting" : batch.status;
-  state.textContent = (waiting ? "Čeka istek dodjele" : states[batch.status]) +
-    " · Izrazi " + batch.size + " · Pokušaji " + batch.attempt;
+  state.textContent = (waiting ? traceText.t("awaitingExpiry") : states[batch.status]) +
+    traceText.t("expressionLabel") + batch.size + traceText.t("attemptLabel") + batch.attempt;
   const body = document.getElementById("arch-path");
   body.replaceChildren();
   for (const event of events) {
     const row = body.insertRow();
     row.className = event.level;
-    const worker = event.worker_id ? "R" + event.worker_id.split("-")[1] : "—";
-    for (const text of [event.tick, worker, event.attempt, architectureEvents[event.type]]) {
+    const worker = event.worker_id ? traceText.t("workerInitial") + event.worker_id.split("-")[1] : "—";
+    for (const text of [event.tick, worker, event.attempt, traceText.t(architectureEvents[event.type])]) {
       row.insertCell().textContent = text ?? "—";
     }
   }
   if (!events.length) {
     const cell = body.insertRow().insertCell();
     cell.colSpan = 4;
-    cell.textContent = "Paket još nije dodijeljen.";
+    cell.textContent = traceText.t("unassigned");
   }
   const scroll = body.closest(".arch-scroll");
   scroll.scrollTop = scroll.scrollHeight;
@@ -43,21 +48,19 @@ function drawBatchTrace({batch, waiting, events}) {
 function explainAssignment({batch, waiting, events}) {
   const id = batch.batch_id;
   if (waiting) {
-    return id + " · Radnik je zaustavljen. Dodjela vrijedi do koraka " + batch.expires +
-      ". Koordinator tada vraća paket u red ako nema potvrde.";
+    return id + traceText.t("stoppedHint", batch.expires);
   }
-  if (batch.status === "cancelled") return id + " · Posao je otkazan. Nema novih dodjela.";
+  if (batch.status === "cancelled") return id + traceText.t("jobCancelled");
   const expired = events.find(event => event.type === "expired");
   if (batch.status === "queued") {
-    return id + (expired ? " · Dodjela je istekla. Paket čeka slobodnog radnika." :
-      " · Paket je u redu za prvu dodjelu.");
+    return id + (expired ? traceText.t("batchExpired") :
+      traceText.t("batchReady"));
   }
-  const owner = "R" + batch.worker_id.split("-")[1];
-  const action = batch.status === "completed" ? " je dovršio paket." : " obrađuje paket.";
-  if (!expired) return id + " · " + owner + action + " Pokušaj " + batch.attempt + ".";
-  const first = "R" + expired.worker_id.split("-")[1];
-  return id + " · Dodjela za " + first + " istekla je u koraku " + expired.tick +
-    ". " + owner + action + " Oznaka paketa je ista, a broj pokušaja je " + batch.attempt + ".";
+  const owner = traceText.t("workerInitial") + batch.worker_id.split("-")[1];
+  const action = batch.status === "completed" ? traceText.t("workerCompleted") : traceText.t("workerProcessing");
+  if (!expired) return id + " · " + owner + action + traceText.t("nextAttempt") + batch.attempt + ".";
+  const first = traceText.t("workerInitial") + expired.worker_id.split("-")[1];
+  return id + traceText.t("reassignedHint", first, expired.tick, owner, action, batch.attempt);
 }
 
 if (typeof module !== "undefined") module.exports = {batchTrace, explainAssignment};

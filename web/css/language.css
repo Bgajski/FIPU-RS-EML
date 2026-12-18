@@ -1,0 +1,32 @@
+/* Keep the switch above the current mode, beside the university marks. */
+.language-tools {
+  display: grid;
+  justify-items: center;
+  gap: .34rem;
+  min-width: 5.5rem;
+}
+
+.language-choice {
+  display: inline-flex;
+  border: 1px solid #9aadb8;
+  border-radius: .32rem;
+  background: white;
+}
+
+.language-choice button {
+  min-width: 2.45rem;
+  padding: .23rem .5rem;
+  border-radius: .21rem;
+  background: transparent;
+  color: var(--blue);
+  font-size: .94rem;
+  line-height: 1.25;
+}
+
+.language-choice button:hover { background: var(--blue-wash); }
+.language-choice button[aria-pressed="true"] { background: var(--blue); color: white; }
+.language-choice button:focus-visible { z-index: 1; }
+header .language-tools #mode { font-size: .92rem; color: var(--muted); }
+html[lang="en"] header nav { gap: .86rem; }
+html[lang="en"] header nav a { font-size: 1.02rem; }
+html[lang="en"] header h1 { font-size: 1.68rem; }

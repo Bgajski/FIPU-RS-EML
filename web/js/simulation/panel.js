@@ -4,47 +4,47 @@
 function mountSimulationPanel(root, actions) {
   const byId = id => root.querySelector("#sim-" + id);
   const names = {
-    queued: "Na čekanju", assigned: "U obradi", running: "U tijeku", completed: "Dovršeno",
-    cancelled: "Otkazano", duplicate: "Ponovljena predaja zanemarena",
-    claimed: "Paket preuzet", stopped: "Radnik zaustavljen prije predaje",
-    expired: "Dodjela istekla", reassigned: "Paket ponovno dodijeljen"
+    queued: "queued", assigned: "assigned", running: "running", completed: "completed",
+    cancelled: "cancelled", duplicate: "duplicateSubmission",
+    claimed: "pickedUp", stopped: "workerStopped",
+    expired: "expiredAssignment", reassigned: "batchReassigned"
   };
-  const workerName = id => id ? "Radnik " + id.split("-")[1] : "—";
+  const workerName = id => id ? ui.t("workerLabel") + id.split("-")[1] : "—";
 
   // Only static markup is used here. Every data value below is written as text.
   root.innerHTML = `
     <div class="sim-heading">
-      <div><h2 id="sim-title">Koordinator i radnici</h2><p id="sim-details"></p></div>
-      <span class="sim-tag">Simulacija u pregledniku</span>
+      <div><h2 id="sim-title" data-i18n="workerPanel">Koordinator i radnici</h2><p id="sim-details"></p></div>
+      <span class="sim-tag" data-i18n="browserSimulation">Simulacija u pregledniku</span>
     </div>
     <div class="sim-totals" role="status">
-      <div>Stanje<strong id="sim-state"></strong></div>
-      <div>Korak<strong id="sim-tick"></strong></div>
-      <div>Potvrđeni kandidati<strong id="sim-candidates"></strong></div>
-      <div>Dovršeni paketi<strong id="sim-batches"></strong></div>
-      <div>Nalazi<strong id="sim-count"></strong></div>
+      <div data-i18n="state">Stanje<strong id="sim-state"></strong></div>
+      <div data-i18n="tick">Korak<strong id="sim-tick"></strong></div>
+      <div data-i18n="confirmed">Potvrđeni kandidati<strong id="sim-candidates"></strong></div>
+      <div data-i18n="completedBatches">Dovršeni paketi<strong id="sim-batches"></strong></div>
+      <div data-i18n="matches">Nalazi<strong id="sim-count"></strong></div>
     </div>
     <div class="sim-buttons">
-      <button type="button" id="sim-step">Korak</button>
-      <button type="button" class="secondary" id="sim-finish">Završi</button>
-      <button type="button" class="danger" id="sim-stop">Zaustavi radnika 1</button>
-      <button type="button" class="danger" id="sim-cancel">Otkaži</button>
-      <button type="button" class="secondary" id="sim-replay">Ponovi predaju</button>
+      <button type="button" id="sim-step" data-i18n="tick">Korak</button>
+      <button type="button" class="secondary" id="sim-finish" data-i18n="finish">Završi</button>
+      <button type="button" class="danger" id="sim-stop" data-i18n="stopWorker">Zaustavi radnika 1</button>
+      <button type="button" class="danger" id="sim-cancel" data-i18n="cancel">Otkaži</button>
+      <button type="button" class="secondary" id="sim-replay" data-i18n="replay">Ponovi predaju</button>
     </div>
     <p class="sim-hint" id="sim-hint"></p>
     <div class="sim-grid">
-      <section><h3>Radnici</h3>
+      <section><h3 data-i18n="workers">Radnici</h3>
         <div class="sim-scroll">
-          <table aria-label="Simulirani radnici">
-            <thead><tr><th>Radnik</th><th>Stanje</th><th>Paket</th><th>Provjereno</th></tr></thead>
+          <table aria-label="Simulirani radnici" data-i18n-aria-label="simulatedWorkers">
+            <thead><tr><th data-i18n="worker">Radnik</th><th data-i18n="state">Stanje</th><th data-i18n="batch">Paket</th><th data-i18n="checked">Provjereno</th></tr></thead>
             <tbody id="sim-workers"></tbody>
           </table>
         </div>
       </section>
-      <section><h3>Paketi</h3>
+      <section><h3 data-i18n="batches">Paketi</h3>
         <div class="sim-scroll">
-          <table aria-label="Stanje paketa">
-            <thead><tr><th>Paket</th><th>Stanje</th><th>Radnik</th><th>Pokušaj</th><th>Izrazi</th></tr></thead>
+          <table aria-label="Stanje paketa" data-i18n-aria-label="batchState">
+            <thead><tr><th data-i18n="batch">Paket</th><th data-i18n="state">Stanje</th><th data-i18n="worker">Radnik</th><th data-i18n="attempt">Pokušaj</th><th data-i18n="expressions">Izrazi</th></tr></thead>
             <tbody id="sim-queue"></tbody>
           </table>
         </div>
@@ -53,27 +53,28 @@ function mountSimulationPanel(root, actions) {
     <div id="sim-matches" hidden></div>
     <section id="sim-proof" hidden>
       <h3 id="sim-receipt"></h3>
-      <table aria-label="Usporedba prije i poslije ponovljene predaje">
-        <thead><tr><th>Predaja</th><th>Nalazi</th><th>Dovršeni paketi</th></tr></thead>
+      <table aria-label="Usporedba prije i poslije ponovljene predaje" data-i18n-aria-label="replayTable">
+        <thead><tr><th data-i18n="submission">Predaja</th><th data-i18n="matches">Nalazi</th><th data-i18n="completedBatches">Dovršeni paketi</th></tr></thead>
         <tbody id="sim-comparison"></tbody>
       </table>
     </section>
     <div class="sim-log-title">
-      <h3>Dnevnik događaja</h3>
-      <span>Koraci označavaju redoslijed, ne sekunde.</span>
-      <label>Prikaz <select id="sim-filter">
-        <option value="all">Svi događaji</option>
-        <option value="warning">Pogreške i upozorenja</option>
-        <option value="duplicate">Ponovljene predaje</option>
+      <h3 data-i18n="eventLog">Dnevnik događaja</h3>
+      <span data-i18n="stepsLabel">Koraci označavaju redoslijed, ne sekunde.</span>
+      <label data-i18n="view">Prikaz <select id="sim-filter">
+        <option value="all" data-i18n="allEvents">Svi događaji</option>
+        <option value="warning" data-i18n="warnings">Pogreške i upozorenja</option>
+        <option value="duplicate" data-i18n="duplicates">Ponovljene predaje</option>
       </select></label>
     </div>
     <div class="sim-scroll sim-log">
-      <table aria-label="Dnevnik događaja">
-        <thead><tr><th>Korak</th><th>Paket</th><th>Radnik</th><th>Pokušaj</th><th>Događaj</th></tr></thead>
+      <table aria-label="Dnevnik događaja" data-i18n-aria-label="eventLog">
+        <thead><tr><th data-i18n="tick">Korak</th><th data-i18n="batch">Paket</th><th data-i18n="worker">Radnik</th><th data-i18n="attempt">Pokušaj</th><th data-i18n="event">Događaj</th></tr></thead>
         <tbody id="sim-events"></tbody>
       </table>
     </div>`;
 
+  ui.mount(root);
   if (actions.toggle) {
     const button = document.createElement("button");
     button.type = "button";
@@ -95,6 +96,13 @@ function mountSimulationPanel(root, actions) {
   }
 
   let latest;
+  ui.onChange(() => {
+    if (!latest) return;
+    const log = byId("events").closest(".sim-scroll");
+    const scrollTop = log.scrollTop;
+    draw(latest);
+    log.scrollTop = scrollTop;
+  });
   const filter = byId("filter");
   filter.onchange = () => drawEvents(latest);
 
@@ -111,12 +119,12 @@ function mountSimulationPanel(root, actions) {
       const show = ["all", event.level, event.type, event.batch_id].includes(filter.value);
       if (!show) continue;
       addRow(body, [event.tick, event.batch_id, workerName(event.worker_id),
-        event.attempt, names[event.type]], event.level);
+        event.attempt, ui.t(names[event.type])], event.level);
     }
     if (!body.rows.length) {
       const cell = body.insertRow().insertCell();
       cell.colSpan = 5;
-      cell.textContent = filter.value === "all" ? "Još nema događaja." : "Nema događaja za odabrani prikaz.";
+      cell.textContent = filter.value === "all" ? ui.t("noEvents") : ui.t("noFilteredEvents");
     }
     const box = body.closest(".sim-scroll");
     box.scrollTop = box.scrollHeight;
@@ -124,13 +132,13 @@ function mountSimulationPanel(root, actions) {
 
   function draw(job) {
     const active = ["queued", "running"].includes(job.status);
-    byId("details").textContent = job.job_id + "  ·  " + job.input.reference +
-      "  ·  Broj točaka " + job.input.points + "  ·  Veličina paketa " + job.input.batch_size;
-    byId("state").textContent = job.status === "queued" ? "Spremno" : names[job.status];
+    byId("details").textContent = ui.t("jobDetails", job.job_id, job.input.reference,
+      job.input.points, job.input.batch_size);
+    byId("state").textContent = job.status === "queued" ? ui.t("ready") : ui.t(names[job.status]);
     if (actions.toggle) {
       byId("toggle").disabled = !active;
-      byId("toggle").textContent = active && !job.paused ? "Pauziraj" : "Nastavi automatski";
-      if (job.paused) byId("state").textContent = "Pauzirano";
+      byId("toggle").textContent = active && !job.paused ? ui.t("pause") : ui.t("resume");
+      if (job.paused) byId("state").textContent = ui.t("paused");
     }
     byId("tick").textContent = job.tick;
     byId("candidates").textContent = job.completed_candidates + " / " + job.total_candidates;
@@ -138,35 +146,34 @@ function mountSimulationPanel(root, actions) {
     byId("count").textContent = job.matches.length;
     byId("step").disabled = byId("finish").disabled = !active;
     byId("hint").textContent = active ?
-      "U svakom koraku radnik preuzima paket, provjerava jedan izraz ili predaje rezultat." :
-      "Svi su paketi dovršeni. Svaki je paket uračunat samo jednom.";
+      ui.t("stepHint") :
+      ui.t("allDone");
 
     byId("cancel").disabled = !active;
     byId("replay").disabled = job.status !== "completed" || job.matches.length === 0;
     if (job.status === "completed" && !job.matches.length) {
-      byId("hint").textContent = "Nema nalaza. Ponovna predaja zahtijeva paket s barem jednim nalazom.";
+      byId("hint").textContent = ui.t("noFindings");
     }
     if (job.status === "cancelled") {
-      byId("hint").textContent = "Posao je otkazan. Ostaju samo već potvrđeni paketi i nalazi.";
+      byId("hint").textContent = ui.t("cancelledJob");
     }
     byId("proof").hidden = !job.replay;
     if (job.replay) {
       const {batch_id, before, after, outcome} = job.replay;
       const unchanged = before.matches === after.matches && before.completed_batches === after.completed_batches;
       byId("receipt").textContent = batch_id + (outcome === "duplicate" && unchanged ?
-        " · Ponovljena predaja nije promijenila brojače" : " · Provjeri ponovljenu predaju");
+        ui.t("countsUnchanged") : ui.t("checkReplay"));
       const body = byId("comparison");
       body.replaceChildren();
-      addRow(body, ["Prije", before.matches, before.completed_batches]);
-      addRow(body, ["Poslije", after.matches, after.completed_batches]);
+      addRow(body, [ui.t("before"), before.matches, before.completed_batches]);
+      addRow(body, [ui.t("after"), after.matches, after.completed_batches]);
     }
 
     const first = job.workers[0];
     byId("stop").disabled = !active || !first.batch_id || job.workers.length < 2;
     const waiting = job.batches.find(b => b.worker_id === first.worker_id && b.status === "assigned");
     if (!first.online && waiting) {
-      byId("hint").textContent = "Radnik 1 je zaustavljen. Dodjela paketa " + waiting.batch_id +
-        " istječe u koraku " + waiting.expires + ". Prati isti paket u dnevniku.";
+      byId("hint").textContent = ui.t("workerLoss", waiting.batch_id, waiting.expires);
     }
 
     const workers = byId("workers");
@@ -174,12 +181,12 @@ function mountSimulationPanel(root, actions) {
     workers.replaceChildren();
     queue.replaceChildren();
     for (const worker of job.workers) {
-      const label = !worker.online ? "Zaustavljen" : worker.batch_id ? "Radi" : "Slobodan";
+      const label = !worker.online ? ui.t("offline") : worker.batch_id ? ui.t("working") : ui.t("idle");
       const progress = worker.batch_id ? worker.inspected + " / " + worker.size : "—";
       addRow(workers, [workerName(worker.worker_id), label, worker.batch_id, progress]);
     }
     for (const batch of job.batches) {
-      const label = batch === waiting && !first.online ? "Čeka istek" : names[batch.status];
+      const label = batch === waiting && !first.online ? ui.t("waiting") : ui.t(names[batch.status]);
       addRow(queue, [batch.batch_id, label, workerName(batch.worker_id),
         batch.attempt || "—", batch.size], batch.status);
     }
@@ -188,8 +195,8 @@ function mountSimulationPanel(root, actions) {
     results.replaceChildren();
     for (const match of job.matches) {
       const item = document.createElement("p");
-      item.textContent = match.expression + " · Numeričko podudaranje na uzorkovanim točkama · " +
-        "Najveća pogreška " + String(match.max_abs_error).replace(".", ",");
+      item.textContent = match.expression + " · " + ui.t("numericalMatch") + " · " +
+        ui.t("maxErrorLabel") + ui.decimal(match.max_abs_error);
       results.append(item);
     }
     drawEvents(job);

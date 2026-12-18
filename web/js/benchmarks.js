@@ -1,5 +1,7 @@
 "use strict";
 
+const benchmarkText = typeof module === "undefined" ? ui : require("./i18n/language.js");
+
 // Arithmetic is shared. Only validated coordinator records can enter the real table.
 function benchmarkRows(times) {
   const medians = times.map(row => [...row].sort((a, b) => a - b)[1]);
@@ -49,21 +51,20 @@ function summarizeBenchmarks(runs) {
 function formatSpeedup(value) {
   const rounded = value.toFixed(3);
   if (value !== 1 && rounded === "1.000") return value < 1 ? "< 1 ×" : "> 1 ×";
-  if (rounded === "0.000") return "< 0,001 ×";
-  return rounded.replace(".", ",") + " ×";
+  if (rounded === "0.000") return "< " + benchmarkText.decimal("0.001") + " ×";
+  return benchmarkText.decimal(rounded) + " ×";
 }
 
 function showTimes(panel, rows, input) {
   const body = panel.querySelector(".measurement-table tbody");
   body.replaceChildren();
-  const number = value => String(value).replace(".", ",");
+  const number = value => benchmarkText.decimal(value);
   const settings = panel.querySelector(".series-settings");
   settings.textContent = "";
   if (rows.length) {
     const {reference, from, to, points, operators, tolerance, batch_size} = input;
-    settings.textContent = reference + " na [" + number(from) + ", " + number(to) + "] · Točke " +
-      points + " · Najviše E " + operators + " · Tolerancija " + number(tolerance) +
-      " · Veličina paketa " + batch_size;
+    settings.textContent = benchmarkText.t("seriesSettings", reference, number(from), number(to),
+      points, operators, number(tolerance), batch_size);
   }
   for (const count of [1,2,3]) {
     const result = rows[count - 1];
@@ -75,17 +76,26 @@ function showTimes(panel, rows, input) {
     const values = result ? [...result.elapsed_ms.map(number), number(result.median_ms),
       formatSpeedup(result.speedup)] : Array(5).fill("—");
     for (const text of values) row.insertCell().textContent = text;
-    if (result && result.speedup < 1) row.lastElementChild.textContent += " · usporavanje";
+    if (result && result.speedup < 1) row.lastElementChild.textContent += benchmarkText.t("slowdown");
   }
   const plots = panel.querySelector(".series-plots");
-  plots.replaceChildren();
-  if (!rows.length) return;
-  plots.append(document.getElementById("plot-template").content.cloneNode(true));
+  if (!rows.length) {
+    plots.replaceChildren();
+    return;
+  }
+  // Retain the slider value and open details when relabelling a chart.
+  if (!plots.childElementCount) {
+    plots.append(document.getElementById("plot-template").content.cloneNode(true));
+    benchmarkText.mount(plots);
+  }
   drawDurations(plots.querySelector(".duration-chart"), rows);
   mountSpeedup(plots, rows, input);
 }
 
+let refreshMeasurements;
+
 function mountBenchmarks(runs = []) {
+  refreshMeasurements = null;
   const panel = document.getElementById("study-real");
   const description = document.getElementById("benchmark-status");
   prepareCsv(panel, null, [], []);
@@ -96,13 +106,14 @@ function mountBenchmarks(runs = []) {
     panel.querySelector("#benchmark-rows").replaceChildren();
     panel.querySelector(".series-settings").textContent = "";
     panel.querySelector(".series-plots").replaceChildren();
-    description.textContent = "Provjeri JSON. Potrebno je devet usporedivih pokretanja koordinatora bez simulacije i namjernih ispada.";
+    benchmarkText.bind(description, () => benchmarkText.t("invalidJson"));
     description.dataset.state = "invalid";
     return;
   }
   description.dataset.state = rows.length ? "loaded" : "empty";
-  description.textContent = rows.length ? "Učitano je devet mjerenja s istog računala." : "Još nema mjerenja.";
-  showTimes(panel, rows, runs[0]?.input);
+  benchmarkText.bind(description, () => rows.length ? benchmarkText.t("loadedRuns") : benchmarkText.t("empty"));
+  refreshMeasurements = () => showTimes(panel, rows, runs[0]?.input);
+  refreshMeasurements();
   if (rows.length) prepareCsv(panel, runs[0].input, rows, runs);
 }
 

@@ -24,7 +24,7 @@ function drawGrowthCurve(svg, lines, selected, log, select) {
   const ticks = log ? Array.from({length: exponent + 1}, (_, i) => 10 ** i) :
     Array.from({length: 6}, (_, i) => ceiling * i / 5);
   for (const tick of ticks) {
-    const label = tick >= 1000000 ? tick.toExponential().replace("e+", "e") : tick.toLocaleString("hr-HR");
+    const label = tick >= 1000000 ? ui.decimal(tick.toExponential().replace("e+", "e")) : tick.toLocaleString(ui.locale);
     addSvg(svg, "line", {x1: 73, x2: 546, y1: y(tick), y2: y(tick), stroke: "#d3dee6"});
     addSvg(svg, "text", {x: 66, y: y(tick) + 5, "text-anchor": "end"}, label);
   }
@@ -49,16 +49,16 @@ function drawGrowthCurve(svg, lines, selected, log, select) {
       "font-weight": i === selected ? "bold" : "normal"}, i);
     const hit = addSvg(svg, "rect", {x: x(i)-19, y: 18, width: 38, height: 288,
       fill: "transparent", cursor: "pointer", "data-limit": i});
-    const label = lines.map(line => line.name + " " + line.values[i].toLocaleString("hr-HR"));
+    const label = lines.map(line => line.name + " " + line.values[i].toLocaleString(ui.locale));
     addSvg(hit, "title", {}, "k = " + i + " · " + label.join(" · "));
     hit.addEventListener("click", () => select(i));
   });
-  addSvg(svg, "text", {x: 307, y: 329, "text-anchor": "middle"}, "Najveći broj operatora E");
+  addSvg(svg, "text", {x: 307, y: 329, "text-anchor": "middle"}, ui.t("maxOperatorAxis"));
 }
 
 function mountGrowth() {
   const byId = id => document.getElementById(id);
-  const format = value => value.toLocaleString("hr-HR");
+  const format = value => value.toLocaleString(ui.locale);
   const points = byId("growth-points");
   const size = byId("growth-size");
   const svg = byId("growth-chart");
@@ -67,23 +67,26 @@ function mountGrowth() {
 
   function select(index) {
     selected = index;
-    buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+    buttons.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === index));
+      button.setAttribute("aria-label", ui.t("maxOperatorAxis") + " = " + i);
+    });
     const rows = estimateWork(10, Number(points.value), Number(size.value));
     const row = rows[index];
     const mode = byId("growth-view").value;
     const log = byId("scale").value === "log";
-    byId("limit-label").textContent = "Najveći broj operatora E = " + index;
+    byId("limit-label").textContent = ui.t("maxOperatorAxis") + " = " + index;
     byId("check-count").textContent = format(row.total) + " × " + points.value + " = " + format(row.checks);
     for (const [field, value] of Object.entries({
       count: row.total, visits: row.visits, batches: row.batches, last: row.last
     })) byId("work-" + field).textContent = format(value);
 
     const space = updateSpace(rows, index, Number(size.value), mode === "space");
-    const series = space ? [["Sva stabla", "all"], ["Radnici i red", "active"]] :
-      mode === "total" ? [["Ukupan broj kandidata", "total"]] :
-      [["Provjere Q", "checks"], ["Posjeti čvorovima W", "visits"]];
-    byId("growth-metric").textContent = space ? "Broj čvorova u memoriji" :
-      mode === "total" ? "Ukupan broj kandidata" : "Rad u punom prolazu";
+    const series = space ? [[ui.t("allTrees"), "all"], [ui.t("workersQueue"), "active"]] :
+      mode === "total" ? [[ui.t("totalCandidates"), "total"]] :
+      [[ui.t("checks"), "checks"], [ui.t("nodeVisits"), "visits"]];
+    byId("growth-metric").textContent = space ? ui.t("nodeCount") :
+      mode === "total" ? ui.t("totalCandidates") : ui.t("fullPassWork");
     const lines = series.map(([name, key], i) => ({
       name, values: (space || rows).map(r => r[key]), color: i ? "#955313" : "#00618c", dashed: i === 1
     }));
@@ -100,8 +103,8 @@ function mountGrowth() {
     }
     svg.setAttribute("aria-label", lines.map(item => item.name + " " + format(item.values[index])).join(", "));
     byId("scale-note").textContent = log ?
-      "Svaki korak na okomitoj osi znači deset puta veću vrijednost. Oznaka 1e6 znači milijun." :
-      "Jednaki razmaci predstavljaju jednake razlike. Za male vrijednosti uključi logaritamsku ljestvicu.";
+      ui.t("logNote") :
+      ui.t("linearNote");
     drawGrowthCurve(svg, lines, index, log, select);
   }
 
@@ -110,11 +113,10 @@ function mountGrowth() {
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = k;
-    button.setAttribute("aria-label", "Najveći broj operatora E = " + k);
     button.addEventListener("click", () => select(k));
     buttons.push(button);
     tr.insertCell().append(button);
-    for (const value of [shapes, exact, total]) tr.insertCell().textContent = format(value);
+    for (const value of [shapes, exact, total]) ui.bind(tr.insertCell(), () => format(value));
   });
   if (window.katex) {
     katex.render("O\\big((q+n)\\,B\\,(2k+1)\\big)", byId("space-order"));
@@ -123,6 +125,7 @@ function mountGrowth() {
   }
   byId("growth-options").addEventListener("change", () => select(selected));
   byId("scale").addEventListener("change", () => select(selected));
+  ui.onChange(() => select(selected));
   select(selected);
 
   // Open the theoretical example without generating candidates or changing a search.

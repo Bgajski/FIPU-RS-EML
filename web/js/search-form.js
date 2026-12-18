@@ -11,10 +11,10 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
   const limits = client.limits;
   const batchSize = 3;
   const statusNames = {
-    queued: "Na čekanju", running: "U tijeku", completed: "Dovršeno",
-    cancelled: "Otkazano", failed: "Pogreška"
+    queued: "queued", running: "running", completed: "completed",
+    cancelled: "cancelled", failed: "failed"
   };
-  const decimal = value => String(value).replace(".", ",").replace(/^-/, "−");
+  const decimal = value => ui.decimal(value).replace(/^-/, "−");
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
   const remote = client.mode === "http";
   let busy = false;
@@ -28,8 +28,8 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
   execution.closest("label").hidden = !simulation || remote;
 
   if (remote) {
-    byId("mode").textContent = "Mrežni način";
-    byId("system-mode").textContent = "Zahtjevi za pretragu šalju se koordinatoru.";
+    ui.bind(byId("mode"), () => ui.t("online"));
+    ui.bind(byId("system-mode"), () => ui.t("onlineNote"));
   }
   fields.points.max = limits.points;
   fields.operators.max = limits.operators;
@@ -71,6 +71,16 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     });
   }
 
+  // Keep the last validation result. Changing language must not reset a search.
+  let currentForm;
+  function describeForm() {
+    const {input, result} = currentForm;
+    guidance.draw(input, result);
+    picker.describe(input);
+    drawSamples(result.samples || []);
+  }
+  ui.onChange(describeForm);
+
   function updateForm() {
     analysis.clear();
     const simulated = useSimulation();
@@ -78,45 +88,44 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     byId("sim-instructions").hidden = !simulated;
     if (simulated) {
       const {workers, batch_size} = simulation.settings();
-      byId("sim-summary").textContent = "Radnici " + workers + " · Veličina paketa " + batch_size;
+      ui.bind(byId("sim-summary"), () => ui.t("simulationSettings", workers, batch_size));
     }
-    if (!remote) byId("mode").textContent = simulated ? "Simulacija" : "Lokalni izračun";
-    stepStart.textContent = simulated ? "Prvi korak" : "Korak po korak";
+    if (!remote) ui.bind(byId("mode"), () => simulated ? ui.t("simMode") : ui.t("local"));
+    ui.bind(stepStart, () => simulated ? ui.t("firstStep") : ui.t("steps"));
     stepResult.hidden = stepControls.hidden = true;
     const input = readInput();
     const result = planSearch(input, limits, !remote);
-    guidance.draw(input, result);
-    picker.describe(input);
+    currentForm = {input, result};
+    describeForm();
     drawFormula(input.reference);
-    drawSamples(result.samples || []);
-    byId("status").textContent = result.error ? "Provjeri unos" : "Spremno";
+    ui.bind(byId("status"), () => result.error ? ui.t("checkInput") : ui.t("ready"));
     byId("summary").textContent = "";
     progress.hidden = true;
-    matches.textContent = result.error ? "Ispravi unos za pokretanje pretrage." : "Pokreni pretragu za prikaz nalaza.";
+    ui.bind(matches, () => result.error ? ui.t("fixInput") : ui.t("startHint"));
     stepStart.disabled = submit.disabled = Boolean(result.error) || busy;
     return result.error ? null : input;
   }
 
   function drawMatches(items) {
     matches.replaceChildren();
-    if (!items.length) matches.textContent = "Nijedan izraz ne zadovoljava zadanu toleranciju.";
+    if (!items.length) ui.bind(matches, () => ui.t("noMatches"));
     for (const item of items) {
       const row = document.createElement("article");
       const expression = document.createElement("code");
       expression.textContent = item.expression;
       const label = document.createElement("span");
-      label.textContent = "Numeričko podudaranje na uzorkovanim točkama";
+      ui.bind(label, () => ui.t("numericalMatch"));
       const error = document.createElement("strong");
-      error.textContent = "Najveća pogreška " + decimal(item.max_abs_error);
+      ui.bind(error, () => ui.t("maxErrorLabel") + decimal(item.max_abs_error));
       row.append(expression, label, error);
       matches.append(row);
     }
   }
 
   function drawJob(job, selection, source = client) {
-    byId("status").textContent = job.paused ? "Pauzirano" : statusNames[job.status];
-    byId("summary").textContent = "Kandidati " + job.completed_candidates + "/" + job.total_candidates +
-      " · Paketi " + job.completed_batches + "/" + job.total_batches;
+    ui.bind(byId("status"), () => job.paused ? ui.t("paused") : ui.t(statusNames[job.status]));
+    ui.bind(byId("summary"), () => ui.t("candidateLabel") + job.completed_candidates + "/" + job.total_candidates +
+      ui.t("batchLabel") + job.completed_batches + "/" + job.total_batches);
     progress.max = job.total_candidates || 1;
     progress.value = job.completed_candidates;
     progress.hidden = !["queued", "running"].includes(job.status);
@@ -124,8 +133,8 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
       drawMatches(job.matches);
       if (source.getAnalysis) analysis.show(source.getAnalysis(job.job_id), selection);
     }
-    if (job.status === "cancelled") matches.textContent = "Pretraga je otkazana.";
-    if (job.status === "failed") matches.textContent = "Pretraga nije uspjela.";
+    if (job.status === "cancelled") ui.bind(matches, () => ui.t("searchCancelled"));
+    if (job.status === "failed") ui.bind(matches, () => ui.t("searchFailed"));
   }
 
   async function followJob(id, tolerance) {
@@ -166,7 +175,7 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
   async function simulate(input, manual) {
     lockForm(true);
     byId("open-system").hidden = false;
-    matches.textContent = "Čekamo prvu predaju paketa.";
+    ui.bind(matches, () => ui.t("waitingFirst"));
     const unsubscribe = simulation.subscribe(job => {
       if (!job) return;
       drawJob(job, undefined, simulation);
@@ -183,8 +192,8 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
       unsubscribe();
       lockForm(false);
       byId("open-system").hidden = true;
-      byId("status").textContent = "Pogreška";
-      matches.textContent = "Simulacija se nije pokrenula. Provjeri postavke.";
+      ui.bind(byId("status"), () => ui.t("failed"));
+      ui.bind(matches, () => ui.t("failedSimulation"));
       console.error(error);
     }
   }
@@ -199,12 +208,12 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
       analysis.show(data, data.cursor - 1);
       const batches = job.completed_batches + "/" + job.total_batches;
       const count = data.cursor + "/" + job.total_candidates;
-      byId("step-counter").textContent = "Korak " + count + " · " + current.tree.expression;
-      byId("step-progress").textContent = "Dovršeni paketi " + batches + " · Potvrđeni nalazi " + job.matches.length;
-      byId("summary").textContent = "Provjereno " + count + " · Paketi " + batches;
+      ui.bind(byId("step-counter"), () => ui.t("stepNumber") + count + " · " + current.tree.expression);
+      ui.bind(byId("step-progress"), () => ui.t("completedLabel") + batches + ui.t("confirmedMatches") + job.matches.length);
+      ui.bind(byId("summary"), () => ui.t("checkedLabel") + count + ui.t("batchLabel") + batches);
       progress.value = data.cursor;
       if (job.matches.length) drawMatches(job.matches);
-      else matches.textContent = "Nalazi se potvrđuju nakon provjere cijelog paketa.";
+      else ui.bind(matches, () => ui.t("pendingMatches"));
       stepControls.hidden = false;
       return;
     }
@@ -218,8 +227,8 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
       window.scrollTo(0, 0);
       return;
     }
-    stepResult.textContent = "Pretraga je dovršena. Provjereni kandidati " + job.completed_candidates +
-      " · Dovršeni paketi " + job.completed_batches + " · Potvrđeni nalazi " + job.matches.length;
+    ui.bind(stepResult, () => ui.t("searchComplete") + job.completed_candidates +
+      ui.t("doneLabel") + job.completed_batches + ui.t("confirmedMatches") + job.matches.length);
     stepResult.hidden = false;
     stepResult.focus({preventScroll: true});
   }
@@ -253,17 +262,17 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     if (!input) return;
     if (useSimulation()) return simulate(input, false);
     lockForm(true);
-    byId("status").textContent = "Pokretanje";
-    matches.textContent = "Pretraga je u tijeku.";
+    ui.bind(byId("status"), () => ui.t("starting"));
+    ui.bind(matches, () => ui.t("searchRunning"));
     try {
       const job = await client.createJob(input);
       await followJob(job.job_id, input.tolerance);
     } catch (error) {
-      byId("status").textContent = "Pogreška";
+      ui.bind(byId("status"), () => ui.t("failed"));
       byId("summary").textContent = "";
       progress.hidden = true;
-      matches.textContent = remote ? "Provjeri vezu s koordinatorom i odgovor poslužitelja." :
-        "Lokalni izračun nije uspio. Provjeri postavke.";
+      ui.bind(matches, () => remote ? ui.t("connectionError") :
+        ui.t("localError"));
       console.error(error);
     } finally {
       lockForm(false);
@@ -289,6 +298,7 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
   });
   form.addEventListener("reset", () => requestAnimationFrame(() => {
     picker.reset();
+    ui.numericInputs();
     scenarios.clear();
     if (supportsScenarios) setWorkerSettings();
     updateForm();

@@ -1,78 +1,165 @@
 "use strict";
 
-// Guides describe expected outcomes. Only the selected search computes the results.
-const scenarioGuides = {
-  "exp-basic": "Pokreni pretragu. Među šest kandidata očekuje se jedan nalaz, E(x,1).",
-  "exp-nested": "Pokreni pretragu. Među 22 kandidata potraži E(E(x,1),1) i otvori njegovo stablo.",
-  "square-two": "U točkama 0 i 1 izraz x ima iste vrijednosti kao x². Pokreni pretragu pa usporedi s primjerom 06.",
-  "strict-boundary": "Pogreška izraza x iznosi 1. Pri toleranciji 1 prolazi samo konstanta 1. Usporedi s primjerom 07.",
-  "worker-loss": "Odaberi „Prvi korak”, zatim „Zaustavi radnika 1” i „Završi”. Radnik 2 preuzima paket B-001 nakon isteka dodjele.",
-  "square-three": "Srednja točka x = 0,5 otkriva pogrešku 0,25. Sada nijedan kandidat ne prolazi.",
-  "strict-above": "Uz toleranciju 1,00001 prolaze i x i 1. Usporedi s primjerom 04.",
-  "equal-bounds": "Granice su jednake. Obrazac treba zaustaviti pokretanje dok ne promijeniš interval.",
-  "invalid-log": "Logaritam nije definiran pri x = −1. Učitaj preporučene postavke za valjan interval.",
-  "reference-overflow": "Vrijednost exp(710) prelazi raspon konačnih brojeva. Obrazac zaustavlja pokretanje.",
-  "candidate-overflow": "Pri x = 710 izrazi E(x,x) i E(x,1) uzrokuju preljev. U analizi kandidata provjeri oba ishoda.",
-  "duplicate-submission": "Odaberi „Prvi korak”, „Završi” i „Ponovi predaju”. Provjeri ostaju li jedan nalaz i dva dovršena paketa.",
-  "cancel-and-reset": "Odaberi „Prvi korak” i „Otkaži”. Vrati se na pretragu i pokreni novi posao. Provjeri njegovu oznaku.",
-  "no-match": "Za ln(x) uz zadane postavke nijedan od 22 kandidata ne zadovoljava toleranciju.",
-  "large-estimate": "Procjena za 7 operatora i 101 točku. Graf prikazuje mogući broj provjera bez pokretanja pretrage."
+// Keep the lab inputs unchanged. Only the invalid examples need a second interval.
+const scenarioCorrections = {
+  "equal-bounds": {field: "to", value: 2},
+  "invalid-log": {field: "from", value: 0.5},
+  "reference-overflow": {field: "to", value: 709.5}
 };
+
+function buildScenarios(labCases, logPreset, includeEstimate) {
+  const cases = [...labCases, {
+    id: "no-match", number: "14",
+    input: {reference: "ln(x)", ...logPreset},
+    execution: {workers: 2, batch_size: 3}
+  }];
+  const examples = cases.map(example => {
+    const correction = scenarioCorrections[example.id];
+    const recommended = {...example.input};
+    if (correction) recommended[correction.field] = correction.value;
+    return {...example, correction, recommended};
+  });
+  if (includeEstimate) {
+    examples.push({
+      id: "large-estimate", number: "15",
+      estimate: {operators: 7, points: 101, batch_size: 500}
+    });
+  }
+  return examples;
+}
+
+// The same function can have different presets for different teaching goals.
+function scenarioState(example, input, execution) {
+  if (example.estimate) return "estimate";
+  if (input.reference !== example.input.reference || !execution) return "inactive";
+  if (execution.workers !== example.execution.workers ||
+      execution.batch_size !== example.execution.batch_size) return "custom";
+  const matches = values => Object.keys(values).every(key => input[key] === values[key]);
+  if (matches(example.input)) return "original";
+  return matches(example.recommended) ? "corrected" : "custom";
+}
 
 function mountScenarios(loadSearch, showWorkEstimate) {
   const byId = id => document.getElementById(id);
   const menu = byId("scenario");
   const button = byId("load-scenario");
   const state = byId("scenario-state");
-  const examples = [...offlineScenarios, {
-    id: "no-match", number: "14", title: "Pretraga bez nalaza",
-    input: {reference: "ln(x)", ...referenceFunctions.get("ln(x)").preset},
-    execution: {workers: 2, batch_size: 3}
-  }];
-  if (showWorkEstimate) {
-    examples.push({
-      id: "large-estimate", number: "15", title: "Velika pretraga · procjena",
-      estimate: {operators: 7, points: 101, batch_size: 500}
-    });
-  }
-  if (!loadSearch) byId("scenario-controls").hidden = true;
-  const placeholder = new Option("Odaberi primjer…", "", true, true);
-  placeholder.disabled = true;
-  menu.add(placeholder);
-  for (const example of examples) menu.add(new Option(example.number + " · " + example.title, example.id));
+  const guide = byId("scenario-guide");
+  const preview = byId("scenario-settings");
+  const action = byId("apply-scenario-preset");
+  const examples = buildScenarios(offlineScenarios, referenceFunctions.get("ln(x)").preset, showWorkEstimate);
+  const selected = () => examples.find(item => item.id === menu.value);
+  const decimal = value => ui.decimal(value).replace(/^-/, "−");
+  let loaded = false;
 
-  function preview() {
-    const example = examples.find(item => item.id === menu.value);
-    const guide = byId("scenario-guide");
-    state.textContent = "";
+  if (!loadSearch) byId("scenario-controls").hidden = true;
+  const placeholder = new Option("", "", true, true);
+  ui.bind(placeholder, () => ui.t("chooseExample"));
+  menu.add(placeholder);
+  for (const example of examples) {
+    const option = new Option("", example.id);
+    ui.bind(option, () => example.number + " · " + ui.t("example." + example.id));
+    menu.add(option);
+  }
+
+  function showSettings({recommended, execution}) {
+    const {reference, from, to, points, operators, tolerance} = recommended;
+    byId("suggested-reference").textContent = reference;
+    byId("suggested-interval").textContent = decimal(from) + " ≤ x ≤ " + decimal(to);
+    byId("suggested-points").textContent = points;
+    byId("suggested-operators").textContent = operators;
+    byId("suggested-tolerance").textContent = ui.decimal(tolerance);
+    byId("suggested-workers").textContent = execution.workers;
+    byId("suggested-batch").textContent = execution.batch_size;
+  }
+
+  function draw() {
+    const example = selected();
+    const status = loaded ? currentState(example) : "preview";
+    if (status === "inactive") return reset();
+    byId("function-preset").hidden = loaded;
+    byId("scenario-preset").hidden = !loaded;
+    preview.hidden = !example?.recommended;
     button.disabled = !example;
-    button.textContent = example?.estimate ? "Otvori graf" : "Učitaj primjer";
-    if (!example) {
-      guide.textContent = "Istraži uzorkovanje, toleranciju, ispad radnika i ponovljenu predaju paketa.";
+    button.textContent = ui.t(example?.estimate ? "openChart" : "loadExample");
+    state.textContent = "";
+    if (!example || example.estimate) {
+      guide.textContent = ui.t(example ? "guide." + example.id : "exampleIntro");
       return;
     }
-    const {input, execution, estimate} = example;
-    const decimal = value => String(value).replace(".", ",").replace(/^-/, "−");
-    guide.textContent = estimate ? scenarioGuides[menu.value] :
-      input.reference + " · [" + decimal(input.from) + ", " + decimal(input.to) + "] · " +
-      "Broj točaka " + input.points + " · Radnici " + execution.workers + " · Veličina paketa " + execution.batch_size;
+    showSettings(example);
+    if (!loaded) {
+      state.textContent = ui.t("previewSettings");
+      guide.textContent = ui.t((example.correction ? "preview." : "guide.") + example.id);
+      return;
+    }
+
+    const original = status === "original";
+    const needsFix = original && example.correction;
+    const custom = status === "custom";
+    state.textContent = ui.t(original ? "exampleLoaded" : custom ? "custom" : "exampleCorrected");
+    if (!original) button.textContent = ui.t("restoreExample");
+    byId("scenario-source").textContent = ui.t(custom || needsFix ? "exampleNumber" : "presetNumber", example.number);
+    action.hidden = !needsFix && !custom;
+    byId("edit-scenario-preset").hidden = !action.hidden;
+    if (custom) {
+      action.textContent = ui.t("restoreRecommendation");
+      guide.textContent = ui.t("settingsChanged", example.number);
+    } else if (needsFix) {
+      const {field, value} = example.correction;
+      action.textContent = ui.t("correctEndpoint", ui.t(field), decimal(value));
+      guide.textContent = ui.t("guide." + example.id, decimal(value));
+    } else {
+      guide.textContent = ui.t((original ? "guide." : "corrected.") + example.id);
+    }
   }
 
-  menu.addEventListener("change", preview);
+  // Read only to compare against the preset. The form still owns validation and job creation.
+  function currentState(example) {
+    const input = {reference: byId("reference").value.trim()};
+    for (const key of ["from", "to", "points", "operators", "tolerance"]) {
+      input[key] = parseDecimal(byId(key).value);
+    }
+    const execution = byId("execution").value === "simulation" ? {
+      workers: Number(byId("sim-pool").value), batch_size: Number(byId("sim-size").value)
+    } : null;
+    return scenarioState(example, input, execution);
+  }
+
+  function reset() {
+    loaded = false;
+    menu.selectedIndex = 0;
+    draw();
+  }
+
+  // The form calls clear on edits. Drop the old outcome, but retain the example
+  // so its settings can be restored while the same function and mode are in use.
+  function clear() {
+    if (loaded) draw();
+  }
+
+  menu.addEventListener("change", () => {
+    loaded = false;
+    draw();
+  });
   button.addEventListener("click", () => {
-    const example = examples.find(item => item.id === menu.value);
+    const example = selected();
     if (example.estimate) return showWorkEstimate(example.estimate);
     loadSearch(example);
-    state.textContent = "Primjer je učitan";
-    byId("scenario-guide").textContent = scenarioGuides[menu.value];
+    loaded = true;
+    draw();
   });
-
-  function clear() {
-    if (!menu.value) return;
-    menu.selectedIndex = 0;
-    preview();
-  }
-
-  preview();
+  action.addEventListener("click", () => {
+    const example = selected();
+    loadSearch({input: example.recommended, execution: example.execution});
+    draw();
+    byId(example.correction?.field || "from").focus();
+  });
+  byId("edit-scenario-preset").addEventListener("click", () => byId("from").select());
+  byId("settings").addEventListener("reset", reset);
+  ui.onChange(draw);
+  draw();
   return {clear};
 }
+
+if (typeof module !== "undefined") module.exports = {buildScenarios, scenarioState};

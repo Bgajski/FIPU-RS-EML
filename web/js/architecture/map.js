@@ -35,10 +35,10 @@ function drawArchitectureMap(items) {
   }
 
   const planned = items[0].planned;
-  link(nodes[0], "M150 110 H224", planned ? "HTTP" : "stanje", 187, 100);
+  link(nodes[0], "M150 110 H224", planned ? "HTTP" : ui.t("statusLabel"), 187, 100);
   const storage = items[2];
-  const labels = {accepted: "potvrda", duplicate: "bez upisa", idle: "potvrde"};
-  link(nodes[2], "M310 151 V210", planned ? "lokalno" : labels[storage.tone], 349, 185, storage.tone);
+  const labels = {accepted: ui.t("receipt"), duplicate: ui.t("noWrite"), idle: ui.t("receipts")};
+  link(nodes[2], "M310 151 V210", planned ? ui.t("localLink") : labels[storage.tone], 349, 185, storage.tone);
   for (const [i, node] of nodes.entries()) {
     if (i < 3) continue;
     const start = center.y + (node.y - center.y) * 0.19;

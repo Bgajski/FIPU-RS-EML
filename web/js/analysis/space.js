@@ -24,9 +24,9 @@ function updateSpace(rows, index, size, enabled) {
   const queue = Number(byId("space-queue").value);
   const model = rows.map(row => estimateSpace(row, size, workers, queue));
   const selected = model[index];
-  byId("space-limit").textContent = "Najviše " + index + " operatora E";
+  byId("space-limit").textContent = ui.t("atMost", index);
   for (const field of ["all", "active", "one", "depth"]) {
-    byId("space-" + field).textContent = selected[field].toLocaleString("hr-HR");
+    byId("space-" + field).textContent = selected[field].toLocaleString(ui.locale);
   }
   return model;
 }

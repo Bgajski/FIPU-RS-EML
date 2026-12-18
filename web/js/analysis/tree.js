@@ -97,21 +97,20 @@ function drawExpressionTree(tree, x) {
   const result = localEngine.evaluate(tree, x);
 
   let calculation =
-    "Vrijednost lista je " + formatNumber(result.value) + ".";
+    ui.t("leafValue", formatNumber(result.value));
 
   if (tree.left) {
     const a = localEngine.evaluate(tree.left, x);
     const b = localEngine.evaluate(tree.right, x);
 
     if (a.reason || b.reason) {
-      calculation = "Podstablo nema konačnu vrijednost.";
+      calculation = ui.t("invalidSubtree");
     } else if (b.value <= 0) {
       calculation =
-        "ln(" + formatNumber(b.value) +
-        ") nije definiran u skupu realnih brojeva.";
+        ui.t("undefinedLog", formatNumber(b.value));
     } else if (result.reason) {
       calculation =
-        "Vrijednost prelazi raspon konačnih brojeva.";
+        ui.t("valueOverflow");
     } else {
       calculation =
         "exp(" + formatNumber(a.value) +
@@ -125,8 +124,6 @@ function drawExpressionTree(tree, x) {
 
   svg.setAttribute(
     "aria-label",
-    "Stablo izraza " + tree.expression +
-    " za x = " + formatNumber(x) +
-    ". " + calculation
+    ui.t("treeLabel", tree.expression, formatNumber(x), calculation)
   );
 }

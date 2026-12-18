@@ -19,14 +19,14 @@ function drawSampleTable(rows, selectPoint) {
     const tr = body.insertRow();
     const button = document.createElement("button");
     button.type = "button";
-    button.title = String(point.x).replace(".", ",");
+    button.title = ui.decimal(point.x);
     button.textContent = distinct ? labels[index] : button.title;
     button.addEventListener("click", () => selectPoint(index));
     tr.insertCell().append(button);
     for (const number of [point.reference, point.value, point.error]) {
       const cell = tr.insertCell();
       cell.textContent = formatNumber(number);
-      cell.title = number === null ? "Nema konačne vrijednosti" : String(number).replace(".", ",");
+      cell.title = number === null ? ui.t("noFiniteValue") : ui.decimal(number);
       if (number === null) cell.className = "missing";
     }
   });

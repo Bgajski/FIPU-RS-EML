@@ -8,6 +8,10 @@ function setupBenchmarkSeries() {
   const rows = benchmarkRows([[10000, 8000, 12000], [4000, 6000, 5000], [25000, 21000, 20000]]);
   showTimes(demo, rows, input);
   prepareCsv(demo, input, rows);
+  ui.onChange(() => {
+    showTimes(demo, rows, input);
+    refreshMeasurements?.();
+  });
 
   const picker = document.getElementById("series-file");
   const reset = document.getElementById("series-clear");

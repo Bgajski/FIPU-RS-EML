@@ -1,37 +1,42 @@
 "use strict";
 
+const viewText = typeof module === "undefined" ? ui : require("../i18n/language.js");
+
 function architecturePlan(count) {
   const workers = Array.from({length: count}, (_, i) => ({
-    name: "Radnik " + (i + 1), detail: "Provjera izraza"
+    name: viewText.t("workerLabel") + (i + 1), detail: viewText.t("evaluating")
   }));
   return [
-    {name: "Preglednik", detail: "Web sučelje", planned: true},
-    {name: "Koordinator", detail: "FastAPI"},
-    {name: "SQLite", detail: "Planirana pohrana"},
+    {name: viewText.t("browser"), detail: viewText.t("webUi"), planned: true},
+    {name: viewText.t("coordinator"), detail: "FastAPI"},
+    {name: "SQLite", detail: viewText.t("plannedStorage")},
     ...workers
   ];
 }
 
 function architectureNodes(job) {
-  const states = {queued: "Na čekanju", running: "U tijeku", completed: "Dovršeno", cancelled: "Otkazano"};
+  const states = {
+    queued: viewText.t("queued"), running: viewText.t("running"),
+    completed: viewText.t("completed"), cancelled: viewText.t("cancelled")
+  };
   const workers = job.workers.map((worker, i) => {
     const busy = worker.online && worker.batch_id;
-    const progress = job.historical ? "Pokušaj " + worker.attempt :
-      "Provjereno " + worker.inspected + " / " + worker.size;
+    const progress = job.historical ? viewText.t("attemptNumber") + worker.attempt :
+      viewText.t("checkedLabel") + worker.inspected + " / " + worker.size;
     return {
-      name: "Radnik " + (i + 1),
+      name: viewText.t("workerLabel") + (i + 1),
       tone: !worker.online ? "offline" : busy ? "active" : "idle",
       batch: busy || "",
-      detail: !worker.online ? "Zaustavljen" : busy ? progress : "Slobodan"
+      detail: !worker.online ? viewText.t("offline") : busy ? progress : viewText.t("idle")
     };
   });
   const last = job.events.at(-1);
   const receipt = last?.type === "duplicate" ? "duplicate" :
     last?.type === "completed" && last.tick === job.tick ? "accepted" : "idle";
   return [
-    {name: "Preglednik", detail: job.job_id},
-    {name: "Koordinator", detail: job.paused ? "Pauzirano" : states[job.status]},
-    {name: "Memorija", tone: receipt, detail: "Paketi " + job.completed_batches + " / " + job.total_batches},
+    {name: viewText.t("browser"), detail: job.job_id},
+    {name: viewText.t("coordinator"), detail: job.paused ? viewText.t("paused") : states[job.status]},
+    {name: viewText.t("memory"), tone: receipt, detail: viewText.t("batchCountLabel") + job.completed_batches + " / " + job.total_batches},
     ...workers
   ];
 }
@@ -69,7 +74,7 @@ function mountArchitecture(client) {
       for (const batch of job.batches) picker.add(new Option(batch.batch_id, batch.batch_id));
     }
     byId("controls").hidden = job.status !== "running";
-    byId("toggle").textContent = job.paused ? "Nastavi automatski" : "Pauziraj";
+    byId("toggle").textContent = job.paused ? viewText.t("resume") : viewText.t("pause");
     byId("stop").disabled = job.workers.length < 2 || !job.workers[0].batch_id;
     if (job.replay) picker.value = job.replay.batch_id;
     latest = job;
@@ -79,11 +84,11 @@ function mountArchitecture(client) {
   function display(job) {
     visible = job;
     drawStorage(job);
-    byId("mode").textContent = job.historical ? "Simulacija · pregled dnevnika" : "Simulacija u pregledniku";
-    byId("summary").textContent = job.job_id + " · " + job.input.reference + " · Korak " + job.tick +
-      " · Potvrđeni kandidati " + job.completed_candidates + " / " + job.total_candidates +
-      " · Nalazi " + (job.historical ? job.match_count : job.matches.length);
-    byId("legend").textContent = "Plava crta vodi do radnika s aktivnim paketom. Potvrde su u memoriji preglednika.";
+    byId("mode").textContent = job.historical ? viewText.t("logReview") : viewText.t("browserSimulation");
+    byId("summary").textContent = job.job_id + " · " + job.input.reference + viewText.t("stepLabel") + job.tick +
+      viewText.t("confirmedLabel") + job.completed_candidates + " / " + job.total_candidates +
+      viewText.t("matchLabel") + (job.historical ? job.match_count : job.matches.length);
+    byId("legend").textContent = viewText.t("liveLegend");
 
     drawTrace(job);
   }
@@ -108,6 +113,15 @@ function mountArchitecture(client) {
   byId("summary").setAttribute("role", "status");
   document.getElementById("sim-options").addEventListener("change", () => {
     if (!client.current()) drawPlan();
+  });
+  viewText.onChange(() => {
+    if (!visible) return drawPlan();
+    byId("toggle").textContent = latest.paused ? viewText.t("resume") : viewText.t("pause");
+    // The operator may be reviewing an earlier event.
+    const log = byId("path").closest(".arch-scroll");
+    const scrollTop = log.scrollTop;
+    display(visible);
+    log.scrollTop = scrollTop;
   });
   client.subscribe(draw);
   drawPlan();

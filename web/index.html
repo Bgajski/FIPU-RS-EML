@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pretraga EML izraza</title>
+  <title data-i18n="title">Pretraga EML izraza</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="lib/katex/katex.min.css">
   <link rel="stylesheet" href="css/style.css">
@@ -13,6 +13,9 @@
   <link rel="stylesheet" href="css/performance.css">
   <link rel="stylesheet" href="css/catalog.css">
   <link rel="stylesheet" href="css/search-guidance.css">
+  <link rel="stylesheet" href="css/language.css">
+  <script defer src="js/i18n/messages.js"></script>
+  <script defer src="js/i18n/language.js"></script>
   <script defer src="lib/katex/katex.min.js"></script>
   <script defer src="js/catalog/data.js"></script>
   <script defer src="js/search-input.js"></script>
@@ -52,38 +55,44 @@
 </head>
 <body>
   <header>
-    <h1>Pretraga EML izraza</h1>
-    <nav aria-label="Glavna navigacija">
-      <a href="#search">Pretraga i rezultati</a>
-      <a href="#growth">Rast izraza</a>
-      <a href="#system">Sustav</a>
-      <a href="#architecture">Arhitektura</a>
-      <a href="#benchmarks">Mjerenja</a>
+    <h1 data-i18n="title">Pretraga EML izraza</h1>
+    <nav aria-label="Glavna navigacija" data-i18n-aria-label="mainNav">
+      <a href="#search" data-i18n="search">Pretraga i rezultati</a>
+      <a href="#growth" data-i18n="growth">Rast izraza</a>
+      <a href="#system" data-i18n="system">Sustav</a>
+      <a href="#architecture" data-i18n="architecture">Arhitektura</a>
+      <a href="#benchmarks" data-i18n="benchmarks">Mjerenja</a>
     </nav>
     <div class="identity">
-      <p id="mode">Lokalni izračun</p>
+      <div class="language-tools">
+        <div class="language-choice" role="group" aria-label="Jezik sučelja" data-i18n-aria-label="language">
+          <button type="button" lang="hr" data-language="hr" aria-label="Hrvatski" title="Hrvatski" aria-pressed="true">HR</button>
+          <button type="button" lang="en" data-language="en" aria-label="English" title="English" aria-pressed="false">EN</button>
+        </div>
+        <p id="mode" data-i18n="local">Lokalni izračun</p>
+      </div>
       <div class="logos">
-        <img src="assets/unipu-fipu.png" alt="Sveučilište Jurja Dobrile u Puli i Fakultet informatike u Puli">
+        <img src="assets/unipu-fipu.png" alt="Sveučilište Jurja Dobrile u Puli i Fakultet informatike u Puli" data-i18n-alt="university">
       </div>
     </div>
   </header>
 
   <main>
-    <section id="search" aria-label="Pretraga i rezultati">
+    <section id="search" aria-label="Pretraga i rezultati" data-i18n-aria-label="search">
       <form id="settings" novalidate>
         <div class="heading">
-          <h2>Postavke pretrage</h2>
-          <button type="reset">Vrati postavke</button>
+          <h2 data-i18n="settings">Postavke pretrage</h2>
+          <button type="reset" data-i18n="reset">Vrati postavke</button>
         </div>
-        <fieldset aria-label="Parametri pretrage">
+        <fieldset aria-label="Parametri pretrage" data-i18n-aria-label="parameters">
           <div class="wide" id="reference-picker">
-            <label for="reference-category">Kategorija
+            <label for="reference-category" data-i18n="category">Kategorija
               <select id="reference-category">
-                <option value="">Sve funkcije</option>
+                <option value="" data-i18n="allFunctions">Sve funkcije</option>
               </select>
             </label>
             <div>
-              <label id="reference-label" for="reference-choice">Referentna funkcija</label>
+              <label id="reference-label" for="reference-choice" data-i18n="reference">Referentna funkcija</label>
               <select id="reference-choice" aria-describedby="syntax feedback"></select>
               <input id="reference" name="reference" type="text" value="exp(x)" required hidden
                      list="reference-suggestions" spellcheck="false" autocomplete="off" aria-describedby="syntax feedback">
@@ -91,63 +100,68 @@
             </div>
             <div class="wide reference-line">
               <small id="syntax"></small>
-              <button type="button" class="link-button" id="toggle-reference">Ručni unos</button>
+              <button type="button" class="link-button" id="toggle-reference" data-i18n="manual">Ručni unos</button>
             </div>
-            <div class="wide reference-line">
+            <div class="wide reference-line" id="function-preset">
               <span id="preset-state"></span>
-              <button type="button" class="link-button" id="apply-preset">Učitaj preporučene postavke</button>
-              <button type="button" class="link-button" id="edit-preset">Prilagodi parametre</button>
+              <button type="button" class="link-button" id="apply-preset" data-i18n="loadPreset">Učitaj preporučene postavke</button>
+              <button type="button" class="link-button" id="edit-preset" data-i18n="editPreset">Prilagodi parametre</button>
+            </div>
+            <div class="wide reference-line" id="scenario-preset" hidden>
+              <span id="scenario-source"></span>
+              <button type="button" class="link-button" id="apply-scenario-preset" aria-describedby="scenario-settings scenario-guide"></button>
+              <button type="button" class="link-button" id="edit-scenario-preset" data-i18n="editPreset">Prilagodi parametre</button>
             </div>
           </div>
           <p>
-            <label for="from">Od</label>
+            <label for="from" data-i18n="from">Od</label>
             <input id="from" name="from" aria-describedby="feedback" type="text" inputmode="decimal" value="-1" required>
           </p>
           <p>
-            <label for="to">Do</label>
+            <label for="to" data-i18n="to">Do</label>
             <input id="to" name="to" aria-describedby="feedback" type="text" inputmode="decimal" value="1" required>
           </p>
           <div class="count-field">
-            <label for="points">Broj točaka <span id="point-range"></span></label>
+            <label for="points" data-i18n="pointCount">Broj točaka <span id="point-range"></span></label>
             <div class="count-control">
-              <button type="button" data-step="-1" aria-label="Smanji broj točaka">−</button>
+              <button type="button" data-step="-1" aria-label="Smanji broj točaka" data-i18n-aria-label="fewerPoints">−</button>
               <input id="points" name="points" type="number" min="2" max="101" step="1" value="5"
                      aria-describedby="point-range feedback" required>
-              <button type="button" data-step="1" aria-label="Povećaj broj točaka">+</button>
+              <button type="button" data-step="1" aria-label="Povećaj broj točaka" data-i18n-aria-label="morePoints">+</button>
             </div>
           </div>
           <div class="count-field">
-            <label for="operators">Najviše operatora <span id="operator-range"></span></label>
+            <label for="operators" data-i18n="operatorLimit">Najviše operatora <span id="operator-range"></span></label>
             <div class="count-control">
-              <button type="button" data-step="-1" aria-label="Smanji broj operatora">−</button>
+              <button type="button" data-step="-1" aria-label="Smanji broj operatora" data-i18n-aria-label="fewerOperators">−</button>
               <input id="operators" name="operators" type="number" min="0" max="2" step="1" value="1"
                      aria-describedby="operator-range feedback" required>
-              <button type="button" data-step="1" aria-label="Povećaj broj operatora">+</button>
+              <button type="button" data-step="1" aria-label="Povećaj broj operatora" data-i18n-aria-label="moreOperators">+</button>
             </div>
           </div>
           <p class="wide">
-            <label for="tolerance">Tolerancija</label>
+            <label for="tolerance" data-i18n="tolerance">Tolerancija</label>
             <input id="tolerance" name="tolerance" aria-describedby="feedback" type="text" inputmode="decimal" value="0,000001" required>
           </p>
-          <label class="wide execution-choice">Način rada
+          <label class="wide execution-choice" data-i18n="execution">Način rada
             <select id="execution" name="execution">
-              <option value="simulation">Simulacija radnika</option>
-              <option value="local">Lokalni izračun</option>
+              <option value="simulation" data-i18n="simulation">Simulacija radnika</option>
+              <option value="local" data-i18n="local">Lokalni izračun</option>
             </select>
           </label>
         </fieldset>
         <div class="run-actions">
-          <button type="submit" disabled>Pokreni pretragu</button>
-          <button type="button" id="step-start" hidden>Korak po korak</button>
+          <button type="submit" disabled data-i18n="run">Pokreni pretragu</button>
+          <button type="button" id="step-start" hidden data-i18n="steps">Korak po korak</button>
         </div>
-        <p id="sim-instructions"><a href="#system" id="sim-summary"></a><br>Prvi korak otvara Sustav nakon preuzimanja paketa.</p>
-        <noscript>Za pokretanje pretrage uključi JavaScript.</noscript>
+        <p id="sim-instructions" data-i18n="stepIntro"><a href="#system" id="sim-summary"></a><br>Prvi korak otvara Sustav nakon preuzimanja paketa.</p>
+        <noscript data-i18n="noScript">Za pokretanje pretrage uključi JavaScript.</noscript>
       </form>
 
       <section aria-labelledby="function-title">
         <div class="heading">
-          <h2 id="function-title">Prikaz funkcije</h2>
-          <span id="status" role="status">Spremno</span>
+          <h2 id="function-title" data-i18n="functionView">Prikaz funkcije</h2>
+          <span id="status" role="status" data-i18n="ready">Spremno</span>
         </div>
         <div class="formula-panel">
           <p id="reference-formula">f(x) = exp(x)</p>
@@ -158,50 +172,59 @@
           <button type="button" id="repair-count" class="link-button" hidden></button>
         </div>
         <p id="search-advice" role="status"></p>
-        <h3>Točke uzorka <span id="sample-count"></span></h3>
+        <h3 data-i18n="samples">Točke uzorka <span id="sample-count"></span></h3>
         <ol class="sample-points" id="samples"></ol>
         <fieldset id="scenario-controls" aria-labelledby="scenario-label">
           <div class="wide scenario-heading">
-            <label for="scenario" id="scenario-label">Demonstracijski primjeri</label>
+            <label for="scenario" id="scenario-label" data-i18n="examples">Demonstracijski primjeri</label>
             <span id="scenario-state" role="status"></span>
           </div>
-          <select id="scenario" aria-describedby="scenario-guide"></select>
-          <button type="button" id="load-scenario">Učitaj primjer</button>
+          <select id="scenario" aria-describedby="scenario-settings scenario-guide"></select>
+          <button type="button" id="load-scenario" data-i18n="loadExample">Učitaj primjer</button>
+          <dl id="scenario-settings" class="wide" hidden>
+            <div><dt data-i18n="recommendedExample">Preporuka</dt><dd id="suggested-reference"></dd></div>
+            <div><dt data-i18n="suggestedInterval">Interval</dt><dd id="suggested-interval"></dd></div>
+            <div><dt data-i18n="pointsShort">Točke</dt><dd id="suggested-points"></dd></div>
+            <div><dt data-i18n="operatorCap">Najviše E</dt><dd id="suggested-operators"></dd></div>
+            <div><dt data-i18n="tolerance">Tolerancija</dt><dd id="suggested-tolerance"></dd></div>
+            <div><dt data-i18n="workers">Radnici</dt><dd id="suggested-workers"></dd></div>
+            <div><dt data-i18n="batchSize">Veličina paketa</dt><dd id="suggested-batch"></dd></div>
+          </dl>
           <p id="scenario-guide" class="wide" aria-live="polite"></p>
         </fieldset>
         <section id="results" aria-labelledby="results-title">
           <div class="result-heading">
-            <h3 id="results-title">Prihvaćeni izrazi</h3>
+            <h3 id="results-title" data-i18n="results">Prihvaćeni izrazi</h3>
             <span id="summary"></span>
           </div>
-          <progress id="progress" max="1" value="0" hidden aria-label="Udio obrađenih kandidata"></progress>
+          <progress id="progress" max="1" value="0" hidden aria-label="Udio obrađenih kandidata" data-i18n-aria-label="processed"></progress>
           <div id="matches" aria-live="polite"></div>
-          <a id="open-system" href="#system" hidden>Prati radnike i pakete →</a>
+          <a id="open-system" href="#system" hidden data-i18n="follow">Prati radnike i pakete →</a>
         </section>
-        <button id="open-analysis" type="button" class="link-button" hidden>Svi kandidati ↓</button>
-        <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
+        <button id="open-analysis" type="button" class="link-button" hidden data-i18n="openAnalysis">Svi kandidati ↓</button>
+        <p class="note" data-i18n="disclaimer">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
       </section>
       <section id="analysis" class="wide" hidden aria-labelledby="analysis-title">
         <div class="analysis-title">
-          <h2 id="analysis-title" tabindex="-1">Analiza kandidata</h2>
-          <button type="button" class="link-button" id="back-to-form">Povratak na postavke ↑</button>
+          <h2 id="analysis-title" tabindex="-1" data-i18n="analysis">Analiza kandidata</h2>
+          <button type="button" class="link-button" id="back-to-form" data-i18n="back">Povratak na postavke ↑</button>
         </div>
         <div id="step-controls" hidden>
           <div role="status">
             <strong id="step-counter"></strong>
             <p id="step-progress"></p>
           </div>
-          <button type="button" id="next-step">Sljedeći kandidat</button>
-          <button type="button" id="finish-steps">Dovrši pretragu</button>
-          <button type="button" id="cancel-steps" class="link-button">Prekini</button>
+          <button type="button" id="next-step" data-i18n="nextCandidate">Sljedeći kandidat</button>
+          <button type="button" id="finish-steps" data-i18n="finishSearch">Dovrši pretragu</button>
+          <button type="button" id="cancel-steps" class="link-button" data-i18n="stop">Prekini</button>
         </div>
         <p id="step-result" hidden role="status" tabindex="-1"></p>
         <div class="analysis-grid">
           <section aria-labelledby="candidate-heading">
-            <h3 id="candidate-heading">Svi kandidati <span id="candidate-count"></span></h3>
+            <h3 id="candidate-heading" data-i18n="allCandidates">Svi kandidati <span id="candidate-count"></span></h3>
             <div class="scroll-table" id="candidate-list">
               <table>
-                <thead><tr><th>Paket</th><th>Izraz</th><th>Ishod</th></tr></thead>
+                <thead><tr><th data-i18n="batch">Paket</th><th data-i18n="expression">Izraz</th><th data-i18n="outcome">Ishod</th></tr></thead>
                 <tbody id="candidate-rows"></tbody>
               </table>
             </div>
@@ -209,7 +232,7 @@
           <section class="candidate-detail" aria-labelledby="selected-expression">
             <div class="candidate-title">
               <h3 id="selected-expression"></h3>
-              <label for="point-picker">Točka x <select id="point-picker"></select></label>
+              <label for="point-picker" data-i18n="sample">Točka x <select id="point-picker"></select></label>
             </div>
             <figure class="tree">
               <svg id="expression-tree" viewBox="0 0 520 200" role="img"></svg>
@@ -218,65 +241,65 @@
             <p id="verdict" aria-live="polite"></p>
           </section>
           <section id="values" aria-labelledby="sample-title">
-            <h3 id="sample-title">Vrijednosti po točkama</h3>
+            <h3 id="sample-title" data-i18n="pointValues">Vrijednosti po točkama</h3>
             <div class="scroll-table" id="sample-list">
               <table>
-                <thead><tr><th>Točka x</th><th>Referenca</th><th>Kandidat</th><th title="Apsolutna pogreška">Aps. pogreška</th></tr></thead>
+                <thead><tr><th data-i18n="sample">Točka x</th><th data-i18n="target">Referenca</th><th data-i18n="candidate">Kandidat</th><th title="Apsolutna pogreška" data-i18n-title="absoluteError" data-i18n="absError">Aps. pogreška</th></tr></thead>
                 <tbody id="point-rows"></tbody>
               </table>
             </div>
-            <p class="analysis-hint">Odabirom točke mijenjaš stablo i graf. Crtica označava da nema konačne vrijednosti.</p>
+            <p class="analysis-hint" data-i18n="selectPoint">Odabirom točke mijenjaš stablo i graf. Crtica označava da nema konačne vrijednosti.</p>
           </section>
           <section aria-labelledby="plot-title" id="comparison">
             <div class="candidate-title">
-              <h3 id="plot-title">Usporedba</h3>
-              <div class="plot-switch" role="group" aria-label="Prikaz na grafu">
-                <button type="button" aria-pressed="true" id="value-plot">Vrijednosti</button>
-                <button type="button" aria-pressed="false" id="error-plot">Pogreške</button>
+              <h3 id="plot-title" data-i18n="comparison">Usporedba</h3>
+              <div class="plot-switch" role="group" aria-label="Prikaz na grafu" data-i18n-aria-label="chartView">
+                <button type="button" aria-pressed="true" id="value-plot" data-i18n="values">Vrijednosti</button>
+                <button type="button" aria-pressed="false" id="error-plot" data-i18n="errors">Pogreške</button>
               </div>
             </div>
             <div class="plot-legend">
-              <span id="first-series">Referentna funkcija</span>
-              <span id="second-series">Kandidat</span>
+              <span id="first-series" data-i18n="reference">Referentna funkcija</span>
+              <span id="second-series" data-i18n="candidate">Kandidat</span>
             </div>
             <svg id="comparison-plot" viewBox="0 0 600 225" role="img"></svg>
-            <p id="plot-note" class="analysis-hint">Crte povezuju samo uzorkovane točke.</p>
+            <p id="plot-note" class="analysis-hint" data-i18n="lines">Crte povezuju samo uzorkovane točke.</p>
           </section>
         </div>
       </section>
     </section>
     <section id="growth" aria-labelledby="growth-title">
       <div class="heading">
-        <h2 id="growth-title">Rast izraza i složenost</h2>
-        <span>Teorijski izračun</span>
+        <h2 id="growth-title" data-i18n="complexity">Rast izraza i složenost</h2>
+        <span data-i18n="theory">Teorijski izračun</span>
       </div>
-      <p class="growth-intro">Odaberi granicu k na grafu ili u tablici. Stupac „Do k” uključuje sve jednostavnije izraze.</p>
+      <p class="growth-intro" data-i18n="growthIntro">Odaberi granicu k na grafu ili u tablici. Stupac „Do k” uključuje sve jednostavnije izraze.</p>
       <div class="study-tools" id="growth-options">
-        <label>Prikaz
+        <label data-i18n="view">Prikaz
           <select class="analysis-select" id="growth-view">
-            <option value="total">Broj kandidata</option>
-            <option value="work">Vremenska složenost</option>
-            <option value="space">Prostorna složenost</option>
+            <option value="total" data-i18n="count">Broj kandidata</option>
+            <option value="work" data-i18n="timeComplexity">Vremenska složenost</option>
+            <option value="space" data-i18n="spaceComplexity">Prostorna složenost</option>
           </select>
         </label>
         <div class="study-tools" id="space-settings" hidden>
-          <label>Radnici n
+          <label data-i18n="workerN">Radnici n
             <select class="analysis-select" id="space-workers">
               <option>1</option><option>2</option><option selected>3</option>
             </select>
           </label>
-          <label>Spremni paketi q
+          <label data-i18n="queueQ">Spremni paketi q
             <select class="analysis-select" id="space-queue">
               <option>0</option><option>1</option><option selected>2</option><option>5</option><option>10</option>
             </select>
           </label>
         </div>
-        <label id="work-settings">Broj točaka m
+        <label id="work-settings" data-i18n="pointM">Broj točaka m
           <select class="analysis-select" id="growth-points">
             <option>5</option><option selected>100</option><option>101</option>
           </select>
         </label>
-        <label>Veličina paketa B
+        <label data-i18n="batchB">Veličina paketa B
           <select class="analysis-select" id="growth-size">
             <option>1</option><option>3</option><option>50</option><option selected>500</option><option>1000</option>
           </select>
@@ -285,162 +308,162 @@
       <div class="growth-grid">
         <section>
           <div class="candidate-title">
-            <h3 id="growth-metric">Ukupan broj kandidata</h3>
-            <label for="scale">Ljestvica
+            <h3 id="growth-metric" data-i18n="totalCandidates">Ukupan broj kandidata</h3>
+            <label for="scale" data-i18n="scale">Ljestvica
               <select id="scale" class="analysis-select">
-                <option value="log">Logaritamska</option>
-                <option value="linear">Linearna</option>
+                <option value="log" data-i18n="logarithmic">Logaritamska</option>
+                <option value="linear" data-i18n="linear">Linearna</option>
               </select>
             </label>
           </div>
-          <svg id="growth-chart" role="img" aria-label="Ukupan broj stabala za svaku granicu broja operatora" viewBox="0 0 570 337"></svg>
+          <svg id="growth-chart" role="img" aria-label="Ukupan broj stabala za svaku granicu broja operatora" viewBox="0 0 570 337" data-i18n-aria-label="graphCount"></svg>
           <div class="study-key" id="growth-key"></div>
           <p id="scale-note" class="analysis-hint"></p>
         </section>
         <section>
           <div class="candidate-title">
-            <h3>Oblici i izrazi</h3>
-            <span class="analysis-hint">Cₖ označava broj oblika</span>
+            <h3 data-i18n="shapes">Oblici i izrazi</h3>
+            <span class="analysis-hint" data-i18n="shapesHint">Cₖ označava broj oblika</span>
           </div>
           <table>
-            <thead><tr><th>k</th><th>Cₖ</th><th>Točno k</th><th>Do k</th></tr></thead>
+            <thead><tr><th>k</th><th>Cₖ</th><th data-i18n="exactK">Točno k</th><th data-i18n="upToK">Do k</th></tr></thead>
             <tbody id="growth-counts"></tbody>
           </table>
         </section>
       </div>
       <section id="estimate" aria-live="polite">
-        <div><h3 id="limit-label"></h3><p>Najveći broj provjera u punom prolazu</p></div>
+        <div><h3 id="limit-label"></h3><p data-i18n="maxChecks">Najveći broj provjera u punom prolazu</p></div>
         <strong id="check-count"></strong>
       </section>
       <section id="space-details" aria-live="polite" hidden>
         <div class="space-head">
           <h3 id="space-limit"></h3>
-          <span>Gornje granice broja čvorova · bez mjerenja RAM-a</span>
+          <span data-i18n="nodeBound">Gornje granice broja čvorova · bez mjerenja RAM-a</span>
         </div>
         <dl class="study-facts" id="space-facts">
-          <div><dt>Sva stabla odjednom</dt><dd id="space-all"></dd></div>
-          <div><dt>Radnici i red</dt><dd id="space-active"></dd></div>
-          <div><dt>Jedan paket</dt><dd id="space-one"></dd></div>
-          <div><dt>Najviše razina stabla</dt><dd id="space-depth"></dd></div>
+          <div><dt data-i18n="allAtOnce">Sva stabla odjednom</dt><dd id="space-all"></dd></div>
+          <div><dt data-i18n="workersQueue">Radnici i red</dt><dd id="space-active"></dd></div>
+          <div><dt data-i18n="oneBatch">Jedan paket</dt><dd id="space-one"></dd></div>
+          <div><dt data-i18n="maxDepth">Najviše razina stabla</dt><dd id="space-depth"></dd></div>
         </dl>
-        <p class="study-detail"><b>Postupna obrada</b> · <span id="space-order">O((q + n) · B · (2k + 1))</span>.
+        <p class="study-detail"><b data-i18n="streaming">Postupna obrada</b> · <span id="space-order">O((q + n) · B · (2k + 1))</span><span data-i18n="memoryText">.
           Svaki radnik drži jedan paket. U redu ih čeka još najviše q. Istodobno može biti najviše
-          min(N(k), (q + n) · B) stabala, svako s najviše 2k + 1 čvorova.</p>
+          min(N(k), (q + n) · B) stabala, svako s najviše 2k + 1 čvorova.</span></p>
         <details class="count-rule">
-          <summary>Što još zauzima memoriju?</summary>
-          <p>Za sva stabla bez dijeljenja podstabala granica je O(N(k) · (2k + 1)).
+          <summary data-i18n="memoryTitle">Što još zauzima memoriju?</summary>
+          <p data-i18n="memoryCost">Za sva stabla bez dijeljenja podstabala granica je O(N(k) · (2k + 1)).
             Računanje jednog izraza traži O(h) dodatnih mjesta na stogu, h ≤ k + 1. Radnik s m točaka
             i jednim paketom koristi O(B · (2k + 1) + m + h) ako čuva samo tekući maksimum pogreške.</p>
-          <p>Model broji čvorove stabala u paketima. Generator, evidencija paketa, poruke i rezultati troše
+          <p data-i18n="memoryScope">Model broji čvorove stabala u paketima. Generator, evidencija paketa, poruke i rezultati troše
             dodatnu memoriju. Ušteda ovisi o postupnom generiranju. Sadašnja simulacija priprema sve izraze unaprijed.</p>
         </details>
       </section>
       <div id="work-details">
         <dl class="study-facts" id="work-facts">
-          <div><dt>Kandidati do k</dt><dd id="work-count"></dd></div>
-          <div><dt>Posjeti čvorovima W</dt><dd id="work-visits"></dd></div>
-          <div><dt>Broj paketa</dt><dd id="work-batches"></dd></div>
-          <div><dt>Izrazi u zadnjem paketu</dt><dd id="work-last"></dd></div>
+          <div><dt data-i18n="upToCandidates">Kandidati do k</dt><dd id="work-count"></dd></div>
+          <div><dt data-i18n="nodeVisits">Posjeti čvorovima W</dt><dd id="work-visits"></dd></div>
+          <div><dt data-i18n="batchesCount">Broj paketa</dt><dd id="work-batches"></dd></div>
+          <div><dt data-i18n="lastSize">Izrazi u zadnjem paketu</dt><dd id="work-last"></dd></div>
         </dl>
-        <p class="study-detail"><b>Vrijeme evaluacije</b> · <span id="work-order">O(m · N(k) · (2k + 1))</span>.
+        <p class="study-detail"><b data-i18n="evalTime">Vrijeme evaluacije</b> · <span id="work-order">O(m · N(k) · (2k + 1))</span><span data-i18n="fullPass">.
           U punom prolazu svaki od N(k) izraza provjeravamo na m točaka. Stablo s j operatora ima 2j + 1 čvorova.
-          Nevaljan izraz može otpasti već na prvoj točki.</p>
+          Nevaljan izraz može otpasti već na prvoj točki.</span></p>
       </div>
-      <p class="analysis-hint">Procjena za jedan prolaz bez ponavljanja paketa. Ove postavke vrijede samo za model.
+      <p class="analysis-hint" data-i18n="estimateScope">Procjena za jedan prolaz bez ponavljanja paketa. Ove postavke vrijede samo za model.
         Lokalna pretraga dopušta najviše dva operatora E.</p>
       <details class="count-rule">
-        <summary>Kako računamo broj stabala?</summary>
-        <p>Za točno k operatora imamo <span id="count-formula">Cₖ × 2^(k+1)</span> uređenih stabala. Cₖ je k-ti Catalanov broj. Za svaki od k + 1 listova biramo x ili 1.</p>
-        <p>Q = m · N(k) broji parove izraza i točaka. W je zbroj (2j + 1) · Cⱼ · 2<sup>j+1</sup> za j od 0 do k,
-          pomnožen s m. Pretpostavljamo obilazak oba podstabla i stalan trošak po čvoru.</p>
-        <p>Za najviše jedan E imamo dva samostalna lista i četiri uređena para. To daje šest izraza i najviše 30 provjera na pet točaka. Trajanje se može utvrditi tek mjerenjem.</p>
+        <summary data-i18n="treeCount">Kako računamo broj stabala?</summary>
+        <p><span data-i18n="exactPrefix">Za točno k operatora imamo</span> <span id="count-formula">Cₖ × 2^(k+1)</span> <span data-i18n="exactSuffix">uređenih stabala. Cₖ je k-ti Catalanov broj. Za svaki od k + 1 listova biramo x ili 1.</span></p>
+        <p><span data-i18n="visitsPrefix">Q = m · N(k) broji parove izraza i točaka. W je zbroj (2j + 1) · Cⱼ · 2</span><sup>j+1</sup> <span data-i18n="visitsSuffix">za j od 0 do k,
+          pomnožen s m. Pretpostavljamo obilazak oba podstabla i stalan trošak po čvoru.</span></p>
+        <p data-i18n="simpleCount">Za najviše jedan E imamo dva samostalna lista i četiri uređena para. To daje šest izraza i najviše 30 provjera na pet točaka. Trajanje se može utvrditi tek mjerenjem.</p>
       </details>
     </section>
     <section id="system" aria-labelledby="system-title">
       <div class="system-top">
-        <h2 id="system-title">Sustav</h2>
-        <a href="#search">Pretraga i rezultati ↑</a>
+        <h2 id="system-title" data-i18n="system">Sustav</h2>
+        <a href="#search" data-i18n="goSearch">Pretraga i rezultati ↑</a>
       </div>
-      <p class="system-caption" id="system-mode">Ovdje se prikazuju samo simulirani poslovi. Stvarni koordinator još nije povezan.</p>
+      <p class="system-caption" id="system-mode" data-i18n="systemIntro">Ovdje se prikazuju samo simulirani poslovi. Stvarni koordinator još nije povezan.</p>
       <div class="sim-preset" id="sim-options">
-        <strong>Sljedeći posao</strong>
-        <label>Radnici <select id="sim-pool"><option>1</option><option selected>2</option><option>3</option></select></label>
-        <label>Veličina paketa <select id="sim-size"></select></label>
-        <button type="button" id="sim-defaults">Vrati postavke radnika</button>
+        <strong data-i18n="nextJob">Sljedeći posao</strong>
+        <label data-i18n="workers">Radnici <select id="sim-pool"><option>1</option><option selected>2</option><option>3</option></select></label>
+        <label data-i18n="batchSize">Veličina paketa <select id="sim-size"></select></label>
+        <button type="button" id="sim-defaults" data-i18n="resetWorkers">Vrati postavke radnika</button>
       </div>
       <div id="system-intro">
-        <h3>Pokreni prvi pokus</h3>
-        <p>U <a href="#search">postavkama pretrage</a> odaberi Simulacija radnika i klikni Prvi korak.
-          Zaustavi radnika 1 prije predaje, zatim klikni Završi i prati paket B-001 u dnevniku.</p>
+        <h3 data-i18n="firstTrial">Pokreni prvi pokus</h3>
+        <p><span data-i18n="preposition">U</span> <a href="#search" data-i18n="searchSettings">postavkama pretrage</a> <span data-i18n="trialInstructions">odaberi Simulacija radnika i klikni Prvi korak.
+          Zaustavi radnika 1 prije predaje, zatim klikni Završi i prati paket B-001 u dnevniku.</span></p>
       </div>
       <div id="system-panel" class="sim-view" hidden></div>
       <section id="job-history" class="sim-view" hidden>
-        <div class="sim-log-title"><h3>Poslovi u ovoj kartici preglednika</h3><span>Osvježavanje briše simulirane podatke.</span></div>
+        <div class="sim-log-title"><h3 data-i18n="tabJobs">Poslovi u ovoj kartici preglednika</h3><span data-i18n="reloadWarning">Osvježavanje briše simulirane podatke.</span></div>
         <div class="sim-scroll">
-          <table aria-label="Povijest simuliranih poslova">
-            <thead><tr><th>Posao</th><th>Funkcija</th><th>Radnici</th><th>Stanje</th>
-              <th>Paketi</th><th>Nalazi</th><th>Dnevnik i podaci</th></tr></thead>
+          <table aria-label="Povijest simuliranih poslova" data-i18n-aria-label="jobHistory">
+            <thead><tr><th data-i18n="job">Posao</th><th data-i18n="function">Funkcija</th><th data-i18n="workers">Radnici</th><th data-i18n="state">Stanje</th>
+              <th data-i18n="batches">Paketi</th><th data-i18n="matches">Nalazi</th><th data-i18n="logData">Dnevnik i podaci</th></tr></thead>
             <tbody id="job-rows"></tbody>
           </table>
         </div>
       </section>
-      <p class="note">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
+      <p class="note" data-i18n="disclaimer">Nulta pogreška na uzorku ne dokazuje da su funkcije jednake na cijelom intervalu.</p>
     </section>
     <section id="architecture" aria-labelledby="architecture-title">
       <div class="sim-heading">
-        <h2 id="architecture-title">Arhitektura sustava</h2>
-        <span class="sim-tag" id="arch-mode">Plan sustava</span>
+        <h2 id="architecture-title" data-i18n="systemArchitecture">Arhitektura sustava</h2>
+        <span class="sim-tag" id="arch-mode" data-i18n="plan">Plan sustava</span>
       </div>
-      <p class="arch-summary" id="arch-summary">Za praćenje paketa u pretrazi odaberi Simulacija radnika i klikni Prvi korak.</p>
+      <p class="arch-summary" id="arch-summary" data-i18n="trackGuide">Za praćenje paketa u pretrazi odaberi Simulacija radnika i klikni Prvi korak.</p>
       <div class="arch-toolbar">
         <div class="sim-buttons" id="arch-controls" hidden>
-          <button type="button" id="arch-step">Korak</button>
-          <button type="button" id="arch-toggle" class="secondary">Nastavi automatski</button>
-          <button type="button" id="arch-finish" class="secondary">Završi</button>
-          <button type="button" id="arch-stop" class="danger">Zaustavi radnika 1</button>
-          <button type="button" id="arch-cancel" class="danger">Otkaži</button>
+          <button type="button" id="arch-step" data-i18n="tick">Korak</button>
+          <button type="button" id="arch-toggle" class="secondary" data-i18n="resume">Nastavi automatski</button>
+          <button type="button" id="arch-finish" class="secondary" data-i18n="finish">Završi</button>
+          <button type="button" id="arch-stop" class="danger" data-i18n="stopWorker">Zaustavi radnika 1</button>
+          <button type="button" id="arch-cancel" class="danger" data-i18n="cancel">Otkaži</button>
         </div>
-        <button type="button" id="arch-repeat" hidden>Ponovi predaju</button>
-        <a href="#search">Otvori pretragu</a>
-        <a href="#system">Otvori sustav</a>
+        <button type="button" id="arch-repeat" hidden data-i18n="replay">Ponovi predaju</button>
+        <a href="#search" data-i18n="openSearch">Otvori pretragu</a>
+        <a href="#system" data-i18n="openSystem">Otvori sustav</a>
       </div>
-      <section id="arch-playback" hidden aria-label="Pregled dovršenog ili otkazanog posla">
+      <section id="arch-playback" hidden aria-label="Pregled dovršenog ili otkazanog posla" data-i18n-aria-label="finishedJob">
         <div class="sim-buttons">
-          <button type="button" id="arch-play">Reproduciraj</button>
-          <button type="button" id="arch-prev" class="secondary">Prethodni</button>
-          <label for="arch-event">Događaj</label>
+          <button type="button" id="arch-play" data-i18n="play">Reproduciraj</button>
+          <button type="button" id="arch-prev" class="secondary" data-i18n="previous">Prethodni</button>
+          <label for="arch-event" data-i18n="event">Događaj</label>
           <select id="arch-event"></select>
-          <button type="button" id="arch-next" class="secondary">Sljedeći</button>
-          <button type="button" id="arch-end" class="secondary">Na kraj</button>
+          <button type="button" id="arch-next" class="secondary" data-i18n="next">Sljedeći</button>
+          <button type="button" id="arch-end" class="secondary" data-i18n="jumpEnd">Na kraj</button>
         </div>
-        <input type="range" min="1" step="1" id="arch-position" aria-label="Položaj u dnevniku">
+        <input type="range" min="1" step="1" id="arch-position" aria-label="Položaj u dnevniku" data-i18n-aria-label="position">
       </section>
       <div class="arch-layout">
         <div class="arch-figure">
-          <svg id="arch-map" viewBox="0 0 660 300" role="img" aria-label="Veze između komponenti"></svg>
-          <p id="arch-legend">Isprekidane crte prikazuju planirane veze između komponenti.</p>
+          <svg id="arch-map" viewBox="0 0 660 300" role="img" aria-label="Veze između komponenti" data-i18n-aria-label="links"></svg>
+          <p id="arch-legend" data-i18n="plannedLinks">Isprekidane crte prikazuju planirane veze između komponenti.</p>
         </div>
         <section id="arch-roles" aria-labelledby="roles-title">
-          <h3 id="roles-title">Tko s kim komunicira?</h3>
+          <h3 id="roles-title" data-i18n="connections">Tko s kim komunicira?</h3>
           <dl>
-            <dt>Preglednik</dt>
-            <dd>Koordinatoru šalje postavke i od njega traži napredak pretrage.</dd>
-            <dt>Radnici</dt>
-            <dd>Traže slobodan paket, provjeravaju kandidate i vraćaju rezultat koordinatoru.</dd>
-            <dt>Koordinator</dt>
-            <dd>Generira kandidate i dodjeljuje pakete. Jedini pristupa bazi SQLite.</dd>
+            <dt data-i18n="browser">Preglednik</dt>
+            <dd data-i18n="browserRole">Koordinatoru šalje postavke i od njega traži napredak pretrage.</dd>
+            <dt data-i18n="workers">Radnici</dt>
+            <dd data-i18n="workersRole">Traže slobodan paket, provjeravaju kandidate i vraćaju rezultat koordinatoru.</dd>
+            <dt data-i18n="coordinator">Koordinator</dt>
+            <dd data-i18n="coordinatorRole">Generira kandidate i dodjeljuje pakete. Jedini pristupa bazi SQLite.</dd>
           </dl>
         </section>
         <section id="arch-track" hidden aria-labelledby="track-title">
           <div class="arch-track-head">
-            <h3 id="track-title">Put paketa</h3>
-            <label for="arch-batch">Paket</label>
+            <h3 id="track-title" data-i18n="batchPath">Put paketa</h3>
+            <label for="arch-batch" data-i18n="batch">Paket</label>
             <select id="arch-batch"></select>
           </div>
           <p id="arch-batch-state"></p>
           <div class="arch-scroll">
-            <table aria-label="Događaji odabranog paketa">
-              <thead><tr><th>Korak</th><th>Radnik</th><th>Pokušaj</th><th>Događaj</th></tr></thead>
+            <table aria-label="Događaji odabranog paketa" data-i18n-aria-label="batchEvents">
+              <thead><tr><th data-i18n="tick">Korak</th><th data-i18n="worker">Radnik</th><th data-i18n="attempt">Pokušaj</th><th data-i18n="event">Događaj</th></tr></thead>
               <tbody id="arch-path"></tbody>
             </table>
           </div>
@@ -449,84 +472,84 @@
       <p id="arch-explain" hidden></p>
       <section id="arch-storage" hidden aria-labelledby="storage-title">
         <div>
-          <h3 id="storage-title">Provjera ponovljene predaje</h3>
+          <h3 id="storage-title" data-i18n="replayCheck">Provjera ponovljene predaje</h3>
           <p id="arch-outcome" role="status"></p>
-          <p>U simulaciji koordinator pamti prihvaćenu predaju. U SQLiteu bi nalaze i dovršetak paketa
+          <p data-i18n="replayExplanation">U simulaciji koordinator pamti prihvaćenu predaju. U SQLiteu bi nalaze i dovršetak paketa
             trebalo spremiti u istoj transakciji.</p>
         </div>
-        <table aria-label="Usporedba brojača u memoriji" id="arch-counts">
-          <thead><tr><th>Brojač</th><th>Prije</th><th>Poslije</th><th>Promjena</th></tr></thead>
+        <table aria-label="Usporedba brojača u memoriji" id="arch-counts" data-i18n-aria-label="counterComparison">
+          <thead><tr><th data-i18n="counter">Brojač</th><th data-i18n="before">Prije</th><th data-i18n="after">Poslije</th><th data-i18n="delta">Promjena</th></tr></thead>
           <tbody id="arch-difference"></tbody>
         </table>
       </section>
-      <p id="arch-no-match" hidden>Nema nalaza. Ponovljena predaja traži paket s barem jednim nalazom.</p>
-      <p class="arch-foot">U planiranom sustavu preglednik i radnici šalju HTTP zahtjeve koordinatoru.
+      <p id="arch-no-match" hidden data-i18n="noMatchedBatch">Nema nalaza. Ponovljena predaja traži paket s barem jednim nalazom.</p>
+      <p class="arch-foot" data-i18n="plannedHttp">U planiranom sustavu preglednik i radnici šalju HTTP zahtjeve koordinatoru.
         Podatke razmjenjuju u formatu JSON. Koordinator lokalno pristupa bazi.</p>
     </section>
 
     <section id="benchmarks" aria-labelledby="benchmark-title">
       <div class="sim-heading">
-        <h2 id="benchmark-title">Mjerenja</h2>
-        <span class="sim-tag" id="study-tag">Samo stvarna pokretanja</span>
+        <h2 id="benchmark-title" data-i18n="benchmarks">Mjerenja</h2>
+        <span class="sim-tag" id="study-tag" data-i18n="realOnly">Samo stvarna pokretanja</span>
       </div>
-      <div class="plot-switch" id="study-tabs" role="group" aria-label="Prikaz mjerenja">
-        <button type="button" aria-pressed="true" data-panel="study-real" data-tag="Samo stvarna pokretanja">Stvarna mjerenja</button>
-        <button type="button" aria-pressed="false" data-panel="study-simulation" data-tag="Simulacija u pregledniku">Usporedba radnika</button>
-        <button type="button" aria-pressed="false" data-panel="study-demo" data-tag="Izmišljena trajanja za vježbu">Računski primjer</button>
+      <div class="plot-switch" id="study-tabs" role="group" aria-label="Prikaz mjerenja" data-i18n-aria-label="benchmarkView">
+        <button type="button" aria-pressed="true" data-panel="study-real" data-tag="Samo stvarna pokretanja" data-i18n-data-tag="realOnly" data-i18n="real">Stvarna mjerenja</button>
+        <button type="button" aria-pressed="false" data-panel="study-simulation" data-tag="Simulacija u pregledniku" data-i18n-data-tag="browserSimulation" data-i18n="workerComparison">Usporedba radnika</button>
+        <button type="button" aria-pressed="false" data-panel="study-demo" data-tag="Izmišljena trajanja za vježbu" data-i18n-data-tag="fictional" data-i18n="workedExample">Računski primjer</button>
       </div>
       <div id="study-real">
         <div class="sim-buttons series-actions">
-          <input type="file" id="series-file" accept=".json,application/json" hidden aria-label="Datoteka s devet mjerenja">
-          <button type="button" id="series-open">Učitaj JSON koordinatora</button>
-          <button type="button" class="series-export secondary" disabled>Izvezi CSV</button>
-          <button type="button" id="series-clear" class="secondary">Očisti prikaz</button>
+          <input type="file" id="series-file" accept=".json,application/json" hidden aria-label="Datoteka s devet mjerenja" data-i18n-aria-label="nineRecords">
+          <button type="button" id="series-open" data-i18n="importJson">Učitaj JSON koordinatora</button>
+          <button type="button" class="series-export secondary" disabled data-i18n="exportCsv">Izvezi CSV</button>
+          <button type="button" id="series-clear" class="secondary" data-i18n="clear">Očisti prikaz</button>
         </div>
-        <p id="benchmark-status" role="status">Još nema mjerenja.</p>
+        <p id="benchmark-status" role="status" data-i18n="empty">Još nema mjerenja.</p>
         <p class="series-settings" id="benchmark-settings"></p>
         <section class="sim-view measurement-table" id="benchmark-plan">
-          <h3>Trajanje pretrage u milisekundama</h3>
-          <table aria-label="Tri ponavljanja za svaki broj radnika">
-            <thead><tr><th>Radnici</th><th>1. pokretanje</th><th>2. pokretanje</th><th>3. pokretanje</th>
-              <th>Medijan T<sub>n</sub></th><th>Ubrzanje S<sub>n</sub></th></tr></thead>
+          <h3 data-i18n="milliseconds">Trajanje pretrage u milisekundama</h3>
+          <table aria-label="Tri ponavljanja za svaki broj radnika" data-i18n-aria-label="repeats">
+            <thead><tr><th data-i18n="workers">Radnici</th><th data-i18n="runOne">1. pokretanje</th><th data-i18n="runTwo">2. pokretanje</th><th data-i18n="runThree">3. pokretanje</th>
+              <th data-i18n="medianT">Medijan T<sub>n</sub></th><th data-i18n="speedupS">Ubrzanje S<sub>n</sub></th></tr></thead>
             <tbody id="benchmark-rows"></tbody>
           </table>
         </section>
         <div class="series-plots sim-view"></div>
-        <p class="sim-hint">Učitaj jedan JSON niz s devet zapisa do 1 MiB. Osvježavanje briše prikaz. Provjeri podrijetlo datoteke i nalaze u dnevniku koordinatora.</p>
+        <p class="sim-hint" data-i18n="fileHint">Učitaj jedan JSON niz s devet zapisa do 1 MiB. Osvježavanje briše prikaz. Provjeri podrijetlo datoteke i nalaze u dnevniku koordinatora.</p>
         <details class="count-rule">
-          <summary>Koji oblik podataka očekuje preglednik?</summary>
-          <p>Za svaku kombinaciju workers (1–3) i repetition (1–3) unesi jedan zapis. Obavezna polja su
+          <summary data-i18n="formatTitle">Koji oblik podataka očekuje preglednik?</summary>
+          <p data-i18n="runFormat">Za svaku kombinaciju workers (1–3) i repetition (1–3) unesi jedan zapis. Obavezna polja su
             elapsed_ms, machine_id, source = "coordinator", simulated = false, failure_injected = false,
             status = "completed" i input. Ako postoji job_id, mora biti jedinstven u svih devet zapisa.</p>
-          <p>Objekt input sadrži reference, from, to, points, operators, tolerance i batch_size.
+          <p data-i18n="inputFormat">Objekt input sadrži reference, from, to, points, operators, tolerance i batch_size.
             Ovaj prikaz prihvaća do 10 operatora i između 2 i 10.001 točke. JSON iz kartice Sustav pripada simulaciji.</p>
         </details>
         <div class="sim-grid benchmark-notes">
           <section>
-            <h3>Što ostaje jednako?</h3>
-            <p>Na istom računalu bez namjernih ispada zadrži funkciju, interval, točke, toleranciju,
+            <h3 data-i18n="fixed">Što ostaje jednako?</h3>
+            <p data-i18n="fixedText">Na istom računalu bez namjernih ispada zadrži funkciju, interval, točke, toleranciju,
               najveći broj operatora i veličinu paketa. Mijenja se samo broj radnika.</p>
           </section>
           <section>
-            <h3>Što mjeri koordinator?</h3>
-            <p>Monotoni sat pokreće se neposredno prije generiranja prvog kandidata i zaustavlja nakon
+            <h3 data-i18n="timed">Što mjeri koordinator?</h3>
+            <p data-i18n="timedText">Monotoni sat pokreće se neposredno prije generiranja prvog kandidata i zaustavlja nakon
               objedinjavanja i pohrane rezultata. Uključeni su dodjela, prijenos, čekanje i računanje.</p>
           </section>
         </div>
-        <p class="note">Ubrzanje S<sub>n</sub> = T<sub>1</sub> / T<sub>n</sub>. Vrijednost ispod 1 znači usporavanje.</p>
-        <p class="sim-hint">Teorijski broj kandidata prikazan je zasebno na kartici <a href="#growth">Rast izraza</a>.</p>
+        <p class="note"><span data-i18n="speedupS">Ubrzanje S</span><sub>n</sub> = T<sub>1</sub> / T<sub>n</sub><span data-i18n="slowdownNote">. Vrijednost ispod 1 znači usporavanje.</span></p>
+        <p class="sim-hint" data-i18n="countLink">Teorijski broj kandidata prikazan je zasebno na kartici <a href="#growth" data-i18n="growth">Rast izraza</a>.</p>
       </div>
-      <section id="study-demo" hidden aria-label="Računski primjer">
+      <section id="study-demo" hidden aria-label="Računski primjer" data-i18n-aria-label="workedExample">
         <div class="sim-buttons example-export">
-          <p class="study-alert">Izmišljeni podaci za provjeru izračuna. Ova vremena ne opisuju performanse projekta.</p>
-          <button type="button" class="series-export secondary">Izvezi primjer u CSV</button>
+          <p class="study-alert" data-i18n="exampleNote">Izmišljeni podaci za provjeru izračuna. Ova vremena ne opisuju performanse projekta.</p>
+          <button type="button" class="series-export secondary" data-i18n="exportExample">Izvezi primjer u CSV</button>
         </div>
         <p class="series-settings"></p>
         <section class="sim-view measurement-table" id="example-plan">
-          <h3>Računski primjer u milisekundama</h3>
-          <table aria-label="Tri ponavljanja za svaki broj radnika">
-            <thead><tr><th>Radnici</th><th>1. pokretanje</th><th>2. pokretanje</th><th>3. pokretanje</th>
-              <th>Medijan T<sub>n</sub></th><th>Ubrzanje S<sub>n</sub></th></tr></thead>
+          <h3 data-i18n="exampleTable">Računski primjer u milisekundama</h3>
+          <table aria-label="Tri ponavljanja za svaki broj radnika" data-i18n-aria-label="repeats">
+            <thead><tr><th data-i18n="workers">Radnici</th><th data-i18n="runOne">1. pokretanje</th><th data-i18n="runTwo">2. pokretanje</th><th data-i18n="runThree">3. pokretanje</th>
+              <th data-i18n="medianT">Medijan T<sub>n</sub></th><th data-i18n="speedupS">Ubrzanje S<sub>n</sub></th></tr></thead>
             <tbody id="example-rows"></tbody>
           </table>
         </section>
@@ -535,39 +558,39 @@
       <template id="plot-template">
         <div class="study-pair result-plots">
           <section>
-            <h3>Trajanje pretrage</h3>
+            <h3 data-i18n="duration">Trajanje pretrage</h3>
             <svg class="duration-chart" role="img" viewBox="0 0 510 300"></svg>
-            <div class="study-key"><span class="dot">Pokretanja 1, 2 i 3</span><span>Medijan</span></div>
+            <div class="study-key"><span class="dot" data-i18n="threeRuns">Pokretanja 1, 2 i 3</span><span data-i18n="median">Medijan</span></div>
           </section>
           <section>
-            <h3>Ubrzanje prema jednom radniku</h3>
+            <h3 data-i18n="relativeSpeedup">Ubrzanje prema jednom radniku</h3>
             <svg class="speedup-chart" role="img" viewBox="0 0 510 300"></svg>
             <div class="study-key">
-              <span>Omjer T₁ / Tₙ</span>
-              <span class="dashed" style="--color:#687b89">Idealno</span>
-              <span class="dotted" style="--color:#995315">Amdahl</span>
+              <span data-i18n="ratio">Omjer T₁ / Tₙ</span>
+              <span class="dashed" style="--color:#687b89" data-i18n="ideal">Idealno</span>
+              <span class="dotted" style="--color:#995315" data-i18n="amdahl">Amdahl</span>
             </div>
           </section>
         </div>
         <section class="model-section">
           <div class="model-tools">
-            <h3>Usporedba s modelom</h3>
-            <label>Pretpostavljeni serijski udio
-              <input class="serial-share" type="range" min="0" max="100" step="1" value="20" aria-label="Serijski udio u postocima">
+            <h3 data-i18n="modelComparison">Usporedba s modelom</h3>
+            <label data-i18n="serialShare">Pretpostavljeni serijski udio
+              <input class="serial-share" type="range" min="0" max="100" step="1" value="20" aria-label="Serijski udio u postocima" data-i18n-aria-label="serialPercent">
               <output class="share-label"></output>
             </label>
           </div>
           <p class="series-size"></p>
-          <table aria-label="Teorijsko ubrzanje, omjer medijana i propusnost">
-            <thead><tr><th>Radnici</th><th>Idealno</th><th>Amdahl</th><th>Omjer medijana</th><th>Kandidati/s</th></tr></thead>
+          <table aria-label="Teorijsko ubrzanje, omjer medijana i propusnost" data-i18n-aria-label="performanceTable">
+            <thead><tr><th data-i18n="workers">Radnici</th><th data-i18n="ideal">Idealno</th><th data-i18n="amdahl">Amdahl</th><th data-i18n="medianRatio">Omjer medijana</th><th data-i18n="perSecond">Kandidati/s</th></tr></thead>
             <tbody class="model-rows"></tbody>
           </table>
           <p class="third-worker"></p>
           <details class="count-rule">
-            <summary>Što klizač mijenja?</summary>
-            <p>Ako se udio s izvodi serijski, preostali dio ravnomjerno dijelimo na n radnika. Model daje
+            <summary data-i18n="sliderTitle">Što klizač mijenja?</summary>
+            <p data-i18n="sliderText">Ako se udio s izvodi serijski, preostali dio ravnomjerno dijelimo na n radnika. Model daje
               1 / (s + (1 − s) / n). Klizač mijenja samo tu pretpostavku. Uz idealnu podjelu vrijedi Sₙ = n.</p>
-            <p>Tri točke slijeva nadesno prikazuju pokretanja iste pretrage u sekundama. Medijan je srednje od tri
+            <p data-i18n="chartGuide">Tri točke slijeva nadesno prikazuju pokretanja iste pretrage u sekundama. Medijan je srednje od tri
               poredana trajanja. Propusnost dobivamo dijeljenjem teorijskog broja kandidata s medijanom u sekundama.
               Vrijedi za potpunu pretragu. Rano odbacivanje smanjuje broj provjera pojedinih točaka.</p>
           </details>
@@ -575,13 +598,13 @@
       </template>
       <section id="study-simulation" class="sim-view" hidden aria-labelledby="trial-title">
         <div class="study-tools" id="trial-settings">
-          <label>Primjer
+          <label data-i18n="example">Primjer
             <select id="trial-case" class="analysis-select">
-              <option value="1">01 · exp(x) · do 1 E</option>
-              <option value="2">02 · exp(exp(x)) · do 2 E</option>
+              <option value="1" data-i18n="caseOne">01 · exp(x) · do 1 E</option>
+              <option value="2" data-i18n="caseTwo">02 · exp(exp(x)) · do 2 E</option>
             </select>
           </label>
-          <label>Veličina paketa
+          <label data-i18n="batchSize">Veličina paketa
             <select id="trial-size" class="analysis-select">
               <option>1</option><option>2</option><option selected>3</option><option>6</option>
             </select>
@@ -590,27 +613,27 @@
         </div>
         <div class="study-pair" id="trial-result">
           <section>
-            <h3 id="trial-title">Udio potvrđenih kandidata</h3>
+            <h3 id="trial-title" data-i18n="share">Udio potvrđenih kandidata</h3>
             <svg id="trial-chart" role="img" viewBox="0 0 565 308"></svg>
             <div class="study-key">
-              <span>1 radnik</span><span class="dashed" style="--color:#a35818">2 radnika</span>
-              <span class="dotted" style="--color:#06715d">3 radnika</span>
+              <span data-i18n="oneWorker">1 radnik</span><span class="dashed" style="--color:#a35818" data-i18n="twoWorkers">2 radnika</span>
+              <span class="dotted" style="--color:#06715d" data-i18n="threeWorkers">3 radnika</span>
             </div>
           </section>
           <section>
-            <h3>Raspodjela dovršenih paketa</h3>
-            <table aria-label="Paketi i koraci simulacije">
-              <thead><tr><th>Radnici</th><th>Paketi po radniku</th><th>Koraci</th></tr></thead>
+            <h3 data-i18n="distribution">Raspodjela dovršenih paketa</h3>
+            <table aria-label="Paketi i koraci simulacije" data-i18n-aria-label="simulationTable">
+              <thead><tr><th data-i18n="workers">Radnici</th><th data-i18n="perWorker">Paketi po radniku</th><th data-i18n="ticks">Koraci</th></tr></thead>
               <tbody id="trial-rows"></tbody>
             </table>
             <p class="study-detail" id="trial-explain"></p>
             <p class="study-detail" id="trial-match"></p>
           </section>
         </div>
-        <p class="study-alert">Simulacija broji korake. Za izračun ubrzanja treba izmjeriti ukupno trajanje na koordinatoru.</p>
-        <p class="sim-hint">Interval [−1, 1] · 5 točaka · tolerancija 0,000001. Svaki radnik u koraku preuzme paket,
+        <p class="study-alert" data-i18n="simulatedTicks">Simulacija broji korake. Za izračun ubrzanja treba izmjeriti ukupno trajanje na koordinatoru.</p>
+        <p class="sim-hint" data-i18n="trialNotes">Interval [−1, 1] · 5 točaka · tolerancija 0,000001. Svaki radnik u koraku preuzme paket,
           provjeri izraz ili preda rezultat. Graf se pomiče pri potvrdi cijelog paketa. Krivulje se mogu preklapati.</p>
-        <p class="sim-hint">Podudaranje na uzorku ne dokazuje jednakost na cijelom intervalu. Ovaj pokus ne mijenja posao u kartici Sustav.</p>
+        <p class="sim-hint" data-i18n="trialScope">Podudaranje na uzorku ne dokazuje jednakost na cijelom intervalu. Ovaj pokus ne mijenja posao u kartici Sustav.</p>
       </section>
     </section>
   </main>

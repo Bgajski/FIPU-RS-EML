@@ -41,20 +41,20 @@ function drawWorkerProgress(svg, series) {
   for (let t = 0; t <= max; t += max <= 20 ? 2 : 5) {
     addSvg(svg, "text", {x: x(t), y: 268, "text-anchor": "middle"}, t);
   }
-  addSvg(svg, "text", {x: 296, y: 296, "text-anchor": "middle"}, "Korak simulacije");
+  addSvg(svg, "text", {x: 296, y: 296, "text-anchor": "middle"}, ui.t("simulationStep"));
   series.forEach(({points, workers, ticks}, i) => {
     const color = ["#00618c", "#a35818", "#06715d"][i];
     let d = "M55 245";
     for (const item of points.slice(1)) d += " H" + x(item.tick) + " V" + y(item.completed);
     const path = addSvg(svg, "path", {d, fill: "none", stroke: color,
       "stroke-width": 3, "stroke-dasharray": ["none", "10 4", "3 4"][i]});
-    addSvg(path, "title", {}, "Radnici " + workers + " · Koraci " + ticks);
+    addSvg(path, "title", {}, ui.t("workerCountLabel") + workers + ui.t("stepsSuffix") + ticks);
     addSvg(svg, "circle", {cx: x(ticks), cy: 37, r: 5, fill: color});
     if (i === 0 || series[i - 1].ticks !== ticks) {
       addSvg(svg, "text", {x: x(ticks), y: 24, "text-anchor": "middle", "font-weight": "bold"}, ticks);
     }
   });
-  svg.setAttribute("aria-label", "Koraci za jednog, dva i tri radnika redom " +
+  svg.setAttribute("aria-label", ui.t("workerSteps") +
     series.map(item => item.ticks).join(", "));
 }
 
@@ -70,10 +70,15 @@ function mountWorkerComparison() {
     if (button.dataset.panel === "study-simulation") refresh();
   }
 
+  let rows;
   function refresh() {
-    const rows = compareWorkers(Number(byId("trial-case").value), Number(byId("trial-size").value));
+    rows = compareWorkers(Number(byId("trial-case").value), Number(byId("trial-size").value));
+    drawComparison();
+  }
+
+  function drawComparison() {
     const first = rows[0];
-    byId("trial-info").textContent = "Kandidati " + first.candidates + " · Paketi " + first.batches;
+    byId("trial-info").textContent = ui.t("candidateLabel") + first.candidates + ui.t("batchLabel") + first.batches;
     const body = byId("trial-rows");
     body.replaceChildren();
     for (const row of rows) {
@@ -82,14 +87,19 @@ function mountWorkerComparison() {
     }
     const equal = rows.every(row => JSON.stringify(row.matches) === JSON.stringify(first.matches));
     byId("trial-match").textContent = equal ?
-      "Isti nalaz u sva tri pokusa · " + first.matches[0].expression + " · Numeričko podudaranje na uzorkovanim točkama." :
-      "Provjeri razlike u nalazima.";
+      ui.t("sameMatch") + first.matches[0].expression + " · " + ui.t("numericalSentence") :
+      ui.t("differentResults");
     byId("trial-explain").textContent = rows[2].counts[2] === 0 ?
-      "Treći radnik nema slobodan paket. Pokušaj smanjiti veličinu paketa ili odaberi veći primjer." :
-      rows[1].ticks === rows[2].ticks ? "Treći radnik dobiva posao, ali oba pokusa završavaju u istom koraku." :
-      "S dva radnika pretraga traje " + rows[1].ticks + " koraka, a s tri radnika " + rows[2].ticks + ".";
+      ui.t("noFreeBatch") :
+      rows[1].ticks === rows[2].ticks ? ui.t("sameStep") :
+      ui.t("compareTicks", rows[1].ticks, rows[2].ticks);
     drawWorkerProgress(byId("trial-chart"), rows);
   }
+  ui.onChange(() => {
+    const active = [...buttons].find(button => button.getAttribute("aria-pressed") === "true");
+    if (active) byId("study-tag").textContent = active.dataset.tag;
+    if (rows) drawComparison();
+  });
   buttons.forEach(button => button.addEventListener("click", () => open(button)));
   byId("trial-settings").addEventListener("change", refresh);
 }

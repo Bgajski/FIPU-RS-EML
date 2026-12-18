@@ -29,8 +29,8 @@ function createComparison(selectPoint) {
     svg.replaceChildren();
     values.setAttribute("aria-pressed", String(!showErrors));
     errors.setAttribute("aria-pressed", String(showErrors));
-    document.getElementById("first-series").textContent = showErrors ? "Apsolutna pogreška" : "Referentna funkcija";
-    document.getElementById("second-series").textContent = showErrors ? "Tolerancija" : "Kandidat";
+    document.getElementById("first-series").textContent = showErrors ? ui.t("absoluteError") : ui.t("reference");
+    document.getElementById("second-series").textContent = showErrors ? ui.t("tolerance") : ui.t("candidate");
     const primary = rows.map(row => showErrors ? row.error : row.reference);
     const secondary = rows.map(row => showErrors ? tolerance : row.value);
     const finite = [...primary, ...secondary].filter(Number.isFinite);
@@ -73,16 +73,16 @@ function createComparison(selectPoint) {
       const area = addSvg(svg, "rect", {x: Math.max(86,xAt(i)-dx/2), y:5,
         width: Math.min(562,xAt(i)+dx/2)-Math.max(86,xAt(i)-dx/2), height:187,
         fill:"transparent", class:"hit-area","data-point":i});
-      addSvg(area, "title", {}, "x = " + formatNumber(row.x) + " · pogreška " + formatNumber(row.error));
+      addSvg(area, "title", {}, "x = " + formatNumber(row.x) + ui.t("errorNote") + formatNumber(row.error));
       area.addEventListener("click", () => selectPoint(i));
     });
     const here = rows[index];
-    const note = showErrors ? "Tolerancija " + formatNumber(tolerance) :
-      "Crte povezuju samo uzorkovane točke.";
+    const note = showErrors ? ui.t("toleranceLabel") + formatNumber(tolerance) :
+      ui.t("lines");
     document.getElementById("plot-note").textContent = "x = " + formatNumber(here.x) +
-      " · pogreška " + formatNumber(here.error) + " · " + note;
-    svg.setAttribute("aria-label", showErrors ? "Apsolutna pogreška i prag tolerancije. Vrijednosti su u tablici." :
-      "Referentna funkcija i kandidat u točkama iz tablice.");
+      ui.t("errorNote") + formatNumber(here.error) + " · " + note;
+    svg.setAttribute("aria-label", showErrors ? ui.t("errorGraph") :
+      ui.t("comparisonGraph"));
   }
   return {draw};
 }

@@ -10,8 +10,8 @@ function durationSeries(rows) {
 }
 
 function chartNumber(value) {
-  if (value !== 0 && (value < 0.001 || value >= 10000)) return value.toExponential(2).replace(".", ",");
-  return Number(value.toPrecision(4)).toLocaleString("hr-HR", {maximumFractionDigits: 7});
+  if (value !== 0 && (value < 0.001 || value >= 10000)) return ui.decimal(value.toExponential(2));
+  return Number(value.toPrecision(4)).toLocaleString(ui.locale, {maximumFractionDigits: 7});
 }
 
 // A common zero baseline and identical worker positions make the two charts comparable.
@@ -27,7 +27,7 @@ function drawWorkerAxes(svg, max, tickCount, unit) {
   }
   addSvg(svg, "text", {x: 72, y: 18}, unit);
   for (const n of [1, 2, 3]) addSvg(svg, "text", {x: x(n), y: 263, "text-anchor": "middle"}, n);
-  addSvg(svg, "text", {x: 282, y: 288, "text-anchor": "middle"}, "Broj radnika");
+  addSvg(svg, "text", {x: 282, y: 288, "text-anchor": "middle"}, ui.t("workerAxis"));
   return {x, y};
 }
 
@@ -36,7 +36,7 @@ function drawDurations(svg, rows) {
   const max = Math.max(...series.flatMap(row => row.seconds));
   const unit = 10 ** Math.floor(Math.log10(max / 5));
   const ceiling = Math.ceil(max / (5 * unit)) * 5 * unit;
-  const {x, y} = drawWorkerAxes(svg, ceiling, 5, "Sekunde");
+  const {x, y} = drawWorkerAxes(svg, ceiling, 5, ui.t("seconds"));
   for (const row of series) {
     const center = x(row.workers);
     addSvg(svg, "rect", {x: center - 48, y: y(row.median), width: 96, height: 242 - y(row.median), fill: "#eaf5fa"});
@@ -45,12 +45,12 @@ function drawDurations(svg, rows) {
     row.seconds.forEach((value, i) => {
       const dot = addSvg(svg, "circle", {cx: center + (i - 1) * 30, cy: y(value), r: 5.5,
         fill: "#a95415", stroke: "white", "stroke-width": 1.4, class: "observation"});
-      addSvg(dot, "title", {}, "Radnici " + row.workers + " · Pokretanje " + (i + 1) +
-        " · " + String(value).replace(".", ",") + " s");
+      addSvg(dot, "title", {}, ui.t("workerCountLabel") + row.workers + ui.t("runLabel") + (i + 1) +
+        " · " + ui.decimal(value) + " s");
     });
   }
-  svg.setAttribute("aria-label", "Medijani u sekundama za 1, 2 i 3 radnika redom " +
-    series.map(row => chartNumber(row.median)).join(" / ") + ". Sva trajanja su u tablici.");
+  svg.setAttribute("aria-label", ui.t("durationSummary",
+    series.map(row => chartNumber(row.median)).join(" / ")));
 }
 
 if (typeof module !== "undefined") module.exports = durationSeries;

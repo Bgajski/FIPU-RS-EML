@@ -78,7 +78,7 @@ function mountPlayback(show) {
   function pause() {
     clearInterval(timer);
     timer = null;
-    play.textContent = "Reproduciraj";
+    play.textContent = ui.t("play");
   }
 
   function updateControls() {
@@ -99,6 +99,21 @@ function mountPlayback(show) {
     show(frame, job.events[index].batch_id);
   }
 
+  function eventTitle(event, i) {
+    const worker = event.worker_id ? ui.t("workerInitial") + event.worker_id.split("-")[1] : "";
+    return [(i + 1) + "/" + job.events.length, ui.t("lowerStep") + event.tick,
+      event.batch_id, worker, ui.t(architectureEvents[event.type])].filter(Boolean).join(" · ");
+  }
+
+  ui.onChange(() => {
+    play.textContent = timer === null ? ui.t("play") : ui.t("pausePlayback");
+    if (!job || byId("playback").hidden) return;
+    job.events.forEach((event, i) => {
+      select.options[i].textContent = eventTitle(event, i);
+    });
+    slider.setAttribute("aria-valuetext", select.options[index].text);
+  });
+
   function load(snapshot) {
     pause();
     job = snapshot;
@@ -107,10 +122,7 @@ function mountPlayback(show) {
     if (!ready) return;
     select.replaceChildren();
     job.events.forEach((event, i) => {
-      const worker = event.worker_id ? "R" + event.worker_id.split("-")[1] : "";
-      const title = [(i + 1) + "/" + job.events.length, "korak " + event.tick,
-        event.batch_id, worker, architectureEvents[event.type]].filter(Boolean).join(" · ");
-      select.add(new Option(title, String(i)));
+      select.add(new Option(eventTitle(event, i), String(i)));
     });
     slider.max = job.events.length;
     index = job.events.length - 1;
@@ -130,7 +142,7 @@ function mountPlayback(show) {
   play.onclick = () => {
     if (timer !== null) return pause();
     if (index === job.events.length - 1) seek(0);
-    play.textContent = "Pauziraj prikaz";
+    play.textContent = ui.t("pausePlayback");
     timer = setInterval(() => seek(index + 1), 1000);
   };
   window.addEventListener("hashchange", () => {
