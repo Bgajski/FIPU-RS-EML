@@ -12,10 +12,12 @@
   <link rel="stylesheet" href="css/architecture.css">
   <link rel="stylesheet" href="css/performance.css">
   <link rel="stylesheet" href="css/catalog.css">
+  <link rel="stylesheet" href="css/search-guidance.css">
   <script defer src="lib/katex/katex.min.js"></script>
   <script defer src="js/catalog/data.js"></script>
   <script defer src="js/search-input.js"></script>
   <script defer src="js/local-engine.js"></script>
+  <script defer src="js/search-rules.js"></script>
   <script defer src="js/services/local-client.js"></script>
   <script defer src="js/services/http-client.js"></script>
   <script defer src="js/analysis/candidates.js"></script>
@@ -33,6 +35,7 @@
   <script defer src="js/simulation/system.js"></script>
   <script defer src="js/catalog/picker.js"></script>
   <script defer src="js/catalog/scenarios.js"></script>
+  <script defer src="js/search-guidance.js"></script>
   <script defer src="js/search-form.js"></script>
   <script defer src="js/benchmarks.js"></script>
   <script defer src="js/architecture/map.js"></script>
@@ -81,9 +84,9 @@
             </label>
             <div>
               <label id="reference-label" for="reference-choice">Referentna funkcija</label>
-              <select id="reference-choice" aria-describedby="syntax"></select>
+              <select id="reference-choice" aria-describedby="syntax feedback"></select>
               <input id="reference" name="reference" type="text" value="exp(x)" required hidden
-                     list="reference-suggestions" spellcheck="false" autocomplete="off" aria-describedby="syntax">
+                     list="reference-suggestions" spellcheck="false" autocomplete="off" aria-describedby="syntax feedback">
               <datalist id="reference-suggestions"></datalist>
             </div>
             <div class="wide reference-line">
@@ -98,23 +101,33 @@
           </div>
           <p>
             <label for="from">Od</label>
-            <input id="from" name="from" type="text" inputmode="decimal" value="-1" required>
+            <input id="from" name="from" aria-describedby="feedback" type="text" inputmode="decimal" value="-1" required>
           </p>
           <p>
             <label for="to">Do</label>
-            <input id="to" name="to" type="text" inputmode="decimal" value="1" required>
+            <input id="to" name="to" aria-describedby="feedback" type="text" inputmode="decimal" value="1" required>
           </p>
-          <p>
-            <label for="points">Broj točaka</label>
-            <input id="points" name="points" type="number" min="2" value="5" required>
-          </p>
-          <p>
-            <label for="operators">Najviše operatora</label>
-            <input id="operators" name="operators" type="number" min="0" value="1" required>
-          </p>
+          <div class="count-field">
+            <label for="points">Broj točaka <span id="point-range"></span></label>
+            <div class="count-control">
+              <button type="button" data-step="-1" aria-label="Smanji broj točaka">−</button>
+              <input id="points" name="points" type="number" min="2" max="101" step="1" value="5"
+                     aria-describedby="point-range feedback" required>
+              <button type="button" data-step="1" aria-label="Povećaj broj točaka">+</button>
+            </div>
+          </div>
+          <div class="count-field">
+            <label for="operators">Najviše operatora <span id="operator-range"></span></label>
+            <div class="count-control">
+              <button type="button" data-step="-1" aria-label="Smanji broj operatora">−</button>
+              <input id="operators" name="operators" type="number" min="0" max="2" step="1" value="1"
+                     aria-describedby="operator-range feedback" required>
+              <button type="button" data-step="1" aria-label="Povećaj broj operatora">+</button>
+            </div>
+          </div>
           <p class="wide">
             <label for="tolerance">Tolerancija</label>
-            <input id="tolerance" name="tolerance" type="text" inputmode="decimal" value="0,000001" required>
+            <input id="tolerance" name="tolerance" aria-describedby="feedback" type="text" inputmode="decimal" value="0,000001" required>
           </p>
           <label class="wide execution-choice">Način rada
             <select id="execution" name="execution">
@@ -123,12 +136,10 @@
             </select>
           </label>
         </fieldset>
-        <p id="feedback" role="alert"></p>
         <div class="run-actions">
           <button type="submit" disabled>Pokreni pretragu</button>
           <button type="button" id="step-start" hidden>Korak po korak</button>
         </div>
-        <p class="help" id="limits"></p>
         <p id="sim-instructions"><a href="#system" id="sim-summary"></a><br>Prvi korak otvara Sustav nakon preuzimanja paketa.</p>
         <noscript>Za pokretanje pretrage uključi JavaScript.</noscript>
       </form>
@@ -142,6 +153,11 @@
           <p id="reference-formula">f(x) = exp(x)</p>
           <p id="definition">E(a, b) = exp(a) − ln(b)</p>
         </div>
+        <div class="search-error">
+          <p id="feedback" role="alert"></p>
+          <button type="button" id="repair-count" class="link-button" hidden></button>
+        </div>
+        <p id="search-advice" role="status"></p>
         <h3>Točke uzorka <span id="sample-count"></span></h3>
         <ol class="sample-points" id="samples"></ol>
         <fieldset id="scenario-controls" aria-labelledby="scenario-label">

@@ -33,7 +33,7 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
   }
   fields.points.max = limits.points;
   fields.operators.max = limits.operators;
-  byId("limits").textContent = "Broj točaka 2–" + limits.points + " · Broj operatora 0–" + limits.operators;
+  const guidance = mountSearchGuidance(form, limits);
 
   function readInput() {
     return {
@@ -45,21 +45,6 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
       tolerance: parseDecimal(fields.tolerance.value),
       batch_size: useSimulation() ? simulation.settings().batch_size : batchSize
     };
-  }
-
-  function explain(result) {
-    const errors = {
-      unsupported_reference: "Odaberi funkciju iz kataloga ili upiši njezin točan zapis.",
-      invalid_bounds: "Unesi dvije konačne granice intervala.",
-      from_must_be_less_than_to: "Donja granica mora biti manja od gornje.",
-      invalid_points: "Broj točaka mora biti cijeli broj od 2 do " + limits.points + ".",
-      invalid_operators: "Broj operatora mora biti cijeli broj od 0 do " + limits.operators + ".",
-      invalid_tolerance: "Tolerancija mora biti pozitivan konačan broj.",
-      indistinct_points: "Promijeni interval ili smanji broj točaka kako bi sve točke bile različite.",
-      undefined_reference: "Neispravna točka x = " + decimal(result.x) + ". " + domainMessages[result.domain],
-      non_finite_reference: "Referentna funkcija nema konačnu vrijednost pri x = " + decimal(result.x) + "."
-    };
-    return errors[result.error] || "";
   }
 
   function drawFormula(name) {
@@ -99,11 +84,11 @@ function mountSearchForm(client, simulation = null, {setWorkerSettings, showWork
     stepStart.textContent = simulated ? "Prvi korak" : "Korak po korak";
     stepResult.hidden = stepControls.hidden = true;
     const input = readInput();
+    const result = planSearch(input, limits, !remote);
+    guidance.draw(input, result);
     picker.describe(input);
-    const result = checkInput(input, limits);
     drawFormula(input.reference);
     drawSamples(result.samples || []);
-    byId("feedback").textContent = explain(result);
     byId("status").textContent = result.error ? "Provjeri unos" : "Spremno";
     byId("summary").textContent = "";
     progress.hidden = true;

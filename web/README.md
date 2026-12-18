@@ -1,4 +1,4 @@
-# EML search | Phase 5
+# EML search | Phase 5.1
 
 A desktop interface for small EML searches and reproducible worker experiments. The simulation runs entirely in one browser tab, with no server, process pool or database. It cannot provide evidence of real speedup or durable storage.
 
@@ -20,7 +20,7 @@ The generator uses ordered trees over x, 1 and E(a,b) = exp(a) − ln(b). Reject
 
 Select a category and a function. Picking a new function applies its interval, sample count, operator limit and tolerance. Adjust any of these fields directly. **Učitaj preporučene postavke** restores just those five fields. **Vrati postavke** resets the form and the simulator to the initial example with two workers and batch size three.
 
-Use **Ručni unos** to type an exact entry. The form trims surrounding whitespace and keeps your current parameters while you type. All names are case-sensitive. Only the following 23 strings are supported. For example, enter `2x` as shown. Internal spaces, alternate spellings and arbitrary expressions are rejected. The input never runs as code.
+Use **Ručni unos** to type an exact entry. The form trims surrounding whitespace and loads the preset when it recognizes a different supported entry. All names are case-sensitive. Only the following 23 strings are supported. For example, enter `2x` as shown. Internal spaces, alternate spellings and arbitrary expressions are rejected. The input never runs as code.
 
 | Category | Accepted reference strings |
 | --- | --- |
@@ -34,7 +34,25 @@ Use **Ručni unos** to type an exact entry. The form trims surrounding whitespac
 
 These choices define the target values only. Candidate trees still use exactly the two leaves and the single EML operator. Some presets have no matching candidate at the selected depth. The trigonometric and `ln(1+x)` examples use small intervals and looser tolerances to illustrate approximate matches.
 
-Every sample must produce a finite value. The logarithm needs a positive argument, the square root needs a nonnegative argument and the reciprocal excludes zero. The tangent check rejects samples with `abs(cos(x)) <= 1e-12` as a numerical safeguard near its poles. Only the sampled points are checked. For example, `1/x` on [−1, 1] permits the two endpoints, while three evenly spaced points include zero and block the search.
+Every sample must produce a finite value. The logarithm needs a positive argument, the square root needs a nonnegative argument and the reciprocal excludes zero. The tangent check rejects samples with `abs(cos(x)) <= 1e-12` as a numerical safeguard near its poles. The interactive form also checks the interval for poles of the reciprocal and tangent.
+
+### Form limits and explanations
+
+The number controls show their current ranges. The minus and plus buttons stop at the ends. Typing outside a range keeps the entry visible, marks the field in red and disables both start buttons. Pressing Enter uses the same validation. **Postavi na …** fixes a count without replacing the other fields. Empty and fractional counts must be corrected. Points range from 2 to 101 because the sample includes the two distinct endpoints and the desktop client caps the workload.
+
+For local and simulated searches the form checks at most 22 trees on at most 101 points. It reuses the candidate evaluator and the strict, unrounded error test. If a candidate can pass, the smallest number of E nodes among those candidates sets the lower bound on the operator limit. This bound depends on the interval, points and tolerance. It describes this finite search only. It says nothing about the algebraic complexity of a function on its full domain.
+
+| Try this | Expected behavior |
+| --- | --- |
+| Pick `exp(exp(x))` with its preset and type 1 in the operator field. | Both start buttons are disabled. The best maximum absolute error with at most one E is about 12.436. Choose **Postavi na 2** to continue. |
+| Pick `exp(x)` or `x` with its preset. | The lower bound becomes 1 or 0 respectively. A higher valid limit is preserved during edits. |
+| Type 1 point, then finish typing 10. | One point is rejected. Ten points are accepted without silently changing the draft. |
+| Try `1/x` on [−1, 1] with two points. | The form blocks the pole at zero even though neither endpoint is zero. It also checks for poles between samples of `tan(x)`. |
+| Compare cases 03 and 06. | Two endpoints can hide an error. The third point reveals an error of 0.25 for `x`. Both examples remain available. |
+
+Amber notes flag a two-point sample, a tolerance that accepts every candidate with finite error, or a search with no match anywhere in the supported range. Such cases can teach why expressions are accepted or rejected. If no candidate passes at any level, there is no useful minimum to enforce and the full 0–2 range remains available.
+
+The form check creates no job, submits no batches and records no measurements. The optional HTTP client and larger search spaces skip candidate enumeration in the browser. The coordinator must validate requests independently. Benchmark imports and the lower-level evaluator retain their sample-based rules.
 
 ### Guided examples
 
@@ -85,7 +103,7 @@ Use the default search above. Press **Prvi korak**, open **Arhitektura**, choose
 
 **Na kraj** returns to the latest state. For a completed job with a match, **Ponovi predaju** sends the original in-memory request again. In the example the coordinator recognizes B-002 as a duplicate. Compare the before and after rows on **Sustav** and the two zero deltas on **Arhitektura**. The two tick-10 events have different meanings. The first accepts B-001 and the second ignores a repeated submission for B-002. **Mjerenja** stays empty.
 
-For cancellation, start another manual job, cancel it and inspect the last event. Already accepted batches retain their counts. In a separate run, set the operator limit to zero with the default reference to produce no matches. Neither case allows resubmission.
+For cancellation, start another manual job, cancel it and inspect the last event. Already accepted batches retain their counts. In a separate run, load case 14 and complete the search without matches. Neither case allows resubmission.
 
 The exported simulation log includes the current expiry tick on a worker stop and the number of matches on each accepted completion. These two fields let playback reconstruct counter history. A refresh clears the browser state.
 
@@ -113,6 +131,7 @@ flowchart TD
 | Module | Responsibility |
 | --- | --- |
 | `data/references.json`, `js/catalog/` | Supported targets, offline data, editable presets and guided examples |
+| `js/search-rules.js`, `js/search-guidance.js` | Interval checks, dynamic count limits, explanations and targeted corrections |
 | `js/search-input.js`, `js/local-engine.js` | Input validation, sample values, tree generation and evaluation |
 | `js/simulation/coordinator.js` | Queue, leases, ownership checks and accepted records |
 | `js/simulation/run.js` | Virtual workers, heartbeats, failure and exact replay |

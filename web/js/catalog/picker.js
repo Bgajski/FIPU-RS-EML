@@ -88,6 +88,17 @@ function mountReferencePicker(form, updateForm) {
     else selectEntry();
   });
   choice.addEventListener("input", selectEntry);
+
+  // Apply defaults only when the text selects a different supported entry.
+  // Never write to the next field on blur while the user is already editing it.
+  let previousSyntax;
+  text.addEventListener("focus", () => { previousSyntax = text.value.trim(); });
+  text.addEventListener("input", () => {
+    const entry = referenceFunctions.get(text.value.trim());
+    if (text.hidden || !entry || entry.syntax === previousSyntax) return;
+    previousSyntax = entry.syntax;
+    writeParameters(entry.preset);
+  });
   toggle.addEventListener("click", () => {
     const manual = text.hidden;
     showManual(manual);

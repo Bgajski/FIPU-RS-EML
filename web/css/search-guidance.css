@@ -1,0 +1,67 @@
+/* Keep both bounds visible and make a fixed operator limit easy to recognize. */
+#settings .count-field { min-width: 0; }
+#settings .count-field label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem;
+  font-size: 1.03rem;
+}
+.count-field label span {
+  color: var(--muted);
+  font-size: .90rem;
+  font-weight: normal;
+  white-space: nowrap;
+}
+.count-control { display: grid; grid-template-columns: 2rem minmax(0, 1fr) 2rem; }
+#settings .count-control input {
+  appearance: textfield;
+  padding-inline: .12rem;
+  min-width: 0;
+  text-align: center;
+  border-radius: 0;
+}
+.count-control input::-webkit-inner-spin-button,
+.count-control input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.count-control button {
+  background: var(--blue-wash);
+  color: var(--blue);
+  border: 1px solid #83858c;
+  border-radius: .3rem 0 0 .3rem;
+  border-right: 0;
+  padding: 0;
+  font-size: 1.31rem;
+}
+.count-control button:last-child {
+  border-radius: 0 .3rem .3rem 0;
+  border-left: 0;
+  border-right: 1px solid #83858c;
+}
+.count-control button:enabled:hover { background: var(--blue); color: white; }
+.count-control button:disabled { background: #f3f4f6; color: #858992; }
+.count-control :focus-visible { z-index: 1; }
+
+#settings [aria-invalid="true"] {
+  border-color: #a42626;
+  box-shadow: inset 0 0 0 1px #a42626;
+  background: #fff4f3;
+  color: #862121;
+  outline-color: #a42626;
+}
+#settings :is(p, .count-field):has([aria-invalid="true"]) label,
+#settings .count-field:has([aria-invalid="true"]) label span { color: #902323; }
+.search-error:has(#feedback:not(:empty)), #search-advice:not(:empty) {
+  margin-top: .75rem;
+  padding: .56rem .72rem;
+  border-left: .22rem solid #a42626;
+  background: #fff4f3;
+  font-size: 1rem;
+}
+.search-error #feedback:not(:empty) { margin-top: 0; color: #862121; }
+.search-error:has(#feedback:not(:empty)) { display: flex; align-items: center; gap: .85rem; }
+#repair-count { flex: none; text-decoration: underline; text-underline-offset: .15em; }
+#search-advice:not(:empty) {
+  border-color: var(--unipu-gold);
+  background: #fcf9ee;
+}
+#search:has(#feedback:not(:empty)) .run-actions button:disabled { background: #eeeef0; color: var(--muted); }

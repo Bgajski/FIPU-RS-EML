@@ -2,7 +2,7 @@
 
 // The local search and its explanations share one generator and evaluator.
 const localEngine = (() => {
-  function generate(limit) {
+  function generateLevels(limit) {
     if (!Number.isInteger(limit) || limit < 0 || limit > 2) throw new RangeError("local_limit");
     const levels = [[{expression: "x"}, {expression: "1"}]];
     for (let count = 1; count <= limit; count++) {
@@ -17,7 +17,29 @@ const localEngine = (() => {
       }
       levels.push(trees);
     }
-    return levels.flat();
+    return levels;
+  }
+
+  function generate(limit) {
+    return generateLevels(limit).flat();
+  }
+
+  // Use the same strict comparison as a real local run. No job or batch is created.
+  function operatorGuide(samples, tolerance, selected, limit) {
+    const levels = generateLevels(limit);
+    let first = null;
+    let best = Infinity;
+    let allPass = true;
+    for (const [count, trees] of levels.entries()) {
+      for (const tree of trees) {
+        const result = inspect(tree, samples, tolerance);
+        if (result.status === "match" && first === null) first = count;
+        if (count > selected || result.maximum === null) continue;
+        best = Math.min(best, result.maximum);
+        if (result.status !== "match") allPass = false;
+      }
+    }
+    return {minimum: first ?? 0, noMatch: first === null, best, allPass};
   }
 
   function evaluate(tree, x) {
@@ -96,7 +118,7 @@ const localEngine = (() => {
     return {advance, advanceBatch, snapshot, analysis, cancel};
   }
 
-  return {generate, evaluate, inspect, createRun};
+  return {generate, evaluate, inspect, operatorGuide, createRun};
 })();
 
 if (typeof module !== "undefined") module.exports = localEngine;
