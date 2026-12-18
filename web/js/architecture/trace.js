@@ -3,7 +3,7 @@
 const traceText = typeof module === "undefined" ? ui : require("../i18n/language.js");
 
 const architectureEvents = {
-  claimed: "claimed", stopped: "stopped", expired: "expired",
+  claimed: "claimed", stopped: "stopped", restored: "workerRestored", expired: "expired",
   reassigned: "reassigned", completed: "finished", duplicate: "duplicateIgnored",
   cancelled: "cancelledEvent"
 };
@@ -51,7 +51,7 @@ function explainAssignment({batch, waiting, events}) {
     return id + traceText.t("stoppedHint", batch.expires);
   }
   if (batch.status === "cancelled") return id + traceText.t("jobCancelled");
-  const expired = events.find(event => event.type === "expired");
+  const expired = events.findLast(event => event.type === "expired");
   if (batch.status === "queued") {
     return id + (expired ? traceText.t("batchExpired") :
       traceText.t("batchReady"));

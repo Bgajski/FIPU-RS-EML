@@ -9,7 +9,7 @@ From the project root run `node --test tests/simulation.test.cjs`. Node.js 24 wa
 | Reference | `exp(x)` | Also try `exp(exp(x))` with two operators |
 | Interval and sample | [−1, 1], five points | Both endpoints included |
 | Tolerance | 0.000001 | Strict upper bound |
-| Workers | 2 | One to three virtual workers for these experiments |
+| Workers | 2 | One to ten virtual workers for these experiments |
 | Batch size | 3 | One to four in the exercise, one to 22 in the model |
 
 ## Walkthrough

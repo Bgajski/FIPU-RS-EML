@@ -13,30 +13,10 @@ function mountSystem(client) {
   const byId = id => document.getElementById(id);
   const target = byId("system-panel");
   const panel = mountSimulationPanel(target, client.actions);
-  const pool = byId("sim-pool");
-  const size = byId("sim-size");
-  const reset = byId("sim-defaults");
+  const setWorkerSettings = mountPoolSettings(client);
   const labels = {running:"running", completed:"completed", cancelled:"cancelled"};
-  for (let i = 1; i <= 22; i++) size.add(new Option(String(i), String(i)));
-  const defaults = client.settings();
 
-  function setWorkerSettings({workers, batch_size} = defaults) {
-    pool.value = String(workers);
-    size.value = String(batch_size);
-    configure();
-  }
-  setWorkerSettings();
-
-  function configure() {
-    client.configure({workers: Number(pool.value), batch_size: Number(size.value)});
-  }
-
-  // Update the model before the change event reaches the search form listener.
-  pool.onchange = size.onchange = configure;
-  reset.onclick = () => {
-    setWorkerSettings();
-    byId("sim-options").dispatchEvent(new Event("change"));
-  };
+  byId("jobs-csv").onclick = () => downloadCsv("EML-jobs.csv", simulationJobsCsv(client.listJobs()));
 
   function drawHistory() {
     const body = byId("job-rows");
@@ -55,7 +35,13 @@ function mountSystem(client) {
       exportButton.textContent = ui.t("downloadJson");
       exportButton.setAttribute("aria-label", ui.t("downloadJob") + job.job_id);
       exportButton.onclick = () => downloadSimulation(job);
-      row.insertCell().append(exportButton);
+      const eventsButton = document.createElement("button");
+      eventsButton.type = "button";
+      eventsButton.className = "link-button job-csv";
+      eventsButton.textContent = ui.t("eventsCsv");
+      eventsButton.setAttribute("aria-label", ui.t("downloadEvents", job.job_id));
+      eventsButton.onclick = () => downloadCsv("EML-" + job.job_id + "-events.csv", simulationEventsCsv(job));
+      row.insertCell().append(exportButton, eventsButton);
     }
   }
 
@@ -67,7 +53,6 @@ function mountSystem(client) {
     if (!job) return;
     byId("system-intro").hidden = true;
     target.hidden = false;
-    pool.disabled = size.disabled = reset.disabled = job.status === "running";
     panel.draw(job);
     drawHistory();
   });

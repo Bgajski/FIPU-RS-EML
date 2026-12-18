@@ -35,7 +35,12 @@
   <script defer src="js/simulation/run.js"></script>
   <script defer src="js/services/simulation-client.js"></script>
   <script defer src="js/simulation/panel.js"></script>
+  <script defer src="js/services/csv.js"></script>
+  <script defer src="js/simulation/exports.js"></script>
+  <script defer src="js/simulation/worker-plan.js"></script>
+  <script defer src="js/simulation/pool-settings.js"></script>
   <script defer src="js/simulation/system.js"></script>
+  <script defer src="js/simulation/worker-controls.js"></script>
   <script defer src="js/catalog/picker.js"></script>
   <script defer src="js/catalog/scenarios.js"></script>
   <script defer src="js/search-guidance.js"></script>
@@ -109,7 +114,7 @@
             </div>
             <div class="wide reference-line" id="scenario-preset" hidden>
               <span id="scenario-source"></span>
-              <button type="button" class="link-button" id="apply-scenario-preset" aria-describedby="scenario-settings scenario-guide"></button>
+              <button type="button" class="link-button" id="apply-scenario-preset" aria-describedby="scenario-settings scenario-worker-plan scenario-guide"></button>
               <button type="button" class="link-button" id="edit-scenario-preset" data-i18n="editPreset">Prilagodi parametre</button>
             </div>
           </div>
@@ -154,7 +159,12 @@
           <button type="submit" disabled data-i18n="run">Pokreni pretragu</button>
           <button type="button" id="step-start" hidden data-i18n="steps">Korak po korak</button>
         </div>
-        <p id="sim-instructions" data-i18n="stepIntro"><a href="#system" id="sim-summary"></a><br>Prvi korak otvara Sustav nakon preuzimanja paketa.</p>
+        <div id="sim-instructions">
+          <a href="#system" id="sim-summary"></a>
+          <div id="search-worker-note"></div>
+          <button type="button" class="link-button" id="use-worker-plan" data-i18n="useWorkerPlan" hidden>Primijeni preporučeni broj radnika</button>
+          <p data-i18n="stepIntro">Prvi korak otvara Sustav nakon preuzimanja paketa.</p>
+        </div>
         <noscript data-i18n="noScript">Za pokretanje pretrage uključi JavaScript.</noscript>
       </form>
 
@@ -179,7 +189,7 @@
             <label for="scenario" id="scenario-label" data-i18n="examples">Demonstracijski primjeri</label>
             <span id="scenario-state" role="status"></span>
           </div>
-          <select id="scenario" aria-describedby="scenario-settings scenario-guide"></select>
+          <select id="scenario" aria-describedby="scenario-settings scenario-worker-plan scenario-guide"></select>
           <button type="button" id="load-scenario" data-i18n="loadExample">Učitaj primjer</button>
           <dl id="scenario-settings" class="wide" hidden>
             <div><dt data-i18n="recommendedExample">Preporuka</dt><dd id="suggested-reference"></dd></div>
@@ -190,6 +200,10 @@
             <div><dt data-i18n="workers">Radnici</dt><dd id="suggested-workers"></dd></div>
             <div><dt data-i18n="batchSize">Veličina paketa</dt><dd id="suggested-batch"></dd></div>
           </dl>
+          <div id="scenario-worker-plan" class="wide" hidden>
+            <span id="scenario-worker-reason"></span>
+            <button type="button" class="link-button" id="compare-preset" data-i18n="comparePreset">Usporedi radnike →</button>
+          </div>
           <p id="scenario-guide" class="wide" aria-live="polite"></p>
         </fieldset>
         <section id="results" aria-labelledby="results-title">
@@ -284,9 +298,7 @@
         </label>
         <div class="study-tools" id="space-settings" hidden>
           <label data-i18n="workerN">Radnici n
-            <select class="analysis-select" id="space-workers">
-              <option>1</option><option>2</option><option selected>3</option>
-            </select>
+            <select class="analysis-select" id="space-workers"></select>
           </label>
           <label data-i18n="queueQ">Spremni paketi q
             <select class="analysis-select" id="space-queue">
@@ -387,18 +399,27 @@
       <p class="system-caption" id="system-mode" data-i18n="systemIntro">Ovdje se prikazuju samo simulirani poslovi. Stvarni koordinator još nije povezan.</p>
       <div class="sim-preset" id="sim-options">
         <strong data-i18n="nextJob">Sljedeći posao</strong>
-        <label data-i18n="workers">Radnici <select id="sim-pool"><option>1</option><option selected>2</option><option>3</option></select></label>
+        <label data-i18n="workers">Radnici <select id="sim-pool"></select></label>
         <label data-i18n="batchSize">Veličina paketa <select id="sim-size"></select></label>
+        <label><input id="pool-auto" type="checkbox" checked><span data-i18n="autoWorkers">Automatski broj radnika</span></label>
         <button type="button" id="sim-defaults" data-i18n="resetWorkers">Vrati postavke radnika</button>
       </div>
+      <div id="pool-advice" role="status">
+        <strong id="worker-estimate"></strong>
+        <span id="worker-reason"></span>
+      </div>
+      <p id="pool-invalid" data-i18n="poolInvalid">Ispravi unos u postavkama pretrage prije pokretanja simulacije.</p>
       <div id="system-intro">
         <h3 data-i18n="firstTrial">Pokreni prvi pokus</h3>
-        <p><span data-i18n="preposition">U</span> <a href="#search" data-i18n="searchSettings">postavkama pretrage</a> <span data-i18n="trialInstructions">odaberi Simulacija radnika i klikni Prvi korak.
-          Zaustavi radnika 1 prije predaje, zatim klikni Završi i prati paket B-001 u dnevniku.</span></p>
+        <p><span data-i18n="preposition">U</span> <a href="#search" data-i18n="searchSettings">postavkama pretrage</a> <span data-i18n="trialInstructions">učitaj primjer 05 i klikni „Prvi korak”. Zaustavi radnika 1 i prati paket B-001 u dnevniku.</span></p>
       </div>
       <div id="system-panel" class="sim-view" hidden></div>
       <section id="job-history" class="sim-view" hidden>
-        <div class="sim-log-title"><h3 data-i18n="tabJobs">Poslovi u ovoj kartici preglednika</h3><span data-i18n="reloadWarning">Osvježavanje briše simulirane podatke.</span></div>
+        <div class="sim-log-title">
+          <h3 data-i18n="tabJobs">Poslovi u ovoj kartici preglednika</h3>
+          <span data-i18n="reloadWarning">Osvježavanje briše simulirane podatke.</span>
+          <button type="button" class="link-button" id="jobs-csv" data-i18n="exportJobs">Izvezi sve poslove u CSV</button>
+        </div>
         <div class="sim-scroll">
           <table aria-label="Povijest simuliranih poslova" data-i18n-aria-label="jobHistory">
             <thead><tr><th data-i18n="job">Posao</th><th data-i18n="function">Funkcija</th><th data-i18n="workers">Radnici</th><th data-i18n="state">Stanje</th>
@@ -440,7 +461,13 @@
       </section>
       <div class="arch-layout">
         <div class="arch-figure">
-          <svg id="arch-map" viewBox="0 0 660 300" role="img" aria-label="Veze između komponenti" data-i18n-aria-label="links"></svg>
+          <div class="arch-capacity" id="arch-capacity">
+            <span class="online" id="arch-online"></span>
+            <span class="working" id="arch-working"></span>
+            <span class="offline" id="arch-offline"></span>
+            <span class="unused" id="arch-unused"></span>
+          </div>
+          <svg id="arch-map" viewBox="0 0 720 410" role="img" aria-label="Veze između komponenti" data-i18n-aria-label="links"></svg>
           <p id="arch-legend" data-i18n="plannedLinks">Isprekidane crte prikazuju planirane veze između komponenti.</p>
         </div>
         <section id="arch-roles" aria-labelledby="roles-title">
@@ -599,40 +626,37 @@
       <section id="study-simulation" class="sim-view" hidden aria-labelledby="trial-title">
         <div class="study-tools" id="trial-settings">
           <label data-i18n="example">Primjer
-            <select id="trial-case" class="analysis-select">
-              <option value="1" data-i18n="caseOne">01 · exp(x) · do 1 E</option>
-              <option value="2" data-i18n="caseTwo">02 · exp(exp(x)) · do 2 E</option>
-            </select>
+            <select id="trial-case" class="analysis-select"></select>
           </label>
           <label data-i18n="batchSize">Veličina paketa
-            <select id="trial-size" class="analysis-select">
-              <option>1</option><option>2</option><option selected>3</option><option>6</option>
-            </select>
+            <select id="trial-size" class="analysis-select"></select>
           </label>
           <strong id="trial-info"></strong>
         </div>
+        <p id="trial-details" class="study-detail"></p>
         <div class="study-pair" id="trial-result">
           <section>
             <h3 id="trial-title" data-i18n="share">Udio potvrđenih kandidata</h3>
             <svg id="trial-chart" role="img" viewBox="0 0 565 308"></svg>
             <div class="study-key">
-              <span data-i18n="oneWorker">1 radnik</span><span class="dashed" style="--color:#a35818" data-i18n="twoWorkers">2 radnika</span>
-              <span class="dotted" style="--color:#06715d" data-i18n="threeWorkers">3 radnika</span>
+              <span id="trial-baseline"></span>
+              <span class="dashed" id="trial-selected" style="--color:#a35818"></span>
             </div>
-          </section>
-          <section>
-            <h3 data-i18n="distribution">Raspodjela dovršenih paketa</h3>
-            <table aria-label="Paketi i koraci simulacije" data-i18n-aria-label="simulationTable">
-              <thead><tr><th data-i18n="workers">Radnici</th><th data-i18n="perWorker">Paketi po radniku</th><th data-i18n="ticks">Koraci</th></tr></thead>
-              <tbody id="trial-rows"></tbody>
-            </table>
+            <p id="trial-winner" role="status"></p>
             <p class="study-detail" id="trial-explain"></p>
             <p class="study-detail" id="trial-match"></p>
           </section>
+          <section>
+            <h3 data-i18n="distribution">Raspodjela dovršenih paketa</h3>
+            <p class="study-detail" id="trial-hint" data-i18n="trialSetting">Odaberi broj radnika u tablici za usporedbu s jednim radnikom.</p>
+            <table aria-label="Paketi i koraci simulacije" data-i18n-aria-label="simulationTable" aria-describedby="trial-hint">
+              <thead><tr><th data-i18n="workers">Radnici</th><th data-i18n="perWorker">Paketi po radniku</th><th data-i18n="ticks">Koraci</th></tr></thead>
+              <tbody id="trial-rows"></tbody>
+            </table>
+          </section>
         </div>
         <p class="study-alert" data-i18n="simulatedTicks">Simulacija broji korake. Za izračun ubrzanja treba izmjeriti ukupno trajanje na koordinatoru.</p>
-        <p class="sim-hint" data-i18n="trialNotes">Interval [−1, 1] · 5 točaka · tolerancija 0,000001. Svaki radnik u koraku preuzme paket,
-          provjeri izraz ili preda rezultat. Graf se pomiče pri potvrdi cijelog paketa. Krivulje se mogu preklapati.</p>
+        <p class="sim-hint" data-i18n="trialNotes">Usporedba pretpostavlja dovršetak bez ispada, otkazivanja ili ponovljene predaje. Svaki radnik u koraku preuzme paket, provjeri jedan izraz ili preda rezultat. Krivulje se mogu preklapati.</p>
         <p class="sim-hint" data-i18n="trialScope">Podudaranje na uzorku ne dokazuje jednakost na cijelom intervalu. Ovaj pokus ne mijenja posao u kartici Sustav.</p>
       </section>
     </section>

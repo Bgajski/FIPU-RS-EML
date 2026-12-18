@@ -46,14 +46,37 @@ header .identity p { font-size: 1rem; white-space: nowrap; }
 .arch-toolbar a { color: var(--blue); font-weight: bold; text-underline-offset: .17rem; }
 .arch-toolbar a + a { margin-left: .3rem; }
 .arch-wire.active path { stroke: var(--blue); stroke-width: 2.6; stroke-dasharray: none; }
-.arch-node.active rect { fill: var(--blue-wash); stroke: var(--blue); }
-#arch-map .arch-wire.active text { fill: var(--blue); font-size: 15px; }
-.arch-node.offline rect { fill: #fff3ef; stroke: #bf6d52; }
-.arch-node.offline path, .arch-wire.offline path { stroke: var(--arch-rust); }
-#arch-map .arch-node.offline text { fill: var(--arch-rust); }
 
+#arch-map .arch-wire.active text { fill: var(--blue); font-size: 15px; }
+.arch-trunk { stroke: #94a8b7; stroke-width: 2; }
+.arch-joint { fill: #738c9c; }
 .arch-wire.selected path { stroke-width: 4; }
-.arch-node.selected rect { stroke-width: 2.6; fill: #e0f3fc; }
+.arch-wire.ready path, .arch-wire.idle[data-link^="worker-"] path { stroke: #68a692; }
+.arch-wire.unused path { stroke: #cdd5db; }
+.arch-wire.offline path { stroke: #bd3235; }
+#arch-map .worker { color: #075d45; }
+#arch-map .worker rect { fill: #e6f6ef; stroke: #379373; }
+#arch-map .worker path { stroke: currentColor; }
+#arch-map .worker text { fill: currentColor; }
+#arch-map .worker.active { color: white; }
+#arch-map .worker.active rect { fill: #087352; stroke: #075944; }
+#arch-map .worker.selected rect { stroke-width: 2.8; }
+#arch-map .worker.unused { color: #5e6a76; }
+#arch-map .worker.unused rect { fill: #ebeff2; stroke: #cdd5db; }
+#arch-map .worker.unused path { stroke: #87949f; }
+#arch-map .worker.offline { color: white; }
+#arch-map .worker.offline rect { fill: #b22531; stroke: #8d1b26; }
+.arch-capacity {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .55rem;
+  margin: 0 .22rem .5rem; color: #364d5d; font-size: .96rem; font-weight: bold;
+}
+.arch-capacity span { display: inline-flex; gap: .36rem; align-items: center; }
+.arch-capacity span::before { content: ""; width: .66rem; height: .66rem; border-radius: 50%; }
+.arch-capacity .online::before { background: var(--arch-green); }
+.arch-capacity .working::before { background: var(--blue); width: .96rem; height: 3px; border-radius: 1px; }
+.arch-capacity .offline::before { background: #b22531; }
+.arch-capacity .unused::before { background: #aebac4; }
+
 .arch-track-head { display: flex; align-items: baseline; gap: .55rem; }
 .arch-track-head label { margin: 0 0 0 auto; font-size: .97rem; }
 #arch-batch {

@@ -4,6 +4,7 @@
 function createSimulationClient(delay = 800) {
   const create = typeof module === "undefined" ? createSimulation : require("../simulation/run.js");
   const listeners = new Set();
+  const settingsListeners = new Set();
   const jobs = new Map();
   let options = {workers: 2, batch_size: 3};
   const limits = {operators: 2, points: 101};
@@ -39,11 +40,17 @@ function createSimulationClient(delay = 800) {
 
   function configure({workers, batch_size}) {
     if (run && active(current())) throw new Error("job_in_progress");
-    if (!Number.isInteger(workers) || workers < 1 || workers > 3) throw new Error("invalid_worker_count");
+    if (!Number.isInteger(workers) || workers < 1 || workers > create.capacity) throw new Error("invalid_worker_count");
     if (!Number.isInteger(batch_size) || batch_size < 1 || batch_size > 22) {
       throw new Error("invalid_batch_size");
     }
     options = {workers, batch_size};
+    for (const notify of settingsListeners) notify();
+  }
+
+  function onSettingsChange(notify) {
+    settingsListeners.add(notify);
+    return () => settingsListeners.delete(notify);
   }
 
   function subscribe(draw) {
@@ -86,10 +93,10 @@ function createSimulationClient(delay = 800) {
     return structuredClone(jobs.get(id));
   }
 
-  function control(method) {
+  function control(method, ...args) {
     if (!run) return null;
     pause();
-    run[method]();
+    run[method](...args);
     return publish();
   }
 
@@ -102,9 +109,11 @@ function createSimulationClient(delay = 800) {
   const actions = {
     step: () => control("step"), finish: () => control("finish"),
     stopFirst: () => control("stopFirst"), cancel: () => control("cancel"),
+    stopWorker: (id, automatic) => control("stopWorker", id, automatic),
+    restoreWorker: id => control("restoreWorker", id),
     replay: () => control("replay"), toggle
   };
-  return {mode: "simulation", limits, createJob, getJob, subscribe, current, listJobs, settings, configure,
+  return {mode: "simulation", limits, createJob, getJob, subscribe, onSettingsChange, current, listJobs, settings, configure,
     getAnalysis: id => find(id).analysis(), actions};
 }
 

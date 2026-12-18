@@ -8,14 +8,14 @@ const examples = require("./fixtures/search-cases.json");
 
 test("two available batches keep the third worker idle", () => {
   const rows = compare(1, 3);
-  assert.deepEqual(rows.map(row => row.ticks), [10, 5, 5]);
+  assert.deepEqual(rows.map(row => row.ticks), [10, 5, 5, 5, 5, 5, 5, 5, 5, 5]);
   assert.deepEqual(rows[2].counts, [1, 1, 0]);
   assert.deepEqual(rows[2].points, [{tick: 0, completed: 0}, {tick: 5, completed: 6}]);
 });
 
 test("eight batches split across three workers as three, three and two", () => {
   const rows = compare(2, 3);
-  assert.deepEqual(rows.map(row => row.ticks), [38, 20, 15]);
+  assert.deepEqual(rows.map(row => row.ticks), [38, 20, 15, 10, 10, 10, 8, 5, 5, 5]);
   assert.deepEqual(rows[2].counts, [3, 3, 2]);
   assert.equal(rows[2].points.at(-1).completed, 22);
 });

@@ -8,6 +8,7 @@ const scenarioCorrections = {
 };
 
 function buildScenarios(labCases, logPreset, includeEstimate) {
+  const planPool = typeof module === "undefined" ? planWorkers : require("../simulation/worker-plan.js");
   const cases = [...labCases, {
     id: "no-match", number: "14",
     input: {reference: "ln(x)", ...logPreset},
@@ -17,7 +18,10 @@ function buildScenarios(labCases, logPreset, includeEstimate) {
     const correction = scenarioCorrections[example.id];
     const recommended = {...example.input};
     if (correction) recommended[correction.field] = correction.value;
-    return {...example, correction, recommended};
+    // Keep the original lab fixtures reproducible. Only the UI chooses the pool.
+    const plan = planPool(recommended.operators, example.execution.batch_size);
+    const execution = {...example.execution, workers: plan.workers};
+    return {...example, execution, correction, recommended, plan};
   });
   if (includeEstimate) {
     examples.push({
@@ -62,7 +66,7 @@ function mountScenarios(loadSearch, showWorkEstimate) {
     menu.add(option);
   }
 
-  function showSettings({recommended, execution}) {
+  function showSettings({recommended, execution, plan, id, correction}) {
     const {reference, from, to, points, operators, tolerance} = recommended;
     byId("suggested-reference").textContent = reference;
     byId("suggested-interval").textContent = decimal(from) + " ≤ x ≤ " + decimal(to);
@@ -71,6 +75,9 @@ function mountScenarios(loadSearch, showWorkEstimate) {
     byId("suggested-tolerance").textContent = ui.decimal(tolerance);
     byId("suggested-workers").textContent = execution.workers;
     byId("suggested-batch").textContent = execution.batch_size;
+    const key = id === "worker-loss" ? "lossPlan" : id === "cancel-and-reset" ? "cancelPlan" :
+      correction ? "correctedPlan" : plan.batches === 1 ? "singlePlan" : "casePlan";
+    byId("scenario-worker-reason").textContent = ui.t(key, plan.batches, plan.minimum);
   }
 
   function draw() {
@@ -80,6 +87,7 @@ function mountScenarios(loadSearch, showWorkEstimate) {
     byId("function-preset").hidden = loaded;
     byId("scenario-preset").hidden = !loaded;
     preview.hidden = !example?.recommended;
+    byId("scenario-worker-plan").hidden = preview.hidden;
     button.disabled = !example;
     button.textContent = ui.t(example?.estimate ? "openChart" : "loadExample");
     state.textContent = "";

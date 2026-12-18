@@ -1,12 +1,6 @@
 "use strict";
 
-// Keep numbers numeric. Treat imported identifiers as text even in spreadsheets.
-function csvCell(value) {
-  if (typeof value === "number") return String(value);
-  let text = String(value).replace(/[\r\n\t]+/g, " ");
-  if (/^\s*[=+\-@]/.test(text)) text = "'" + text;
-  return '"' + text.replaceAll('"', '""') + '"';
-}
+const benchmarkTable = typeof module === "undefined" ? csvTable : require("../services/csv.js");
 
 function benchmarkCsv(input, exampleRows, runs) {
   const summarize = typeof module === "undefined" ? summarizeBenchmarks : require("../benchmarks.js");
@@ -17,10 +11,10 @@ function benchmarkCsv(input, exampleRows, runs) {
   const settings = demo ? input : runs[0].input;
   const {reference, from, to, points, operators, tolerance, batch_size} = settings;
   const total = estimate(operators, points, batch_size).at(-1).total;
-  const lines = [
+  const header =
     "source,machine_id,job_id,workers,repetition,elapsed_ms,median_ms,speedup," +
-    "reference,from,to,points,operators,tolerance,batch_size,candidates,throughput_per_s"
-  ];
+    "reference,from,to,points,operators,tolerance,batch_size,candidates,throughput_per_s";
+  const lines = [];
   for (const row of rows) {
     row.elapsed_ms.forEach((value, i) => {
       const run = runs?.find(r => r.workers === row.workers && r.repetition === i + 1);
@@ -29,10 +23,10 @@ function benchmarkCsv(input, exampleRows, runs) {
         row.workers, i + 1, value, row.median_ms, row.speedup,
         reference, from, to, points, operators, tolerance, batch_size, total, total * 1000 / row.median_ms
       ];
-      lines.push(fields.map(csvCell).join(","));
+      lines.push(fields);
     });
   }
-  return lines.join("\r\n") + "\r\n";
+  return benchmarkTable(header, lines);
 }
 
 function prepareCsv(panel, input, rows, runs) {
@@ -42,12 +36,6 @@ function prepareCsv(panel, input, rows, runs) {
   if (button.disabled) return;
   const csv = benchmarkCsv(input, rows, runs);
   const name = runs === undefined ? "EML-example.csv" : "EML-benchmarks.csv";
-  button.onclick = () => {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob(["\uFEFF", csv], {type: "text/csv;charset=utf-8"}));
-    link.download = name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-  };
+  button.onclick = () => downloadCsv(name, csv);
 }
 if (typeof module !== "undefined") module.exports = benchmarkCsv;

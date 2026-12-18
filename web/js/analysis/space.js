@@ -2,7 +2,8 @@
 
 // Tree nodes only. This model assumes separate trees and no retained copies.
 function estimateSpace(row, batchSize, workers, queue) {
-  if (!Number.isInteger(workers) || workers < 1 || workers > 3 ||
+  const create = typeof module === "undefined" ? createSimulation : require("../simulation/run.js");
+  if (!Number.isInteger(workers) || workers < 1 || workers > create.capacity ||
       !Number.isInteger(queue) || queue < 0 ||
       !Number.isSafeInteger(batchSize) || batchSize < 1) throw new RangeError("space_input");
   const width = 2 * row.k + 1;

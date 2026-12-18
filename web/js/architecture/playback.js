@@ -30,6 +30,10 @@ function architectureFrame(job, count) {
         worker.batch_id = null;
         batch.expires = event.expires;
         break;
+      case "restored":
+        worker.online = true;
+        worker.batch_id = null;
+        break;
       case "expired":
         worker.batch_id = null;
         batch.worker_id = null;
@@ -96,7 +100,7 @@ function mountPlayback(show) {
     index = next;
     updateControls();
     const frame = index === job.events.length - 1 ? job : architectureFrame(job, index + 1);
-    show(frame, job.events[index].batch_id);
+    show(frame, job.events[index].batch_id ?? job.events[index].previous_batch_id);
   }
 
   function eventTitle(event, i) {

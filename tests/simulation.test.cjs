@@ -46,7 +46,7 @@ test("a third worker waits for two batches, but can pull the third when size is 
 });
 
 test("invalid pool and batch sizes are rejected, snapshots are isolated", () => {
-  for (const n of [0, -1, 1.5, 4, Infinity]) assert.throws(() => start(n));
+  for (const n of [0, -1, 1.5, 11, Infinity]) assert.throws(() => start(n));
   for (const n of [0, -1, 1.5, 23, Infinity]) assert.throws(() => start(2, {batch_size: n}));
   const run = start();
   run.step().events.length = 0;

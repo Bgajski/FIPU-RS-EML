@@ -2,15 +2,25 @@
 
 const viewText = typeof module === "undefined" ? ui : require("../i18n/language.js");
 
+const workerCapacity = (typeof module === "undefined" ? createSimulation : require("../simulation/run.js")).capacity;
+
+// Inactive positions exist only in the view. They never enter a job or its counters.
+function workerSlots(workers) {
+  return Array.from({length: workerCapacity}, (_, i) => ({
+    name: viewText.t("workerLabel") + (i + 1), batch: "",
+    ...(workers[i] || {tone: "unused", detail: viewText.t("notIncluded")})
+  }));
+}
+
 function architecturePlan(count) {
-  const workers = Array.from({length: count}, (_, i) => ({
-    name: viewText.t("workerLabel") + (i + 1), detail: viewText.t("evaluating")
+  const workers = Array.from({length: count}, () => ({
+    tone: "ready", detail: viewText.t("plannedWorker")
   }));
   return [
     {name: viewText.t("browser"), detail: viewText.t("webUi"), planned: true},
     {name: viewText.t("coordinator"), detail: "FastAPI"},
     {name: "SQLite", detail: viewText.t("plannedStorage")},
-    ...workers
+    ...workerSlots(workers)
   ];
 }
 
@@ -19,12 +29,11 @@ function architectureNodes(job) {
     queued: viewText.t("queued"), running: viewText.t("running"),
     completed: viewText.t("completed"), cancelled: viewText.t("cancelled")
   };
-  const workers = job.workers.map((worker, i) => {
+  const workers = job.workers.map(worker => {
     const busy = worker.online && worker.batch_id;
     const progress = job.historical ? viewText.t("attemptNumber") + worker.attempt :
       viewText.t("checkedLabel") + worker.inspected + " / " + worker.size;
     return {
-      name: viewText.t("workerLabel") + (i + 1),
       tone: !worker.online ? "offline" : busy ? "active" : "idle",
       batch: busy || "",
       detail: !worker.online ? viewText.t("offline") : busy ? progress : viewText.t("idle")
@@ -37,7 +46,7 @@ function architectureNodes(job) {
     {name: viewText.t("browser"), detail: job.job_id},
     {name: viewText.t("coordinator"), detail: job.paused ? viewText.t("paused") : states[job.status]},
     {name: viewText.t("memory"), tone: receipt, detail: viewText.t("batchCountLabel") + job.completed_batches + " / " + job.total_batches},
-    ...workers
+    ...workerSlots(workers)
   ];
 }
 
@@ -56,10 +65,6 @@ function mountArchitecture(client) {
   byId("toggle").onclick = client.actions.toggle;
   byId("finish").onclick = client.actions.finish;
   byId("cancel").onclick = client.actions.cancel;
-  byId("stop").onclick = () => {
-    picker.value = latest.workers[0].batch_id;
-    client.actions.stopFirst();
-  };
 
   function drawPlan() {
     drawArchitectureMap(architecturePlan(client.settings().workers));
@@ -75,7 +80,6 @@ function mountArchitecture(client) {
     }
     byId("controls").hidden = job.status !== "running";
     byId("toggle").textContent = job.paused ? viewText.t("resume") : viewText.t("pause");
-    byId("stop").disabled = job.workers.length < 2 || !job.workers[0].batch_id;
     if (job.replay) picker.value = job.replay.batch_id;
     latest = job;
     display(job);
@@ -111,7 +115,7 @@ function mountArchitecture(client) {
     drawTrace(visible);
   });
   byId("summary").setAttribute("role", "status");
-  document.getElementById("sim-options").addEventListener("change", () => {
+  client.onSettingsChange(() => {
     if (!client.current()) drawPlan();
   });
   viewText.onChange(() => {

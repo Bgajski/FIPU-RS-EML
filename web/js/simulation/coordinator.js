@@ -12,7 +12,7 @@ function createCoordinator(id, settings, workerIds) {
   const candidates = engine.generate(input.operators);
   const batches = [];
   const events = [];
-  const stopped = new Set();
+  const stopped = new Map();
   const leaseTicks = 2;
   let tick = 0;
   let status = "queued";
@@ -73,11 +73,31 @@ function createCoordinator(id, settings, workerIds) {
   }
 
   // The operator observes the failure. The scheduler still waits for expiry.
-  function stop(task) {
+  function stop(task, automatic = false) {
     const batch = batches.find(b => b.batch_id === task.batch_id);
     if (workerIds.length - stopped.size < 2 || !owns(batch, task)) return false;
-    stopped.add(task.worker_id);
-    record("stopped", batch, "warning", {expires: batch.expires});
+    stopped.set(task.worker_id, {batch, attempt: task.attempt, automatic});
+    record("stopped", batch, "warning", {expires: batch.expires, automatic});
+    return true;
+  }
+
+  // This exercise waits for reassignment so the returning worker cannot reclaim its lost task.
+  function recovery(workerId) {
+    const loss = stopped.get(workerId);
+    if (!loss) return null;
+    const {batch, attempt, automatic} = loss;
+    const ready = status === "running" && batch.attempt > attempt && batch.worker_id !== workerId;
+    return {batch_id: batch.batch_id, automatic, ready};
+  }
+
+  function restore(workerId) {
+    const prior = recovery(workerId);
+    if (!prior?.ready) return false;
+    stopped.delete(workerId);
+    // A worker returning to the pool does not take ownership of any batch.
+    record("restored", null, "info", {
+      worker_id: workerId, previous_batch_id: prior.batch_id, automatic: prior.automatic
+    });
     return true;
   }
 
@@ -153,7 +173,7 @@ function createCoordinator(id, settings, workerIds) {
     return structuredClone({entries, samples, tolerance: input.tolerance, reference: input.reference});
   }
 
-  return {nextTick, pull, heartbeat, stop, submit, cancel, snapshot, analysis};
+  return {nextTick, pull, heartbeat, stop, recovery, restore, submit, cancel, snapshot, analysis};
 }
 
 if (typeof module !== "undefined") module.exports = createCoordinator;

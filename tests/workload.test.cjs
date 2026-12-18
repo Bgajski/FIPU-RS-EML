@@ -60,7 +60,8 @@ test("small searches cannot require more resident trees than they contain", () =
 test("an empty queue is allowed, an invalid pool or packet size is not", () => {
   const row = estimate(4, 5, 3)[4];
   assert.equal(space(row, 3, 2, 0).active, 54);
-  for (const args of [[3,0,1],[3,4,0],[3,2,-1],[0,2,2]]) {
+  assert.equal(space(row, 3, 10, 0).active, 270);
+  for (const args of [[3,0,1],[3,11,0],[3,2,-1],[0,2,2]]) {
     assert.throws(() => space(row, ...args), RangeError);
   }
 });

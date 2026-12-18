@@ -5,6 +5,7 @@ const searchClient = createLocalClient(checkInput);
 const simulationClient = createSimulationClient();
 const setWorkerSettings = mountSystem(simulationClient);
 mountArchitecture(simulationClient);
+mountWorkerControls(simulationClient);
 const showWorkEstimate = mountGrowth();
 mountSearchForm(searchClient, simulationClient, {setWorkerSettings, showWorkEstimate});
 

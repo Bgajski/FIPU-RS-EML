@@ -30,7 +30,7 @@ test("medians preserve run order and show slowdowns", () => {
 
 test("incomplete, duplicated, failed and mixed workloads cannot be compared", () => {
   assert.throws(() => summarize(fixture().slice(1)));
-  for (const patch of [{failure_injected:true}, {repetition:2}, {elapsed_ms:0},
+  for (const patch of [{workers:10}, {failure_injected:true}, {repetition:2}, {elapsed_ms:0},
     {status:"cancelled"}, {machine_id:"another"}, {source:"browser"}]) {
     const jobs = fixture();
     Object.assign(jobs[0], patch);

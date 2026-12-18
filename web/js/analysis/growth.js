@@ -61,6 +61,11 @@ function mountGrowth() {
   const format = value => value.toLocaleString(ui.locale);
   const points = byId("growth-points");
   const size = byId("growth-size");
+  const workerSelect = byId("space-workers");
+  for (let count = 1; count <= createSimulation.capacity; count++) {
+    workerSelect.add(new Option(String(count), String(count)));
+  }
+  workerSelect.value = "3";
   const svg = byId("growth-chart");
   const buttons = [];
   let selected = 7;

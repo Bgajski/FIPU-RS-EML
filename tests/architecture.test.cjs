@@ -20,33 +20,44 @@ test("the architecture tab loads its own scripts after the SVG helper", () => {
   }
 });
 
-test("one to three workers fit the diagram beside the coordinator and planned store", () => {
-  for (const count of [1, 2, 3]) {
-    const nodes = layout(count);
+test("all ten worker slots stay in place and fit without overlap", () => {
+  const full = layout(10);
+  assert.deepEqual(full.slice(0, 3).map(n => n.id), ["browser", "coordinator", "storage"]);
+  assert.equal(full.length, 13);
+  for (let count = 1; count <= 10; count++) {
+    assert.deepEqual(layout(count), full);
     const plan = architecturePlan(count);
-    assert.deepEqual(nodes.slice(0, 3).map(n => n.id), ["browser", "coordinator", "storage"]);
-    assert.equal(nodes.length, 3 + count);
-    assert.equal(plan.length, nodes.length);
+    assert.equal(plan.length, full.length);
     assert.equal(plan[2].name, "SQLite");
-    assert.equal(new Set(nodes.slice(3).map(n => n.y)).size, count);
-    for (const n of nodes) {
-      assert.ok(n.x >= n.width / 2 && n.x + n.width / 2 <= 660);
-      assert.ok(n.y >= 41 && n.y + 41 <= 300);
+    assert.equal(plan.filter(w => w.tone === "ready").length, count);
+    assert.equal(plan.filter(w => w.tone === "unused").length, 10 - count);
+  }
+  for (const [i, node] of full.entries()) {
+    if (i >= 3) assert.equal(node.id, "worker-" + (i - 2));
+    assert.ok(node.x >= node.width / 2 && node.x + node.width / 2 <= 720);
+    assert.ok(node.y >= node.height / 2 && node.y + node.height / 2 <= 410);
+    for (const other of full.slice(i + 1)) {
+      assert.ok(Math.abs(node.x - other.x) >= (node.width + other.width) / 2 ||
+        Math.abs(node.y - other.y) >= (node.height + other.height) / 2);
     }
   }
-  for (const count of [0, 4, 1.5]) assert.throws(() => layout(count), RangeError);
+  for (const count of [0, 11, 1.5]) assert.throws(() => layout(count), RangeError);
 });
 
 const {architectureNodes} = require("../web/js/architecture/view.js");
 const simulate = require("../web/js/simulation/run.js");
 const input = {reference: "exp(x)", from: -1, to: 1, points: 5, operators: 1, tolerance: 1e-6, batch_size: 3};
 
-test("a snapshot gives exactly one node per worker and only busy links have a batch", () => {
-  for (const n of [1, 2, 3]) {
+test("included, busy and unused workers are counted separately for each pool size", () => {
+  for (let n = 1; n <= 10; n++) {
     const job = simulate("S-001", input, n).step();
     const nodes = architectureNodes(job);
-    assert.equal(nodes.length, 3 + n);
-    assert.deepEqual(nodes.slice(3).map(w => w.batch), ["B-001", "B-002", ""].slice(0, n));
+    assert.equal(job.workers.length, n);
+    assert.equal(nodes.length, 13);
+    const workers = nodes.slice(3);
+    assert.deepEqual(workers.filter(w => w.batch).map(w => w.batch), ["B-001", "B-002"].slice(0, n));
+    assert.equal(workers.filter(w => w.tone === "idle").length, Math.max(0, n - 2));
+    assert.ok(workers.slice(n).every(w => w.tone === "unused" && w.batch === ""));
     assert.equal(nodes[2].detail, "Paketi 0 / 2");
     assert.equal(nodes[0].detail, "S-001");
   }

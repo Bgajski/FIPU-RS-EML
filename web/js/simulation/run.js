@@ -4,7 +4,7 @@
 function createSimulation(id, input, workerCount = 2) {
   const create = typeof module === "undefined" ? createCoordinator : require("./coordinator.js");
   const engine = typeof module === "undefined" ? localEngine : require("../local-engine.js");
-  if (!Number.isSafeInteger(workerCount) || workerCount < 1 || workerCount > 3) {
+  if (!Number.isSafeInteger(workerCount) || workerCount < 1 || workerCount > createSimulation.capacity) {
     throw new Error("invalid_worker_count");
   }
   const workers = Array.from({length: workerCount}, (_, i) => ({
@@ -39,14 +39,24 @@ function createSimulation(id, input, workerCount = 2) {
     worker.results = [];
   }
 
-  function stopFirst() {
-    const first = workers[0];
-    if (first.task && coordinator.stop(first.task)) {
-      first.online = false;
-      first.task = null;
-      first.results = [];
+  function stopWorker(id, automatic = false) {
+    const worker = workers.find(w => w.worker_id === id);
+    if (worker?.task && coordinator.stop(worker.task, automatic)) {
+      worker.online = false;
+      worker.task = null;
+      worker.results = [];
     }
     return snapshot();
+  }
+
+  function restoreWorker(id) {
+    const worker = workers.find(w => w.worker_id === id);
+    if (worker && coordinator.restore(id)) worker.online = true;
+    return snapshot();
+  }
+
+  function stopFirst() {
+    return stopWorker(workers[0].worker_id);
   }
 
   function cancel() {
@@ -77,13 +87,22 @@ function createSimulation(id, input, workerCount = 2) {
     job.replay = structuredClone(replayResult);
     job.workers = workers.map(w => ({
       worker_id: w.worker_id, online: w.online, batch_id: w.task?.batch_id ?? null,
-      inspected: w.results.length, size: w.task?.trees.length ?? 0
+      inspected: w.results.length, size: w.task?.trees.length ?? 0,
+      recovery: coordinator.recovery(w.worker_id)
     }));
     return job;
   }
 
   function step() {
-    if (coordinator.nextTick()) workers.forEach(work);
+    if (coordinator.nextTick()) {
+      workers.forEach(work);
+      // Restore only after this tick's pulls. The next pull is a fresh assignment.
+      for (const worker of workers) {
+        if (worker.online) continue;
+        const id = worker.worker_id;
+        if (coordinator.recovery(id)?.automatic && coordinator.restore(id)) worker.online = true;
+      }
+    }
     return snapshot();
   }
 
@@ -97,7 +116,9 @@ function createSimulation(id, input, workerCount = 2) {
     throw new Error("simulation_stalled");
   }
 
-  return {step, finish, stopFirst, cancel, replay, snapshot, analysis: coordinator.analysis};
+  return {step, finish, stopFirst, stopWorker, restoreWorker, cancel, replay, snapshot, analysis: coordinator.analysis};
 }
 
+// This is a browser simulation limit. The benchmark protocol still uses 1, 2 and 3 workers.
+createSimulation.capacity = 10;
 if (typeof module !== "undefined") module.exports = createSimulation;

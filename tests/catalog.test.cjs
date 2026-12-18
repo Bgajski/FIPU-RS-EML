@@ -49,7 +49,7 @@ const expectedMatches = new Map([
 ]);
 
 for (const {syntax, preset} of references) {
-  test("recommended search agrees locally and with 1–3 virtual workers for " + syntax, () => {
+  test("recommended search agrees locally and with 1–10 virtual workers for " + syntax, () => {
     const input = {reference: syntax, ...preset, batch_size: 3};
     const {samples} = checkInput(input, limits);
     assert.equal(samples.length, preset.points);
@@ -58,7 +58,7 @@ for (const {syntax, preset} of references) {
     const expected = expectedMatches.get(syntax);
     assert.deepEqual(local.matches.map(match => match.expression), expected ? [expected] : []);
     assert.equal(local.total_candidates, [2, 6, 22][preset.operators]);
-    for (const count of [1, 2, 3]) {
+    for (let count = 1; count <= simulate.capacity; count++) {
       const job = simulate("catalog", input, count).finish();
       assert.equal(job.status, "completed");
       assert.equal(job.completed_candidates, local.total_candidates);

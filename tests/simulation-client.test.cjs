@@ -60,6 +60,6 @@ test("new pool settings do not mutate old jobs, and a live job locks configurati
   rows[1].events.length = 0;
   assert.equal((await client.getJob(first.job_id)).events.length,4);
   assert.equal((await client.getJob(first.job_id)).input.batch_size,3);
-  assert.throws(() => client.configure({workers:4,batch_size:1}));
+  assert.throws(() => client.configure({workers:11,batch_size:1}));
   assert.throws(() => client.configure({workers:1,batch_size:23}));
 });

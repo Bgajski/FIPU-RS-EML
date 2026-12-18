@@ -1,4 +1,4 @@
-# EML search | Phase 5.3
+# EML search | Phase 5.5
 
 A desktop interface for small EML searches and reproducible worker experiments. The simulation runs entirely in one browser tab, with no server, process pool or database. It cannot provide evidence of real speedup or durable storage.
 
@@ -68,7 +68,7 @@ The form check creates no job, submits no batches and records no measurements. T
 
 ### Guided examples
 
-Select a case under **Demonstracijski primjeri** to see its recommended settings. The blue strip shows the function, interval, point count, E limit, tolerance, worker count and batch size. **Učitaj primjer** loads the original lab inputs, including the deliberate errors in 08–10. Loading or correcting an example never starts a job. The previous job remains available in the system view. Both the form and example controls stay locked while a search runs.
+Select a case under **Demonstracijski primjeri** to see its recommended settings. The blue strip shows the function, interval, point count, E limit, tolerance, worker count and batch size. **Učitaj primjer** loads the original mathematical inputs and batch size, including the deliberate errors in 08–10. The frontend calculates a worker count for each preset. **Usporedi radnike** compares the recommended version without changing the open search or creating a job in its history. Loading or correcting an example never starts a job. The previous job remains available in the system view. Both the form and example controls stay locked while a search runs.
 
 The preset belongs to the example. For instance, 03 and 06 both use `x^2` but compare different sample counts. After changing a parameter or a worker setting, choose **Vrati preporuku** to restore the values in the strip. **Vrati primjer** restores the original exercise, including any deliberate error. To leave an example, choose the empty option, change the function or run mode, or reset the form. Changing the language keeps the current settings.
 
@@ -92,20 +92,67 @@ For a separate manual check, choose **Složene** and `e-ln(x)`. The preset uses 
 
 [references.json](data/references.json) is the source for stable IDs, exact syntax, categories, display formulas, domain keys and recommended settings. Browser and Node evaluations select a trusted implementation in [search-input.js](js/search-input.js). A future coordinator can read this JSON and map the syntax to its own trusted implementations by ID. It must validate all request parameters and recompute the samples. The request keeps the existing `reference` string and numeric parameters. The client never sends executable expressions.
 
-After changes to the JSON or lab fixtures, run `node scripts/build-catalog.cjs` from the repository root and include the regenerated `web/js/catalog/data.js` in the same commit. This offline copy lets the HTML open directly from disk. It contains case inputs and worker settings without stored search results. Run `node --test` to check synchronization, syntax, domains, overflow and parity across local and simulated execution.
+After changes to the JSON or lab fixtures, run `node scripts/build-catalog.cjs` from the repository root and include the regenerated `web/js/catalog/data.js` in the same commit. This offline copy lets the HTML open directly from disk. It contains case inputs and the original lab settings without stored search results. The frontend derives the recommended pool separately to preserve the original lab fixtures. Run `node --test` to check synchronization, syntax, domains, overflow and parity across local and simulated execution.
+
+## Choose the simulated pool
+
+The [project specification](../docs/FIPU-EML-CRO.pdf) describes an expandable worker pool, a failure experiment with two workers and a nine-run series with 1, 2 and 3 workers. Ten is the upper limit chosen for this browser exercise. The real coordinator must report its actual capacity.
+
+In **Sustav → Sljedeći posao**, choose a batch size from 1 to 22. **Automatski broj radnika** starts enabled. It updates the worker count when you change the reference, operator limit or batch size. Selecting a count from 1 to 10 turns automatic selection off. This manual choice persists through parameter edits. Check the box again or choose **Primijeni preporučeni broj radnika** in Search to resume automatic selection. Loading a new example, applying a preset or resetting the controls also restores automatic selection. A running job locks the pool.
+
+### How recommendations work
+
+At a fixed batch size, minimize the completion tick of a failure-free simulation. Among ties, choose the fewest workers. The planner counts the candidates and gives each batch to the first available worker. A batch of size s costs s + 2 ticks, including one claim and one submission. The last batch may be shorter. The preview only updates counters and creates no job. Every candidate consumes one simulation tick regardless of sample count, tree depth or early rejection. Real duration and the best process count on a given machine require separate measurements.
+
+| Guided examples | Candidates | Batch size | Batches | Recommended workers | Steps to completion |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 03, 04, 06, 07 | 2 | 2 | 1 | 1 | 4 |
+| 01, 05, 08–12 | 6 | 3 | 2 | 2 | 5 |
+| 02, 13, 14 | 22 | 3 | 8 | 8 | 5 |
+
+The comparison uses corrected inputs in 08–10. The search form still blocks their original invalid inputs. The table assumes no injected loss in 05, no replay in 12 and no cancellation in 13. Case 15 is a chart-only workload estimate. It never schedules a job.
+
+With batch size 3, the 23 reference presets fall into three groups. The two references at zero operators use one worker, four references at one operator use two, and the remaining 17 references at two operators use eight. Changing the batch size updates this calculation.
+
+For example, case 02 with batch size 3 produces seven batches of three candidates and one batch of one. Eight workers can start all batches at once and finish in five ticks. Workers nine and ten would be idle. With batch size 1, all ten can claim work, yet eight, nine and ten workers all take nine ticks. Each must wait for the third round of work. The planner therefore recommends eight in both cases.
+
+Use **Usporedi radnike** under any runnable example to open **Mjerenja → Usporedba radnika**. The comparison runs ten isolated simulations and highlights the first minimum in green. Click a worker count in the table to compare its progress with the one-worker baseline. Changing the case restores its own batch size. The comparison never populates the real timing series.
+
+Run `node --test tests/worker-plan.test.cjs tests/worker-comparison.test.cjs tests/catalog.test.cjs` to compare estimates with all 660 operator, batch size and worker count combinations, check all 14 runnable examples and verify the 23 reference presets.
+
+**Arhitektura** always shows ten places. Dark green means busy, light green means selected or idle, red means stopped and grey means outside this job. The online count includes busy workers. A blue link identifies the batch in progress. Only workers in this job appear in the simulation data.
+
+With five workers, one operator and batch size three, the six candidates form two batches. Two workers claim work, three remain idle and five slots stay grey. For ten simultaneous claims, select two operators and batch size one. This produces 22 batches. The worker comparison and the space estimate accept up to ten workers. The measured series stays fixed at 1, 2 and 3 workers.
 
 ## Trace the work
 
 1. **Loss.** Choose **Prvi korak**. The first claims are already visible. Choose **Zaustavi radnika 1** before submission and then **Završi**. Filter the log by B-001. Expect worker-1 on attempt 1, expiry at tick 3, worker-2 on attempt 2 at tick 6 and completion at tick 10.
 2. **Replay.** Choose **Ponovi predaju**. The original B-002 request includes a match. Both counter rows must contain one match and two completed batches. Repeat with a fresh job without failure. Conflicting or stale submissions are rejected.
 3. **Cancellation.** Start another job with **Prvi korak**, then choose **Otkaži**. Only already committed batches remain. Active leases are cancelled. A new search gets a new ID.
-4. **Inspect.** Use **Preuzmi JSON** for the job snapshot, including the input, worker states, batches, ordered events and replay comparison if performed. Export before refreshing. The `simulated` field is true. The downloaded data is diagnostic, not benchmark data.
+4. **Inspect.** Use **Preuzmi JSON** for the job snapshot, including the input, worker states, batches, ordered events and replay comparison if performed. Export before refreshing. The `simulated` field is true. This snapshot documents a browser simulation.
+
+### Export the tab history
+
+| Control in **Sustav** | Download | Use |
+| --- | --- | --- |
+| **Izvezi sve poslove u CSV** | `EML-jobs.csv` | Compare the inputs, state and confirmed counts of all jobs, newest first. |
+| **Dnevnik CSV** | `EML-S-001-events.csv` for job S-001 | Follow each event, worker, batch, attempt and expiry in order. |
+| **Preuzmi JSON** | Single job snapshot | Inspect nested worker and batch states, results and any replay proof. |
+
+Both CSV files contain UTF-8 with a BOM, comma delimiters, decimal points and `source=simulation`. If a spreadsheet places everything in one column, import the file with a comma separator. The event file uses `sequence` to order events that share a tick. For a return, `previous_batch_id` refers to the lost assignment and `batch_id` stays empty. The `automatic` field records the return policy for the stop and return events. A tick records order. Only the real coordinator can provide measured durations.
+
+Run `node --test tests/worker-pool.test.cjs tests/architecture.test.cjs` from the project root for the recovery, layout and CSV checks.
 
 ## Follow a batch in the architecture view
 
 The **Arhitektura** tab starts with the planned HTTP links and the private SQLite connection. Once a simulated job starts, the diagram shows the latest simulation in this tab, including its job ID. A solid blue line connects each busy worker to the coordinator. The thicker line marks the selected batch. R1 and R2 stand for worker-1 and worker-2. The storage node now shows in-memory receipts. Changing settings for the next job leaves the existing job intact.
 
-Use the default search above. Press **Prvi korak**, open **Arhitektura**, choose **Zaustavi radnika 1** immediately, and use **Korak** five times. At tick 6, B-001 is on its second attempt and worker-2 owns it. B-002 has already contributed the single match. Press **Završi** to finish at tick 10.
+Load **05 · Ispad radnika** and press **Prvi korak**. In **Arhitektura** or **Sustav**, choose a worker holding a batch. At least one other worker must stay online. Stopping a worker pauses the simulation. The return policy is captured at the moment of failure.
+
+1. For manual return, leave **Automatski povratak** unchecked. Press **Zaustavi radnika 1** and advance **Korak** five times. At tick 6, worker 2 takes B-001 on attempt 2. Press **Vrati radnika** while the job is running. Worker 1 turns green and can request new work. B-001 stays with worker 2. Press **Završi** to finish at tick 10. Choosing **Završi** before a manual return completes the job with worker 1 still offline.
+2. Repeat the test with **Automatski povratak** checked before stopping worker 1. The coordinator records reassignment first and return second at tick 6. After completion, inspect these two events separately in playback. Both policies give the same one match and two committed batches.
+
+Waiting for reassignment before return is a teaching choice. It keeps both worker IDs visible in the recovery example. Returning to the pool never renews the expired assignment. A worker can pull another available batch on the next tick.
 
 ![Worker 2 takes B-001 on the second attempt](assets/architecture-recovery.png)
 
@@ -115,6 +162,7 @@ Use the default search above. Press **Prvi korak**, open **Arhitektura**, choose
 | 3 | B-001 expires. Worker 2 is still busy. | 0 | 0 |
 | 5 | Worker 2 submits B-002. | 1 | 1 |
 | 6 | Worker 2 pulls B-001. | 1 | 1 |
+| 6 | Worker 1 returns after reassignment if requested. | 1 | 1 |
 | 10 | Worker 2 completes B-001. | 2 | 1 |
 
 **Reproduciraj** plays the event log after completion or cancellation. Use the event selector, slider or previous and next buttons to inspect a prefix of the log. Several entries can share a tick. The paused reading view uses recorded assignments and completion counts. It cannot infer individual candidate checks between events. Moving through the log never submits work or changes the live job.
@@ -155,6 +203,9 @@ flowchart TD
 | `js/simulation/run.js` | Virtual workers, heartbeats, failure and exact replay |
 | `js/services/simulation-client.js` | Job IDs, automatic clock, manual controls, snapshots and history |
 | `js/simulation/panel.js`, `system.js` | Live counters, worker and batch tables, log filters and export |
+| `js/simulation/worker-plan.js`, `pool-settings.js` | Predict the completion tick and manage automatic or manual pool selection |
+| `js/simulation/worker-controls.js` | Shared failure and return controls in both views |
+| `js/simulation/exports.js`, `js/services/csv.js` | Job summaries, ordered event logs and common CSV formatting |
 | `js/architecture/map.js`, `view.js` | SVG layout, shared simulation subscription and controls |
 | `js/architecture/trace.js`, `playback.js`, `storage.js` | Batch history, reconstruction by event and proof of unchanged counters |
 | `js/search-form.js`, `js/analysis/` | Search results, tree, sample table, comparison and theoretical growth |
@@ -162,7 +213,7 @@ flowchart TD
 | `js/performance/workers.js` | Independent worker trials and progress by simulated tick |
 | `js/benchmarks.js`, `js/performance/` | Validated series, timing and speedup plots, modelling and CSV |
 
-A tick represents one action per available worker. A worker renews the lease while checking candidates. The assignment expires after two ticks without renewal. Each accepted submission is identified by job, batch, worker and attempt. Confirmed counters are derived from accepted records only. Snapshot reads cause no progress. The two-tick lease, range of 1–3 workers and range of 1–22 candidates per batch are simulation choices.
+A tick represents one action per available worker. A worker renews the lease while checking candidates. The assignment expires after two ticks without renewal. Each accepted submission is identified by job, batch, worker and attempt. Confirmed counters are derived from accepted records only. Snapshot reads cause no progress. The two-tick lease, range of 1–10 workers and range of 1–22 candidates per batch are simulation choices.
 
 ## Later integration and evidence
 
@@ -179,8 +230,8 @@ All views work offline. The controls in **Rast izraza** change only the theoreti
 | View | What to check | Unit |
 | --- | --- | --- |
 | Rast izraza → Vremenska složenost | Choose one operator and five points. Six candidates require up to 30 checks and 70 node visits. | Checks, visits |
-| Rast izraza → Prostorna složenost | At k = 7, B = 500, q = 2, change the worker count from 1 to 3. The bound rises from 22,500 to 37,500. | Tree nodes |
-| Mjerenja → Usporedba radnika | Keep batch size 3. Cases 01 and 02 finish in 10/5/5 and 38/20/15 ticks respectively for 1/2/3 workers. | Simulation ticks |
+| Rast izraza → Prostorna složenost | At k = 7, B = 500 and q = 2, try 1, 3 and 10 workers. Expect bounds of 22,500, 37,500 and 90,000. | Tree nodes |
+| Mjerenja → Usporedba radnika | Keep batch size 3. Case 02 takes 38, 20, 15, 10, 10, 10, 8, 5, 5 and 5 ticks with 1 to 10 workers. | Simulation ticks |
 | Mjerenja → Računski primjer | Inspect nine fictional values, medians of 10/5/21 seconds and speedup of 1/2/0.476. Adjust the serial fraction and export the example. | Example only |
 | Mjerenja → Stvarna mjerenja | Starts empty. Only import a comparable nine-run series from a future coordinator. | Milliseconds in the table, seconds on the plot |
 

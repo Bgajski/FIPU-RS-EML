@@ -3,6 +3,10 @@
 function mountExperiment() {
   const byId = id => document.getElementById(id);
   const settings = document.querySelectorAll(".sim-preset select");
+  for (let count = 1; count <= createSimulation.capacity; count++) {
+    byId("pool").add(new Option(String(count), String(count)));
+  }
+  byId("pool").value = "2";
   let run;
   let nextId = 1;
   const panel = mountSimulationPanel(byId("experiment"), {

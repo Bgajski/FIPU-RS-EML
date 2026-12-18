@@ -6,7 +6,7 @@ function mountSimulationPanel(root, actions) {
   const names = {
     queued: "queued", assigned: "assigned", running: "running", completed: "completed",
     cancelled: "cancelled", duplicate: "duplicateSubmission",
-    claimed: "pickedUp", stopped: "workerStopped",
+    claimed: "pickedUp", stopped: "workerStopped", restored: "workerRestored",
     expired: "expiredAssignment", reassigned: "batchReassigned"
   };
   const workerName = id => id ? ui.t("workerLabel") + id.split("-")[1] : "—";
@@ -85,7 +85,7 @@ function mountSimulationPanel(root, actions) {
   }
   byId("step").onclick = actions.step;
   byId("finish").onclick = actions.finish;
-  byId("stop").onclick = actions.stopFirst;
+  if (!actions.stopWorker) byId("stop").onclick = actions.stopFirst;
   byId("cancel").onclick = actions.cancel;
   byId("replay").onclick = actions.replay;
 
@@ -169,11 +169,14 @@ function mountSimulationPanel(root, actions) {
       addRow(body, [ui.t("after"), after.matches, after.completed_batches]);
     }
 
-    const first = job.workers[0];
-    byId("stop").disabled = !active || !first.batch_id || job.workers.length < 2;
-    const waiting = job.batches.find(b => b.worker_id === first.worker_id && b.status === "assigned");
-    if (!first.online && waiting) {
-      byId("hint").textContent = ui.t("workerLoss", waiting.batch_id, waiting.expires);
+    // The standalone exercise keeps its original single failure button.
+    if (!actions.stopWorker) {
+      byId("stop").disabled = !active || !job.workers[0].batch_id || job.workers.length < 2;
+    }
+    const offline = new Set(job.workers.filter(w => !w.online).map(w => w.worker_id));
+    const waiting = job.batches.find(b => b.status === "assigned" && offline.has(b.worker_id));
+    if (waiting) {
+      byId("hint").textContent = ui.t("workerLoss", waiting.batch_id, waiting.expires, workerName(waiting.worker_id));
     }
 
     const workers = byId("workers");
@@ -183,10 +186,12 @@ function mountSimulationPanel(root, actions) {
     for (const worker of job.workers) {
       const label = !worker.online ? ui.t("offline") : worker.batch_id ? ui.t("working") : ui.t("idle");
       const progress = worker.batch_id ? worker.inspected + " / " + worker.size : "—";
-      addRow(workers, [workerName(worker.worker_id), label, worker.batch_id, progress]);
+      addRow(workers, [workerName(worker.worker_id), label, worker.batch_id, progress],
+        worker.online ? "online" : "offline");
     }
     for (const batch of job.batches) {
-      const label = batch === waiting && !first.online ? ui.t("waiting") : ui.t(names[batch.status]);
+      const label = batch.status === "assigned" && offline.has(batch.worker_id) ?
+        ui.t("waiting") : ui.t(names[batch.status]);
       addRow(queue, [batch.batch_id, label, workerName(batch.worker_id),
         batch.attempt || "—", batch.size], batch.status);
     }
