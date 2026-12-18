@@ -12,10 +12,10 @@ The interface labels accepted expressions **Numerical match on sampled points**.
 
 | Task | Guide |
 | --- | --- |
-| Check a function, run one candidate at a time or maintain the catalog | [Search and examples](../docs/search.md) |
-| Stop a worker, follow reassignment, resend a result or export the log | [Worker simulation](../docs/simulation.md) |
-| Estimate larger workloads, interpret plots or import a timing series | [Planning and performance](../docs/performance.md) |
-| Reproduce the original exercises | [Search lab](../tests/README.md) and [worker exercise](../tests/simulation/README.md) |
+| Check a function, run one candidate at a time or maintain the catalog | [Search and examples](../docs/web/search.md) |
+| Stop a worker, follow reassignment, resend a result or export the log | [Worker simulation](../docs/web/simulation.md) |
+| Estimate larger workloads, interpret plots or import a timing series | [Planning and performance](../docs/web/performance.md) |
+| Reproduce the original exercises | [Search lab](../tests/manual/search/README.md) and [worker exercise](../tests/manual/simulation/README.md) |
 
 ## Components and scope
 
@@ -36,7 +36,7 @@ flowchart TD
     Coordinator --> Math
 ```
 
-[app.js](js/app.js) connects the components. For example, [form.js](js/search/form.js) owns form events and job state. It passes results to [view.js](js/search/view.js) for rendering after [job-status.js](js/services/job-status.js) validates a polled response. The browser loads classic scripts in the order declared in [index.html](index.html). Keep dependencies before their consumers and the startup script last. The [standalone simulation](../tests/simulation.html) loads a subset of these files.
+[app.js](js/app.js) connects the components. For example, [form.js](js/search/form.js) owns form events and job state. It passes results to [view.js](js/search/view.js) for rendering after [job-status.js](js/services/job-status.js) validates a polled response. The browser loads classic scripts in the order declared in [index.html](index.html). Keep dependencies before their consumers and the startup script last. The [standalone simulation](../tests/manual/simulation/simulation.html) loads a subset of these files.
 
 | Location | Responsibility |
 | --- | --- |
@@ -54,7 +54,7 @@ flowchart TD
 
 ## Development checks
 
-Run `node --test` from the repository root with Node.js 24. Tests use built-in modules. The browser itself does not need Node. To serve the page for development, run one of these commands from the same directory and open [the local page](http://127.0.0.1:8000/).
+Run `node --test` from the repository root with Node.js 24. The [test guide](../tests/README.md) lists the available groups. Tests use built-in modules. The browser itself does not need Node. To serve the page for development, run one of these commands from the same directory and open [the local page](http://127.0.0.1:8000/).
 
 ```sh
 # Windows
@@ -68,9 +68,9 @@ This server only serves files. For an offline check, open `web/index.html` direc
 
 ### Interface language
 
-Croatian is the default. The browser remembers the choice under `eml.language` when local storage is available. Switching languages preserves job state, numerical comparisons and exports. The form accepts both `0,000001` and `0.000001`. The two independent exercises in `tests/` use Croatian.
+Croatian is the default. The browser remembers the choice under `eml.language` when local storage is available. Switching languages preserves job state, numerical comparisons and exports. The form accepts both `0,000001` and `0.000001`. The two independent exercises in `tests/manual/` use Croatian.
 
-Add both strings under one English key in [messages.js](js/i18n/messages.js). Use `data-i18n="run"` for a static label or `ui.bind(label, () => ui.t("numericalMatch"))` for a dynamic one. A chart can subscribe with `ui.onChange` and redraw from its last snapshot. Keep job creation, timers and storage separate from redraws. Run `node --test tests/language.test.cjs` to check translations and numerical consistency.
+Add both strings under one English key in [messages.js](js/i18n/messages.js). Use `data-i18n="run"` for a static label or `ui.bind(label, () => ui.t("numericalMatch"))` for a dynamic one. A chart can subscribe with `ui.onChange` and redraw from its last snapshot. Keep job creation, timers and storage separate from redraws. Run `node --test tests/web/i18n/language.test.cjs` to check translations and numerical consistency.
 
 ## Backend handoff
 
@@ -84,4 +84,4 @@ The offline application makes no API requests. The [HTTP client](js/services/htt
 
 In the proposed system the FastAPI coordinator validates requests, generates and assigns batches, aggregates findings and owns SQLite access. Separate Python workers use synchronous HTTP/JSON via httpx and the Docker Compose service name. See [Luka Blašković’s FastAPI examples](https://gist.github.com/lukablaskovic/417537f934051fe261cdd2f76212475e) for path and body parameters.
 
-Live worker lists, server batch settings, cancellation and job history still require integration. Keep simulation controls separate and retain offline mode. Repeat the first search against the coordinator, then verify [failure recovery and replay](../docs/simulation.md#evidence-for-the-running-system) and [coordinator measurements](../docs/performance.md#coordinator-measurements) on real processes.
+Live worker lists, server batch settings, cancellation and job history still require integration. Keep simulation controls separate and retain offline mode. Repeat the first search against the coordinator, then verify [failure recovery and replay](../docs/web/simulation.md#evidence-for-the-running-system) and [coordinator measurements](../docs/web/performance.md#coordinator-measurements) on real processes.
